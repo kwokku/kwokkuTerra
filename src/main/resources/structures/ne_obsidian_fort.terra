@@ -1,0 +1,59 @@
+# Cursed Nether Outpost (7x7, 7 layers)
+LEGEND:
+.=AIR
+B=POLISHED_BLACKSTONE_BRICKS
+G=GILDED_BLACKSTONE
+R=RED_NETHER_BRICKS
+C=CRYING_OBSIDIAN
+N=NETHER_BRICK_FENCE
+L=SOUL_LANTERN
+M=MAGMA_BLOCK
+H=CHEST
+LAYER 0:
+G B B B B B G
+B R M R M R B
+B M B B B M B
+B R B C B R B
+B M B B B M B
+B R M R M R B
+G B B B B B G
+LAYER 1:
+C B N . N B C
+B . . . . . B
+N . . H . . N
+. . H C H . .
+N . . . . . N
+B . . . . . B
+C B N . N B C
+LAYER 2:
+G B N . N B G
+B . . . . . B
+N . . . . . N
+. . . L . . .
+N . . . . . N
+B . . . . . B
+G B N . N B G
+LAYER 3:
+C B B B B B C
+B R R R R R B
+B R R R R R B
+B R R G R R B
+B R R R R R B
+B R R R R R B
+C B B B B B C
+LAYER 4:
+N . N . N . N
+. . . . . . .
+N . . . . . N
+. . . . . . .
+N . . . . . N
+. . . . . . .
+N . N . N . N
+LAYER 5:
+L . . . . . L
+. . . . . . .
+. . . . . . .
+. . . . . . .
+. . . . . . .
+. . . . . . .
+L . . . . . L

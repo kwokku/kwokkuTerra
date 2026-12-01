@@ -1,0 +1,46 @@
+# Abandoned Explorer Camp (7x7, 5 layers)
+LEGEND:
+.=AIR
+G=GRASS_BLOCK
+P=COARSE_DIRT
+F=OAK_FENCE
+L=OAK_LOG
+W=WHITE_WOOL
+Y=YELLOW_WOOL
+C=CAMPFIRE
+H=CHEST
+R=BARREL
+T=LANTERN
+B=CRAFTING_TABLE
+LAYER 0:
+P G P P P G P
+G P P P P P G
+P P P P P P P
+P P P P P P P
+P P P P P P P
+G P P P P P G
+P G P P P G P
+LAYER 1:
+F . . . . . F
+. W Y W . R .
+. W . W . H .
+. W . W . B .
+. . . . C . .
+. L L L . . F
+F . . . . . F
+LAYER 2:
+. . . . . . .
+. W Y W . . .
+. W . W . . .
+. W . W . . .
+. . . . . . .
+. . . . . . .
+. . . . . . .
+LAYER 3:
+. . . . . . .
+. . W . . . .
+. . Y . . . .
+. . W . . . .
+. . . . . . .
+. . . . . . .
+. . . . . . .

@@ -1,0 +1,32 @@
+language: vi
+overworld:
+  enabled: true
+  sea-level: 63
+  base-height: 66
+  mountain-boost: 70
+  deep-ocean-depth: 32
+  rivers: true
+  fractal-trees: true
+  rich-ores: true
+  natural-caves: true
+  custom-structures: true
+  upgrade-vanilla-structures: true
+nether:
+  enabled: true
+  custom-structures: true
+  upgrade-vanilla-structures: true
+end:
+  enabled: true
+  arena-overhaul: true
+  fortified-crystals: true
+  dragon-supply-chests: true
+  better-end-islands: true
+  custom-structures: true
+  upgrade-vanilla-structures: true
+mobs:
+  strengthen-mobs: true
+  overworld-hp-multiplier: 1.35
+  nether-hp-multiplier: 1.65
+  end-hp-multiplier: 1.80
+  bosses-enabled: true
+  boss-natural-spawn: true

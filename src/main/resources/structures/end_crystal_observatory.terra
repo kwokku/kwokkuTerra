@@ -1,0 +1,59 @@
+# BetterEnd Crystal Observatory (7x7, 8 layers)
+LEGEND:
+.=AIR
+E=END_STONE_BRICKS
+P=PURPUR_BLOCK
+I=PURPUR_PILLAR
+A=AMETHYST_BLOCK
+C=CRYING_OBSIDIAN
+R=END_ROD
+G=PURPLE_STAINED_GLASS
+H=CHEST
+LAYER 0:
+C E P E P E C
+E P E E E P E
+P E A A A E P
+E E A C A E E
+P E A A A E P
+E P E E E P E
+C E P E P E C
+LAYER 1:
+I P . . . P I
+P . . . . . P
+. . . H . . .
+. . H A H . .
+. . . . . . .
+P . . . . . P
+I P . . . P I
+LAYER 2:
+I . . . . . I
+. . . . . . .
+. . . . . . .
+. . . R . . .
+. . . . . . .
+. . . . . . .
+I . . . . . I
+LAYER 3:
+A . . . . . A
+. . . . . . .
+. . . . . . .
+. . . . . . .
+. . . . . . .
+. . . . . . .
+A . . . . . A
+LAYER 4:
+I P P P P P I
+P G G G G G P
+P G A A A G P
+P G A C A G P
+P G A A A G P
+P G G G G G P
+I P P P P P I
+LAYER 5:
+R . P . P . R
+. . . . . . .
+P . . A . . P
+. . A R A . .
+P . . A . . P
+. . . . . . .
+R . P . P . R

@@ -26,6 +26,18 @@ public class PluginConfig {
         this.messages = YamlConfiguration.loadConfiguration(langFile);
     }
 
+    public void setLanguage(String langCode) {
+        String normalized = "en".equalsIgnoreCase(langCode) ? "en" : "vi";
+        plugin.getConfig().set("language", normalized);
+        plugin.saveConfig();
+        reload();
+    }
+
+    public String getLanguage() {
+        String lang = plugin.getConfig().getString("language", "vi");
+        return "en".equalsIgnoreCase(lang) ? "en" : "vi";
+    }
+
     public String msg(String key) {
         String prefix = messages.getString("prefix", "&8[&bkwokkuTerra&8] &r");
         String body = messages.getString(key, key);
@@ -41,19 +53,31 @@ public class PluginConfig {
     }
 
     public int getMountainBoost() {
-        return plugin.getConfig().getInt("overworld.mountain-boost", 70);
+        return plugin.getConfig().getInt("overworld.mountain-boost", 74);
     }
 
     public int getDeepOceanDepth() {
-        return Math.max(16, Math.min(46, plugin.getConfig().getInt("overworld.deep-ocean-depth", 32)));
+        return Math.max(18, Math.min(46, plugin.getConfig().getInt("overworld.deep-ocean-depth", 34)));
     }
 
     public boolean isRiversEnabled() {
         return plugin.getConfig().getBoolean("overworld.rivers", true);
     }
 
-    public boolean isFractalTreesEnabled() {
-        return plugin.getConfig().getBoolean("overworld.fractal-trees", true);
+    public boolean isLuminousOceansEnabled() {
+        return plugin.getConfig().getBoolean("overworld.luminous-oceans", true);
+    }
+
+    public boolean isDenseFractalTreesEnabled() {
+        return plugin.getConfig().getBoolean("overworld.dense-fractal-trees", true);
+    }
+
+    public int getFractalTreeDensity() {
+        return Math.max(1, Math.min(8, plugin.getConfig().getInt("overworld.fractal-tree-density", 4)));
+    }
+
+    public boolean isClassicBiomesMerged() {
+        return plugin.getConfig().getBoolean("overworld.classic-biomes-merged", true);
     }
 
     public boolean isRichOresEnabled() {

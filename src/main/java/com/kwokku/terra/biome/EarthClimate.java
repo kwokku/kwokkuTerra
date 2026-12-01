@@ -4,9 +4,10 @@ import com.kwokku.terra.noise.FastNoise;
 import org.bukkit.block.Biome;
 
 /**
- * He thong khi hau & dia hinh Trai Dat:
- * - Tron vung mem mai (BiomeBlender-style) giua bien sau, thềm lục địa, thung lũng sông, đồng bằng & núi cao
- * - Vung dong bang co do doc thap giup Lang & cong trinh vanilla nam phang phiu, khong bi chim chon song
+ * He thong khi hau & dia hinh gop 1.0.0 + 5.0.0 (ban 5.2.1):
+ * - Tron vung mem mai giua bien sau, ran san ho lung linh, thung lung song,
+ *   dat lien nhieu cay va vung nui cao.
+ * - Vung dong bang co do doc thap giup Lang & cong trinh vanilla nam phang phiu, khong bi chim chon song.
  */
 public final class EarthClimate {
 
@@ -20,6 +21,7 @@ public final class EarthClimate {
     private final FastNoise ridgeNoise;
     private final FastNoise riverNoise;
     private final FastNoise detailNoise;
+    private final FastNoise classic100Noise;
 
     public EarthClimate(long seed) {
         this.warpA = new FastNoise(seed + 101L);
@@ -32,9 +34,11 @@ public final class EarthClimate {
         this.ridgeNoise = new FastNoise(seed + 11311L);
         this.riverNoise = new FastNoise(seed + 15401L);
         this.detailNoise = new FastNoise(seed + 21011L);
+        this.classic100Noise = new FastNoise(seed + 31415L);
     }
 
-    public Sample sample(double wx, double wz, int seaLevel, int baseHeight, int mountainBoost, int deepOceanDepth, boolean rivers) {
+    public Sample sample(double wx, double wz, int seaLevel, int baseHeight, int mountainBoost,
+                         int deepOceanDepth, boolean rivers, boolean mergeClassic100) {
         double wx1 = warpA.fbm2D(wx * 0.00072, wz * 0.00072, 3, 2.03, 0.5) * 130.0;
         double wz1 = warpA.fbm2D((wx + 13000.0) * 0.00072, (wz - 9000.0) * 0.00072, 3, 2.03, 0.5) * 130.0;
         double wx2 = warpB.fbm2D((wx + wx1) * 0.0022, (wz + wz1) * 0.0022, 2, 2.04, 0.5) * 26.0;
@@ -54,6 +58,12 @@ public final class EarthClimate {
         double erosion = erosionNoise.fbm2D(sx * 0.0013, sz * 0.0013, 3, 2.07, 0.5);
         double ridges = ridgeNoise.ridged2D(sx * 0.0019, sz * 0.0019, 4);
         double detail = detailNoise.fbm2D(wx * 0.0052, wz * 0.0052, 3, 2.08, 0.45);
+        double classicWave = mergeClassic100 ? classic100Noise.fbm2D(sx * 0.0016, sz * 0.0016, 3, 2.05, 0.5) : 0.0;
+
+        if (mergeClassic100) {
+            humid += classicWave * 0.16;
+            temp += classic100Noise.fbm2D((sx + 5000.0) * 0.0014, (sz - 5000.0) * 0.0014, 2, 2.02, 0.5) * 0.12;
+        }
 
         double height;
         boolean isOcean = cont < -0.12;
@@ -68,18 +78,16 @@ public final class EarthClimate {
             height = (seaLevel - 1.2) + beachT * 3.2 + detail * 0.55;
         } else {
             double inland = FastNoise.smoothstep(-0.045, 0.52, cont);
-            // Giu vung dong bang em ai de lang & cong trinh vanilla khong bi chon vùi
             double mountainMask = FastNoise.smoothstep(0.14, 0.52, cont) * FastNoise.smoothstep(-0.05, 0.48, -erosion);
             double duneWave = (temp > 0.22 && humid < -0.08)
                     ? Math.sin(sx * 0.024 + detail * 1.8) * 2.2 + detail * 1.4
                     : 0.0;
 
             double peaks = Math.pow(Math.max(0.0, ridges), 1.45) * mountainBoost * mountainMask;
-            double flatRolling = detail * (1.8 + mountainMask * 3.2);
+            double flatRolling = detail * (1.8 + mountainMask * 3.2) + (mergeClassic100 ? classicWave * 4.5 : 0.0);
             height = baseHeight + inland * 10.5 + peaks + flatRolling + duneWave;
         }
 
-        // Song uon luon mem mai co thung lung ven song thoai deu
         double riverFactor = 0.0;
         if (rivers && !isOcean && height > seaLevel - 2.0) {
             double rVal = Math.abs(riverNoise.fbm2D(sx * 0.0011, sz * 0.0011, 3, 2.03, 0.5));
@@ -105,10 +113,10 @@ public final class EarthClimate {
             return temp < -0.24 ? Biome.FROZEN_RIVER : Biome.RIVER;
         }
         if (cont < -0.32) {
-            return temp < -0.28 ? Biome.FROZEN_OCEAN : (temp > 0.25 ? Biome.WARM_OCEAN : Biome.DEEP_OCEAN);
+            return temp < -0.28 ? Biome.FROZEN_OCEAN : (temp > 0.22 ? Biome.WARM_OCEAN : Biome.DEEP_OCEAN);
         }
         if (cont < -0.12) {
-            return temp < -0.28 ? Biome.FROZEN_OCEAN : Biome.OCEAN;
+            return temp < -0.28 ? Biome.FROZEN_OCEAN : (temp > 0.14 ? Biome.WARM_OCEAN : Biome.OCEAN);
         }
         if (cont < -0.045) {
             return temp < -0.24 ? Biome.SNOWY_BEACH : Biome.BEACH;

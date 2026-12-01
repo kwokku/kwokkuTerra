@@ -45,10 +45,8 @@ public class ChunkStructureListener implements Listener {
         World.Environment env = world.getEnvironment();
         Random random = new Random(world.getSeed() ^ ((long) chunk.getX() * 341873128712L) ^ ((long) chunk.getZ() * 132897987541L));
 
-        // 1. Nâng cấp & đảm bảo toàn bộ rương trong chunk (kể cả công trình vanilla) có đồ
         populateAllContainersInChunk(chunk, env, random);
 
-        // 2. Đặt các công trình từ bản vẽ .terra xoay ngẫu nhiên 4 hướng
         int cx = (chunk.getX() << 4) + 8;
         int cz = (chunk.getZ() << 4) + 8;
         boolean allowBoss = plugin.getPluginConfig().isBossesEnabled() && plugin.getPluginConfig().isBossNaturalSpawn();
@@ -101,9 +99,6 @@ public class ChunkStructureListener implements Listener {
         }
     }
 
-    /**
-     * Chốt chặn cuối cùng: Khi người chơi mở bất kỳ rương/thùng nào mà bên trong trống rỗng -> tự động đổ đầy đồ ngay!
-     */
     @EventHandler(priority = EventPriority.HIGH)
     public void onInventoryOpen(InventoryOpenEvent event) {
         InventoryHolder holder = event.getInventory().getHolder();

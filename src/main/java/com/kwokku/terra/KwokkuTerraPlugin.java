@@ -1,5 +1,6 @@
 package com.kwokku.terra;
 
+import com.kwokku.terra.biome.ClassicBiomeCatalog;
 import com.kwokku.terra.boss.MobAndBossManager;
 import com.kwokku.terra.command.KwokkuTerraCommand;
 import com.kwokku.terra.config.PluginConfig;
@@ -7,6 +8,7 @@ import com.kwokku.terra.end.EndArenaUpgrader;
 import com.kwokku.terra.generator.EndGenerator;
 import com.kwokku.terra.generator.NetherGenerator;
 import com.kwokku.terra.generator.OverworldGenerator;
+import com.kwokku.terra.hud.BiomeHudManager;
 import com.kwokku.terra.structure.BlueprintLoader;
 import com.kwokku.terra.structure.ChunkStructureListener;
 import com.kwokku.terra.structure.LootHelper;
@@ -22,10 +24,12 @@ import java.util.Locale;
 public class KwokkuTerraPlugin extends JavaPlugin {
 
     private PluginConfig pluginConfig;
+    private ClassicBiomeCatalog classicBiomeCatalog;
     private BlueprintLoader blueprintLoader;
     private LootHelper lootHelper;
     private MobAndBossManager mobAndBossManager;
     private EndArenaUpgrader endArenaUpgrader;
+    private BiomeHudManager biomeHudManager;
     private ChunkStructureListener structureListener;
 
     @Override
@@ -37,20 +41,24 @@ public class KwokkuTerraPlugin extends JavaPlugin {
         this.pluginConfig = new PluginConfig(this);
         this.pluginConfig.reload();
 
+        this.classicBiomeCatalog = new ClassicBiomeCatalog();
         this.blueprintLoader = new BlueprintLoader(this);
         this.blueprintLoader.loadAll();
 
         this.lootHelper = new LootHelper(this);
         this.mobAndBossManager = new MobAndBossManager(this);
         this.endArenaUpgrader = new EndArenaUpgrader(this, lootHelper);
+        this.biomeHudManager = new BiomeHudManager(this);
         this.structureListener = new ChunkStructureListener(this, blueprintLoader, lootHelper, mobAndBossManager, endArenaUpgrader);
 
         Bukkit.getPluginManager().registerEvents(structureListener, this);
         Bukkit.getPluginManager().registerEvents(mobAndBossManager, this);
         Bukkit.getPluginManager().registerEvents(endArenaUpgrader, this);
-        this.mobAndBossManager.startTask();
+        Bukkit.getPluginManager().registerEvents(biomeHudManager, this);
 
-        // Neu server da load san world_the_end khi reload/enable thi nang cap luon
+        this.mobAndBossManager.startTask();
+        this.biomeHudManager.startTask();
+
         for (World w : Bukkit.getWorlds()) {
             if (w.getEnvironment() == World.Environment.THE_END) {
                 Bukkit.getScheduler().runTaskLater(this, () -> endArenaUpgrader.upgradeMainArena(w, false), 40L);
@@ -64,14 +72,13 @@ public class KwokkuTerraPlugin extends JavaPlugin {
             cmd.setTabCompleter(executor);
         }
 
-        getLogger().info("kwokkuTerra v5.0.0 enabled - Earth Terrain, Fractal Forests, BetterEnd, Fortified Crystals & Guaranteed Chest Loot.");
+        getLogger().info("kwokkuTerra v5.2.1 enabled - Merged 1.0.0 + 5.0.0 terrain & biomes, luminous oceans, dense fractal forests & full /kt commands.");
     }
 
     @Override
     public void onDisable() {
-        if (mobAndBossManager != null) {
-            mobAndBossManager.shutdown();
-        }
+        if (mobAndBossManager != null) mobAndBossManager.shutdown();
+        if (biomeHudManager != null) biomeHudManager.shutdown();
     }
 
     private void saveResourceIfMissing(String name) {
@@ -82,6 +89,10 @@ public class KwokkuTerraPlugin extends JavaPlugin {
 
     public PluginConfig getPluginConfig() {
         return pluginConfig;
+    }
+
+    public ClassicBiomeCatalog getClassicBiomeCatalog() {
+        return classicBiomeCatalog;
     }
 
     public BlueprintLoader getBlueprintLoader() {
@@ -98,6 +109,10 @@ public class KwokkuTerraPlugin extends JavaPlugin {
 
     public EndArenaUpgrader getEndArenaUpgrader() {
         return endArenaUpgrader;
+    }
+
+    public BiomeHudManager getBiomeHudManager() {
+        return biomeHudManager;
     }
 
     @Override

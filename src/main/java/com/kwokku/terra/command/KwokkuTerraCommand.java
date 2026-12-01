@@ -2,8 +2,15 @@ package com.kwokku.terra.command;
 
 import com.kwokku.terra.KwokkuTerraPlugin;
 import com.kwokku.terra.boss.MobAndBossManager;
+import com.kwokku.terra.generator.EndGenerator;
+import com.kwokku.terra.generator.NetherGenerator;
+import com.kwokku.terra.generator.OverworldGenerator;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.WorldCreator;
+import org.bukkit.block.Biome;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -23,16 +30,173 @@ public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        String sub = args.length == 0 ? "info" : args[0].toLowerCase(Locale.ROOT);
+
+        // Player commands (kwokkuterra.use)
+        if (sub.equals("info") || sub.equals("biome") || sub.equals("locate") || sub.equals("hud")) {
+            if (!sender.hasPermission("kwokkuterra.use") && !sender.hasPermission("kwokkuterra.admin")) {
+                sender.sendMessage(plugin.getPluginConfig().msg("no-permission"));
+                return true;
+            }
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage(plugin.getPluginConfig().msg("player-only"));
+                return true;
+            }
+            Location loc = player.getLocation();
+            World w = player.getWorld();
+            Biome biome = w.getBiome(loc.getBlockX(), loc.getBlockY(), loc.getBlockZ());
+            String exotic = plugin.getClassicBiomeCatalog().describeExoticTag(biome, 0.0, 0.0, loc.getY());
+
+            if (sub.equals("info")) {
+                sender.sendMessage(plugin.getPluginConfig().msg("info")
+                        .replace("%world%", w.getName())
+                        .replace("%x%", String.valueOf(loc.getBlockX()))
+                        .replace("%y%", String.valueOf(loc.getBlockY()))
+                        .replace("%z%", String.valueOf(loc.getBlockZ()))
+                        .replace("%biome%", biome.name()));
+                return true;
+            }
+            if (sub.equals("biome")) {
+                sender.sendMessage(plugin.getPluginConfig().msg("biome-desc")
+                        .replace("%biome%", biome.name())
+                        .replace("%exotic%", exotic));
+                return true;
+            }
+            if (sub.equals("hud")) {
+                boolean now = plugin.getBiomeHudManager().toggle(player);
+                sender.sendMessage(plugin.getPluginConfig().msg("hud-toggled")
+                        .replace("%state%", now ? "ON" : "OFF"));
+                return true;
+            }
+            if (sub.equals("locate")) {
+                if (args.length < 2) {
+                    sender.sendMessage(plugin.getPluginConfig().msg("locate-usage"));
+                    return true;
+                }
+                String target = args[1].toLowerCase(Locale.ROOT);
+                if (target.equals("sanctum")) {
+                    int tx = 0, tz = 0;
+                    int ty = w.getHighestBlockYAt(tx, tz) + 1;
+                    int dist = (int) Math.round(Math.hypot(loc.getX() - tx, loc.getZ() - tz));
+                    sender.sendMessage(plugin.getPluginConfig().msg("locate-found")
+                            .replace("%target%", "Sanctum (0, ~, 0)")
+                            .replace("%x%", String.valueOf(tx))
+                            .replace("%y%", String.valueOf(ty))
+                            .replace("%z%", String.valueOf(tz))
+                            .replace("%dist%", String.valueOf(dist)));
+                    return true;
+                }
+                if (target.equals("biome")) {
+                    Location found = findDifferentBiome(player, biome);
+                    int tx = found.getBlockX(), ty = found.getBlockY(), tz = found.getBlockZ();
+                    int dist = (int) Math.round(loc.distance(found));
+                    sender.sendMessage(plugin.getPluginConfig().msg("locate-found")
+                            .replace("%target%", w.getBiome(tx, ty, tz).name())
+                            .replace("%x%", String.valueOf(tx))
+                            .replace("%y%", String.valueOf(ty))
+                            .replace("%z%", String.valueOf(tz))
+                            .replace("%dist%", String.valueOf(dist)));
+                    return true;
+                }
+                sender.sendMessage(plugin.getPluginConfig().msg("locate-usage"));
+                return true;
+            }
+        }
+
+        // Admin commands (kwokkuterra.admin)
         if (!sender.hasPermission("kwokkuterra.admin")) {
             sender.sendMessage(plugin.getPluginConfig().msg("no-permission"));
             return true;
         }
-        if (args.length > 0 && args[0].equalsIgnoreCase("reload")) {
+
+        if (sub.equals("reload")) {
             plugin.getPluginConfig().reload();
             sender.sendMessage(plugin.getPluginConfig().msg("reloaded"));
             return true;
         }
-        if (args.length > 0 && args[0].equalsIgnoreCase("rebuildend")) {
+
+        if (sub.equals("lang")) {
+            if (args.length < 2) {
+                sender.sendMessage(plugin.getPluginConfig().msg("lang-usage"));
+                return true;
+            }
+            String code = args[1].toLowerCase(Locale.ROOT);
+            if (!code.equals("en") && !code.equals("vi")) {
+                sender.sendMessage(plugin.getPluginConfig().msg("lang-usage"));
+                return true;
+            }
+            plugin.getPluginConfig().setLanguage(code);
+            sender.sendMessage(plugin.getPluginConfig().msg("lang-changed").replace("%lang%", code));
+            return true;
+        }
+
+        if (sub.equals("tp")) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage(plugin.getPluginConfig().msg("player-only"));
+                return true;
+            }
+            if (args.length < 2) {
+                sender.sendMessage(plugin.getPluginConfig().msg("tp-usage"));
+                return true;
+            }
+            World targetWorld = Bukkit.getWorld(args[1]);
+            if (targetWorld == null) {
+                sender.sendMessage(plugin.getPluginConfig().msg("tp-missing").replace("%world%", args[1]));
+                return true;
+            }
+            Location safe = findSafeLocation(targetWorld, 0, 0);
+            player.teleport(safe);
+            sender.sendMessage(plugin.getPluginConfig().msg("tp-done").replace("%world%", targetWorld.getName()));
+            return true;
+        }
+
+        if (sub.equals("create")) {
+            if (args.length < 3) {
+                sender.sendMessage(plugin.getPluginConfig().msg("create-usage"));
+                return true;
+            }
+            String worldName = args[1];
+            String envType = args[2].toLowerCase(Locale.ROOT);
+            if (Bukkit.getWorld(worldName) != null) {
+                sender.sendMessage(plugin.getPluginConfig().msg("create-exists").replace("%world%", worldName));
+                return true;
+            }
+
+            WorldCreator creator = new WorldCreator(worldName);
+            if (args.length >= 4) {
+                try {
+                    creator.seed(Long.parseLong(args[3]));
+                } catch (NumberFormatException ignored) {
+                    creator.seed(args[3].hashCode());
+                }
+            }
+
+            switch (envType) {
+                case "nether", "the_nether" -> {
+                    creator.environment(World.Environment.NETHER);
+                    creator.generator(new NetherGenerator(plugin));
+                }
+                case "end", "the_end" -> {
+                    creator.environment(World.Environment.THE_END);
+                    creator.generator(new EndGenerator(plugin));
+                }
+                default -> {
+                    creator.environment(World.Environment.NORMAL);
+                    creator.generator(new OverworldGenerator(plugin));
+                }
+            }
+
+            sender.sendMessage(plugin.getPluginConfig().msg("create-started")
+                    .replace("%world%", worldName)
+                    .replace("%type%", envType));
+            World created = Bukkit.createWorld(creator);
+            if (created != null) {
+                sender.sendMessage(plugin.getPluginConfig().msg("create-done").replace("%world%", created.getName()));
+            }
+            return true;
+        }
+
+        if (sub.equals("rebuildend")) {
             World endWorld = null;
             if (sender instanceof Player p && p.getWorld().getEnvironment() == World.Environment.THE_END) {
                 endWorld = p.getWorld();
@@ -52,7 +216,8 @@ public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
             sender.sendMessage(plugin.getPluginConfig().msg("end-rebuilt"));
             return true;
         }
-        if (args.length > 0 && args[0].equalsIgnoreCase("spawnboss")) {
+
+        if (sub.equals("spawnboss")) {
             if (!(sender instanceof Player player)) {
                 sender.sendMessage(plugin.getPluginConfig().msg("player-only"));
                 return true;
@@ -78,14 +243,75 @@ public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
             sender.sendMessage(plugin.getPluginConfig().msg("boss-spawned").replace("%boss%", type.displayName));
             return true;
         }
-        sender.sendMessage(plugin.getPluginConfig().msg("info"));
+
+        if (sender instanceof Player player) {
+            Location loc = player.getLocation();
+            Biome biome = player.getWorld().getBiome(loc.getBlockX(), loc.getBlockY(), loc.getBlockZ());
+            sender.sendMessage(plugin.getPluginConfig().msg("info")
+                    .replace("%world%", player.getWorld().getName())
+                    .replace("%x%", String.valueOf(loc.getBlockX()))
+                    .replace("%y%", String.valueOf(loc.getBlockY()))
+                    .replace("%z%", String.valueOf(loc.getBlockZ()))
+                    .replace("%biome%", biome.name()));
+        } else {
+            sender.sendMessage(plugin.getPluginConfig().msg("reloaded"));
+        }
         return true;
+    }
+
+    private Location findDifferentBiome(Player player, Biome current) {
+        World w = player.getWorld();
+        int ox = player.getLocation().getBlockX();
+        int oz = player.getLocation().getBlockZ();
+        for (int radius = 32; radius <= 1200; radius += 32) {
+            int[][] probes = {
+                    {ox + radius, oz}, {ox - radius, oz}, {ox, oz + radius}, {ox, oz - radius},
+                    {ox + radius, oz + radius}, {ox - radius, oz - radius}, {ox + radius, oz - radius}, {ox - radius, oz + radius}
+            };
+            for (int[] p : probes) {
+                int y = Math.max(w.getMinHeight() + 5, w.getHighestBlockYAt(p[0], p[1]));
+                if (w.getBiome(p[0], y, p[1]) != current) {
+                    return new Location(w, p[0] + 0.5, y + 1.0, p[1] + 0.5);
+                }
+            }
+        }
+        return player.getLocation();
+    }
+
+    private Location findSafeLocation(World world, int x, int z) {
+        int y = world.getHighestBlockYAt(x, z);
+        if (y <= world.getMinHeight() + 2) {
+            y = 65;
+        }
+        BlockFloorEnsure:
+        for (int dy = -1; dy <= 1; dy++) {
+            if (world.getBlockAt(x, y + dy, z).getType() == Material.WATER || world.getBlockAt(x, y + dy, z).getType() == Material.LAVA) {
+                world.getBlockAt(x, y + dy, z).setType(Material.COBBLESTONE, false);
+                break BlockFloorEnsure;
+            }
+        }
+        return new Location(world, x + 0.5, y + 1.0, z + 0.5);
     }
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length == 1) {
-            return List.of("info", "reload", "rebuildend", "spawnboss");
+            return List.of("info", "biome", "locate", "hud", "create", "tp", "lang", "reload", "rebuildend", "spawnboss");
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("locate")) {
+            return List.of("sanctum", "biome");
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("lang")) {
+            return List.of("en", "vi");
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("tp")) {
+            return Bukkit.getWorlds().stream().map(World::getName).toList();
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("create")) {
+            return List.of("earth_v521");
+        }
+        if (args.length == 3 && args[0].equalsIgnoreCase("create")) {
+            return List.of("overworld", "nether", "end");
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("spawnboss")) {
             return List.of("overworld", "nether", "end");

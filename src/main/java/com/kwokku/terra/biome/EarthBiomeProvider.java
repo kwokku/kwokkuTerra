@@ -62,7 +62,8 @@ public class EarthBiomeProvider extends BiomeProvider {
                 plugin.getPluginConfig().getBaseHeight(),
                 plugin.getPluginConfig().getMountainBoost(),
                 plugin.getPluginConfig().getDeepOceanDepth(),
-                plugin.getPluginConfig().isRiversEnabled()
+                plugin.getPluginConfig().isRiversEnabled(),
+                plugin.getPluginConfig().isClassicBiomesMerged()
         );
         return s.biome();
     }

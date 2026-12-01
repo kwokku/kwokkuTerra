@@ -42,10 +42,6 @@ public class OverworldGenerator extends ChunkGenerator {
         return new EarthBiomeProvider(plugin);
     }
 
-    /**
-     * Quan trong: Cung cap dung cao do be mat cho Paper/Minecraft de Lang & cong trinh vanilla
-     * dat dung mat dat, khong bi chim chon song duoi long dat.
-     */
     @Override
     public int getBaseHeight(WorldInfo worldInfo, Random random, int x, int z, HeightMap heightMap) {
         ensureInit(worldInfo.getSeed());
@@ -56,7 +52,8 @@ public class OverworldGenerator extends ChunkGenerator {
                 plugin.getPluginConfig().getBaseHeight(),
                 plugin.getPluginConfig().getMountainBoost(),
                 plugin.getPluginConfig().getDeepOceanDepth(),
-                plugin.getPluginConfig().isRiversEnabled()
+                plugin.getPluginConfig().isRiversEnabled(),
+                plugin.getPluginConfig().isClassicBiomesMerged()
         );
         int surfaceY = (int) Math.round(Math.max(worldInfo.getMinHeight() + 12, Math.min(worldInfo.getMaxHeight() - 18, s.height())));
         if (heightMap == HeightMap.WORLD_SURFACE || heightMap == HeightMap.WORLD_SURFACE_WG) {
@@ -76,6 +73,7 @@ public class OverworldGenerator extends ChunkGenerator {
         int mountainBoost = plugin.getPluginConfig().getMountainBoost();
         int deepOceanDepth = plugin.getPluginConfig().getDeepOceanDepth();
         boolean rivers = plugin.getPluginConfig().isRiversEnabled();
+        boolean mergeClassic100 = plugin.getPluginConfig().isClassicBiomesMerged();
         boolean naturalCaves = plugin.getPluginConfig().isNaturalCavesEnabled();
 
         EarthClimate.Sample[][] grid = new EarthClimate.Sample[16][16];
@@ -85,7 +83,7 @@ public class OverworldGenerator extends ChunkGenerator {
             int wx = (chunkX << 4) + lx;
             for (int lz = 0; lz < 16; lz++) {
                 int wz = (chunkZ << 4) + lz;
-                EarthClimate.Sample s = climate.sample(wx, wz, seaLevel, baseHeight, mountainBoost, deepOceanDepth, rivers);
+                EarthClimate.Sample s = climate.sample(wx, wz, seaLevel, baseHeight, mountainBoost, deepOceanDepth, rivers, mergeClassic100);
                 grid[lx][lz] = s;
                 heights[lx][lz] = (int) Math.round(Math.max(minY + 12, Math.min(maxY - 18, s.height())));
             }
@@ -142,8 +140,13 @@ public class OverworldGenerator extends ChunkGenerator {
                     };
                     subBlock = Material.CLAY;
                 } else if (surfaceY < seaLevel) {
-                    topBlock = (surfaceY >= seaLevel - 4) ? Material.SAND : (random.nextInt(5) == 0 ? Material.CLAY : Material.GRAVEL);
-                    subBlock = (surfaceY >= seaLevel - 5) ? Material.SANDSTONE : Material.STONE;
+                    if (b == Biome.WARM_OCEAN && random.nextInt(6) == 0) {
+                        topBlock = Material.CALCITE;
+                        subBlock = Material.SANDSTONE;
+                    } else {
+                        topBlock = (surfaceY >= seaLevel - 4) ? Material.SAND : (random.nextInt(5) == 0 ? Material.CLAY : Material.GRAVEL);
+                        subBlock = (surfaceY >= seaLevel - 5) ? Material.SANDSTONE : Material.STONE;
+                    }
                 } else if (b == Biome.DESERT || b == Biome.BEACH || b == Biome.SNOWY_BEACH) {
                     topBlock = Material.SAND;
                     subBlock = Material.SANDSTONE;

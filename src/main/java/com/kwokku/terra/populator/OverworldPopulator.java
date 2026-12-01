@@ -11,10 +11,9 @@ import org.bukkit.generator.WorldInfo;
 import java.util.Random;
 
 /**
- * Trang tri Overworld:
- * - Song nuoc dep: rong bien/tao be duoi long song, hoa sung tren mat nuoc, mia & hoa ven bo song
- * - Rung cay Fractal tuy chinh (Ancient Oak, Giant Pine, Tall Birch, Jungle Giant, Acacia, Willow)
- * - Tang cuong mach khoang san phong phu
+ * 5.1.1 + 5.2.0:
+ * - Dai duong lung linh: ran san ho, Sea Lantern / Glow Lichen / Sea Pickle, rung Kelp & Seagrass
+ * - Dat lien day dac cay Fractal hon + song nuoc dep
  */
 public class OverworldPopulator extends BlockPopulator {
 
@@ -30,7 +29,11 @@ public class OverworldPopulator extends BlockPopulator {
         int baseX = chunkX << 4;
         int baseZ = chunkZ << 4;
 
-        // 1. Trang tri song & bo song (hoa sung, mia, hoa dai ven song, rong bien duoi day)
+        // 1. Dai duong lung linh (5.1.1) & song nuoc dep
+        if (plugin.getPluginConfig().isLuminousOceansEnabled()) {
+            populateLuminousOcean(region, seaLevel, baseX, baseZ, random);
+        }
+
         for (int i = 0; i < 8; i++) {
             int wx = baseX + 1 + random.nextInt(14);
             int wz = baseZ + 1 + random.nextInt(14);
@@ -40,17 +43,6 @@ public class OverworldPopulator extends BlockPopulator {
             if (atSea == Material.WATER) {
                 if (region.getType(wx, seaLevel + 1, wz).isAir() && random.nextInt(5) == 0 && isNearLand(region, wx, seaLevel, wz)) {
                     region.setType(wx, seaLevel + 1, wz, Material.LILY_PAD);
-                }
-                // Rong bien duoi day song/bien nong
-                for (int y = seaLevel - 1; y >= seaLevel - 10; y--) {
-                    if (!region.isInRegion(wx, y, wz)) break;
-                    Material below = region.getType(wx, y, wz);
-                    if (below.isSolid() && region.getType(wx, y + 1, wz) == Material.WATER) {
-                        if (random.nextInt(3) == 0) {
-                            region.setType(wx, y + 1, wz, Material.SEAGRASS);
-                        }
-                        break;
-                    }
                 }
             } else if ((atSea == Material.GRASS_BLOCK || atSea == Material.SAND || atSea == Material.DIRT)
                     && region.getType(wx, seaLevel + 1, wz).isAir()
@@ -74,36 +66,36 @@ public class OverworldPopulator extends BlockPopulator {
             }
         }
 
-        // 2. Cay Fractal dac trung cho tung khu rung (rừng đẹp, không còn chỉ có cây mặc định)
-        if (plugin.getPluginConfig().isFractalTreesEnabled()) {
-            int attempts = 2;
-            for (int t = 0; t < attempts; t++) {
-                int wx = baseX + 4 + random.nextInt(8);
-                int wz = baseZ + 4 + random.nextInt(8);
+        // 2. Cay Fractal day dac hon tren dat lien (5.2.0 -> 5.2.1)
+        if (plugin.getPluginConfig().isDenseFractalTreesEnabled()) {
+            int density = plugin.getPluginConfig().getFractalTreeDensity();
+            for (int t = 0; t < density; t++) {
+                int wx = baseX + 3 + random.nextInt(10);
+                int wz = baseZ + 3 + random.nextInt(10);
                 int surfY = findSurfaceY(region, worldInfo.getMaxHeight(), seaLevel, wx, wz);
-                if (surfY <= seaLevel + 1 || surfY > 118) continue;
+                if (surfY <= seaLevel + 1 || surfY > 120) continue;
 
                 Biome biome = region.getBiome(wx, surfY, wz);
                 if (biome == Biome.FOREST || biome == Biome.DARK_FOREST) {
-                    if (random.nextInt(2) == 0) FractalTreeBuilder.buildAncientOak(region, wx, surfY + 1, wz, random);
+                    FractalTreeBuilder.buildAncientOak(region, wx, surfY + 1, wz, random);
                 } else if (biome == Biome.TAIGA || biome == Biome.SNOWY_TAIGA) {
-                    if (random.nextInt(2) == 0) FractalTreeBuilder.buildGiantSpruce(region, wx, surfY + 1, wz, random);
+                    FractalTreeBuilder.buildGiantSpruce(region, wx, surfY + 1, wz, random);
                 } else if (biome == Biome.BIRCH_FOREST || biome == Biome.MEADOW) {
-                    if (random.nextInt(2) == 0) FractalTreeBuilder.buildTallBirch(region, wx, surfY + 1, wz, random);
+                    FractalTreeBuilder.buildTallBirch(region, wx, surfY + 1, wz, random);
                 } else if (biome == Biome.JUNGLE) {
-                    if (random.nextInt(2) == 0) FractalTreeBuilder.buildJungleCanopyTree(region, wx, surfY + 1, wz, random);
+                    FractalTreeBuilder.buildJungleCanopyTree(region, wx, surfY + 1, wz, random);
                 } else if (biome == Biome.SAVANNA) {
-                    if (random.nextInt(3) == 0) FractalTreeBuilder.buildSavannaAcacia(region, wx, surfY + 1, wz, random);
+                    if (random.nextInt(2) == 0) FractalTreeBuilder.buildSavannaAcacia(region, wx, surfY + 1, wz, random);
                 } else if (biome == Biome.SWAMP) {
-                    if (random.nextInt(2) == 0) FractalTreeBuilder.buildSwampWillow(region, wx, surfY + 1, wz, random);
-                } else if ((biome == Biome.PLAINS || biome == Biome.SUNFLOWER_PLAINS) && random.nextInt(14) == 0) {
+                    FractalTreeBuilder.buildSwampWillow(region, wx, surfY + 1, wz, random);
+                } else if ((biome == Biome.PLAINS || biome == Biome.SUNFLOWER_PLAINS) && random.nextInt(4) == 0) {
                     FractalTreeBuilder.buildAncientOak(region, wx, surfY + 1, wz, random);
                 }
             }
         }
 
         // 3. Tang da reu & khuc go do
-        if (random.nextInt(3) == 0) {
+        if (random.nextInt(2) == 0) {
             int wx = baseX + 3 + random.nextInt(10);
             int wz = baseZ + 3 + random.nextInt(10);
             int surfY = findSurfaceY(region, worldInfo.getMaxHeight(), seaLevel, wx, wz);
@@ -119,6 +111,61 @@ public class OverworldPopulator extends BlockPopulator {
         // 4. Mach khoang san phong phu
         if (plugin.getPluginConfig().isRichOresEnabled()) {
             spawnExtraOreVeins(worldInfo, region, baseX, baseZ, random);
+        }
+    }
+
+    private void populateLuminousOcean(LimitedRegion region, int seaLevel, int baseX, int baseZ, Random random) {
+        for (int i = 0; i < 10; i++) {
+            int wx = baseX + 2 + random.nextInt(12);
+            int wz = baseZ + 2 + random.nextInt(12);
+            if (!region.isInRegion(wx, seaLevel, wz)) continue;
+            if (region.getType(wx, seaLevel, wz) != Material.WATER) continue;
+
+            for (int y = seaLevel - 1; y >= seaLevel - 38; y--) {
+                if (!region.isInRegion(wx, y, wz) || !region.isInRegion(wx, y + 1, wz)) break;
+                Material floor = region.getType(wx, y, wz);
+                if (floor.isSolid() && floor != Material.WATER && region.getType(wx, y + 1, wz) == Material.WATER) {
+                    Biome b = region.getBiome(wx, y, wz);
+                    if (b == Biome.WARM_OCEAN && random.nextInt(2) == 0) {
+                        // Ran san ho lung linh + den bien Sea Lantern
+                        Material coral = switch (random.nextInt(5)) {
+                            case 0 -> Material.BRAIN_CORAL_BLOCK;
+                            case 1 -> Material.BUBBLE_CORAL_BLOCK;
+                            case 2 -> Material.FIRE_CORAL_BLOCK;
+                            case 3 -> Material.HORN_CORAL_BLOCK;
+                            default -> Material.TUBE_CORAL_BLOCK;
+                        };
+                        region.setType(wx, y, wz, coral);
+                        if (random.nextInt(3) == 0 && region.isInRegion(wx, y - 1, wz)) {
+                            region.setType(wx, y - 1, wz, Material.SEA_LANTERN);
+                        }
+                        if (random.nextInt(2) == 0 && region.getType(wx, y + 1, wz) == Material.WATER) {
+                            region.setType(wx, y + 1, wz, Material.SEA_PICKLE);
+                        }
+                    } else if (b == Biome.DEEP_OCEAN && random.nextInt(3) == 0) {
+                        // Diem sang sinh hoc duoi vuc sau
+                        region.setType(wx, y, wz, Material.SEA_LANTERN);
+                        if (region.isInRegion(wx, y + 1, wz) && region.getType(wx, y + 1, wz) == Material.WATER) {
+                            region.setType(wx, y + 1, wz, Material.TALL_SEAGRASS);
+                        }
+                    } else {
+                        if (random.nextInt(3) == 0) {
+                            int kelpH = 2 + Math.min(6, random.nextInt(7));
+                            for (int kh = 1; kh <= kelpH; kh++) {
+                                if (!region.isInRegion(wx, y + kh, wz)) break;
+                                if (region.getType(wx, y + kh, wz) == Material.WATER) {
+                                    region.setType(wx, y + kh, wz, Material.KELP_PLANT);
+                                } else {
+                                    break;
+                                }
+                            }
+                        } else if (random.nextBoolean()) {
+                            region.setType(wx, y + 1, wz, Material.SEAGRASS);
+                        }
+                    }
+                    break;
+                }
+            }
         }
     }
 

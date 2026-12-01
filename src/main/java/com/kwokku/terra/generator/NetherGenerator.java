@@ -37,7 +37,6 @@ public class NetherGenerator extends ChunkGenerator {
     @Override
     public void generateNoise(WorldInfo worldInfo, Random random, int chunkX, int chunkZ, ChunkData chunkData) {
         ensureNoise(worldInfo.getSeed());
-
         int lavaLevel = 31;
         for (int lx = 0; lx < 16; lx++) {
             int wx = (chunkX << 4) + lx;
@@ -90,34 +89,22 @@ public class NetherGenerator extends ChunkGenerator {
     }
 
     @Override
-    public boolean shouldGenerateNoise() {
-        return false;
-    }
+    public boolean shouldGenerateNoise() { return false; }
 
     @Override
-    public boolean shouldGenerateSurface() {
-        return false;
-    }
+    public boolean shouldGenerateSurface() { return false; }
 
     @Override
-    public boolean shouldGenerateCaves() {
-        return true;
-    }
+    public boolean shouldGenerateCaves() { return true; }
 
     @Override
-    public boolean shouldGenerateDecorations() {
-        return true;
-    }
+    public boolean shouldGenerateDecorations() { return true; }
 
     @Override
-    public boolean shouldGenerateMobs() {
-        return true;
-    }
+    public boolean shouldGenerateMobs() { return true; }
 
     @Override
-    public boolean shouldGenerateStructures() {
-        return true;
-    }
+    public boolean shouldGenerateStructures() { return true; }
 
     @Override
     public List<BlockPopulator> getDefaultPopulators(org.bukkit.World world) {

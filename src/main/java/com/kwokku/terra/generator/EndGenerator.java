@@ -11,16 +11,6 @@ import org.bukkit.generator.WorldInfo;
 import java.util.List;
 import java.util.Random;
 
-/**
- * The End phong cach BetterEnd:
- * - Dao chinh rong thoang cho tran dau Rong
- * - Quan dao ngoai chia 5 sinh canh ky ao kieu BetterEnd:
- *   1. Crystal Highlands (Calcite, Amethyst, Purple Terracotta)
- *   2. Chorus & Warped Sky-Forest (Warped Nylium, Moss, cay tan du phat sang)
- *   3. Amber & Gold Glades (Smooth Sandstone, Honeycomb, cay nam phat sang vang)
- *   4. Shadow Obsidian Wastes (Obsidian, Crying Obsidian, Blackstone)
- *   5. Ancient End Sanctuaries (End Stone Bricks, Purpur)
- */
 public class EndGenerator extends ChunkGenerator {
 
     private final KwokkuTerraPlugin plugin;
@@ -60,7 +50,6 @@ public class EndGenerator extends ChunkGenerator {
                 } else if (dist >= 720.0) {
                     generateBetterEndOuterIslands(lx, lz, wx, wz, betterEnd, random, chunkData);
                 } else if (dist > 190.0 && dist < 690.0) {
-                    // Dao buoc nhay (Stepping-stone sky islands) noi tu dao chinh ra quan dao ngoai
                     double hop = islandNoise.fbm2D(wx * 0.014, wz * 0.014, 3, 2.0, 0.5);
                     if (hop > 0.31) {
                         int topY = (int) Math.round(64 + topNoise.fbm2D(wx * 0.022, wz * 0.022, 2, 2.0, 0.5) * 18.0);
@@ -122,7 +111,6 @@ public class EndGenerator extends ChunkGenerator {
         for (int y = bottomY; y <= topY; y++) {
             Material mat;
             if (zone > 0.24) {
-                // Biome 1: Crystal Highlands (Calcite, Amethyst, Purple Terracotta)
                 if (y == topY) {
                     mat = (ridge > 0.50) ? Material.AMETHYST_BLOCK : (random.nextInt(3) == 0 ? Material.CALCITE : Material.PURPLE_TERRACOTTA);
                 } else if (y >= topY - 2) {
@@ -131,7 +119,6 @@ public class EndGenerator extends ChunkGenerator {
                     mat = Material.END_STONE;
                 }
             } else if (zone < -0.24) {
-                // Biome 2: Shadow Obsidian Wastes
                 if (y == topY) {
                     mat = (random.nextInt(5) == 0) ? Material.CRYING_OBSIDIAN : Material.OBSIDIAN;
                 } else if (y >= topY - 2) {
@@ -140,7 +127,6 @@ public class EndGenerator extends ChunkGenerator {
                     mat = Material.END_STONE;
                 }
             } else if (humidity > 0.14) {
-                // Biome 3: Amber & Gold Glades
                 if (y == topY) {
                     mat = (sub > 0.08) ? Material.YELLOW_TERRACOTTA : Material.SMOOTH_SANDSTONE;
                 } else if (y >= topY - 2) {
@@ -149,14 +135,12 @@ public class EndGenerator extends ChunkGenerator {
                     mat = Material.END_STONE;
                 }
             } else if (zone >= -0.05) {
-                // Biome 4: Chorus & Warped Sky-Forest (BetterEnd vibe)
                 if (y == topY) {
                     mat = (sub > 0.08) ? Material.MOSS_BLOCK : Material.WARPED_NYLIUM;
                 } else {
                     mat = Material.END_STONE;
                 }
             } else {
-                // Biome 5: Ancient End Sanctuary Isles
                 if (y == topY) {
                     mat = ((wx + wz) % 5 == 0) ? Material.PURPUR_BLOCK : Material.END_STONE_BRICKS;
                 } else {
@@ -168,34 +152,22 @@ public class EndGenerator extends ChunkGenerator {
     }
 
     @Override
-    public boolean shouldGenerateNoise() {
-        return false;
-    }
+    public boolean shouldGenerateNoise() { return false; }
 
     @Override
-    public boolean shouldGenerateSurface() {
-        return false;
-    }
+    public boolean shouldGenerateSurface() { return false; }
 
     @Override
-    public boolean shouldGenerateCaves() {
-        return false;
-    }
+    public boolean shouldGenerateCaves() { return false; }
 
     @Override
-    public boolean shouldGenerateDecorations() {
-        return true;
-    }
+    public boolean shouldGenerateDecorations() { return true; }
 
     @Override
-    public boolean shouldGenerateMobs() {
-        return true;
-    }
+    public boolean shouldGenerateMobs() { return true; }
 
     @Override
-    public boolean shouldGenerateStructures() {
-        return true;
-    }
+    public boolean shouldGenerateStructures() { return true; }
 
     @Override
     public List<BlockPopulator> getDefaultPopulators(org.bukkit.World world) {

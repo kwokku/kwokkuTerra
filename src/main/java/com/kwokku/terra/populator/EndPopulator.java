@@ -9,12 +9,6 @@ import org.bukkit.generator.WorldInfo;
 
 import java.util.Random;
 
-/**
- * Trang tri quan dao ngoai phong cach BetterEnd:
- * - Cay tan du ky ao phat sang (Chorus Canopy Tree & Amber Glow Tree)
- * - Cum tinh the Amethyst nhon + den End Rod
- * - Tru Crying Obsidian + Soul Lantern o vung bong toi
- */
 public class EndPopulator extends BlockPopulator {
 
     private final KwokkuTerraPlugin plugin;
@@ -29,7 +23,7 @@ public class EndPopulator extends BlockPopulator {
 
         int baseX = chunkX << 4;
         int baseZ = chunkZ << 4;
-        if (Math.hypot(baseX + 8, baseZ + 8) < 200.0) return; // Giu dao chinh thoang de danh Rong
+        if (Math.hypot(baseX + 8, baseZ + 8) < 200.0) return;
 
         for (int i = 0; i < 3; i++) {
             int wx = baseX + 4 + random.nextInt(8);

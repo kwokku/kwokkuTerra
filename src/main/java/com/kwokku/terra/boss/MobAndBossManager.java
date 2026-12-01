@@ -44,54 +44,12 @@ import java.util.concurrent.ConcurrentHashMap;
 public class MobAndBossManager implements Listener {
 
     public enum BossType {
-        WEAK_OVERWORLD(
-                "weak_overworld",
-                ChatColor.GREEN + "Forest Marauder (Boss Yếu)",
-                BarColor.GREEN,
-                95.0,
-                8.0,
-                false
-        ),
-        STRONG_OVERWORLD(
-                "strong_overworld",
-                ChatColor.DARK_GREEN + "" + ChatColor.BOLD + "Ancient Earth Titan (Boss Mạnh)",
-                BarColor.GREEN,
-                280.0,
-                15.0,
-                true
-        ),
-        WEAK_NETHER(
-                "weak_nether",
-                ChatColor.RED + "Ash Stalker (Boss Yếu)",
-                BarColor.RED,
-                120.0,
-                11.0,
-                false
-        ),
-        STRONG_NETHER(
-                "strong_nether",
-                ChatColor.DARK_RED + "" + ChatColor.BOLD + "Infernal Abyss Lord (Boss Mạnh)",
-                BarColor.RED,
-                380.0,
-                19.0,
-                true
-        ),
-        WEAK_END(
-                "weak_end",
-                ChatColor.LIGHT_PURPLE + "Void Sentinel (Boss Yếu)",
-                BarColor.PURPLE,
-                140.0,
-                12.0,
-                false
-        ),
-        STRONG_END(
-                "strong_end",
-                ChatColor.DARK_PURPLE + "" + ChatColor.BOLD + "Void Sovereign (Boss Mạnh)",
-                BarColor.PURPLE,
-                460.0,
-                22.0,
-                true
-        );
+        WEAK_OVERWORLD("weak_overworld", ChatColor.GREEN + "Forest Marauder (Boss Yếu)", BarColor.GREEN, 95.0, 8.0, false),
+        STRONG_OVERWORLD("strong_overworld", ChatColor.DARK_GREEN + "" + ChatColor.BOLD + "Ancient Earth Titan (Boss Mạnh)", BarColor.GREEN, 280.0, 15.0, true),
+        WEAK_NETHER("weak_nether", ChatColor.RED + "Ash Stalker (Boss Yếu)", BarColor.RED, 120.0, 11.0, false),
+        STRONG_NETHER("strong_nether", ChatColor.DARK_RED + "" + ChatColor.BOLD + "Infernal Abyss Lord (Boss Mạnh)", BarColor.RED, 380.0, 19.0, true),
+        WEAK_END("weak_end", ChatColor.LIGHT_PURPLE + "Void Sentinel (Boss Yếu)", BarColor.PURPLE, 140.0, 12.0, false),
+        STRONG_END("strong_end", ChatColor.DARK_PURPLE + "" + ChatColor.BOLD + "Void Sovereign (Boss Mạnh)", BarColor.PURPLE, 460.0, 22.0, true);
 
         public final String id;
         public final String displayName;
@@ -128,8 +86,8 @@ public class MobAndBossManager implements Listener {
 
     public MobAndBossManager(KwokkuTerraPlugin plugin) {
         this.plugin = plugin;
-        this.bossKey = new NamespacedKey(plugin, "kwokku_boss_v5");
-        this.buffedKey = new NamespacedKey(plugin, "kwokku_buffed_v5");
+        this.bossKey = new NamespacedKey(plugin, "kwokku_boss_v521");
+        this.buffedKey = new NamespacedKey(plugin, "kwokku_buffed_v521");
     }
 
     public void startTask() {

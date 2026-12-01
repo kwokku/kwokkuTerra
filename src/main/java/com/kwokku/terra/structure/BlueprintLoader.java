@@ -15,12 +15,7 @@ import java.util.Map;
 
 public class BlueprintLoader {
 
-    public record Blueprint(
-            String name,
-            int sizeX,
-            int sizeZ,
-            List<Material[][]> layers
-    ) {
+    public record Blueprint(String name, int sizeX, int sizeZ, List<Material[][]> layers) {
     }
 
     private final KwokkuTerraPlugin plugin;
@@ -42,11 +37,8 @@ public class BlueprintLoader {
         };
         for (String path : paths) {
             Blueprint bp = parseResource(path);
-            if (bp != null) {
-                blueprints.put(bp.name(), bp);
-            }
+            if (bp != null) blueprints.put(bp.name(), bp);
         }
-        plugin.getLogger().info("Loaded " + blueprints.size() + " .terra structure blueprints.");
     }
 
     public Blueprint get(String name) {
@@ -64,10 +56,7 @@ public class BlueprintLoader {
 
     private Blueprint parseResource(String resourcePath) {
         try (InputStream in = plugin.getResource(resourcePath)) {
-            if (in == null) {
-                plugin.getLogger().warning("Missing blueprint resource: " + resourcePath);
-                return null;
-            }
+            if (in == null) return null;
             BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
             Map<Character, Material> legend = new HashMap<>();
             legend.put('.', Material.AIR);
@@ -94,11 +83,8 @@ public class BlueprintLoader {
                 }
                 if (readingLegend && trimmed.length() >= 3 && trimmed.charAt(1) == '=') {
                     char sym = trimmed.charAt(0);
-                    String matName = trimmed.substring(2).trim().toUpperCase(Locale.ROOT);
-                    Material mat = Material.matchMaterial(matName);
-                    if (mat != null) {
-                        legend.put(sym, mat);
-                    }
+                    Material mat = Material.matchMaterial(trimmed.substring(2).trim().toUpperCase(Locale.ROOT));
+                    if (mat != null) legend.put(sym, mat);
                 } else if (currentLayer != null) {
                     currentLayer.add(trimmed.replace(" ", ""));
                 }

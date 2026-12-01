@@ -3,10 +3,13 @@ overworld:
   enabled: true
   sea-level: 63
   base-height: 66
-  mountain-boost: 70
-  deep-ocean-depth: 32
+  mountain-boost: 74
+  deep-ocean-depth: 34
   rivers: true
-  fractal-trees: true
+  luminous-oceans: true
+  dense-fractal-trees: true
+  fractal-tree-density: 4
+  classic-biomes-merged: true
   rich-ores: true
   natural-caves: true
   custom-structures: true

@@ -6,9 +6,7 @@ public final class FastNoise {
 
     public FastNoise(long seed) {
         int[] p = new int[256];
-        for (int i = 0; i < 256; i++) {
-            p[i] = i;
-        }
+        for (int i = 0; i < 256; i++) p[i] = i;
         long s = seed ^ 0x5DEECE66DL;
         for (int i = 255; i > 0; i--) {
             s = (s * 6364136223846793005L + 1442695040888963407L);
@@ -18,9 +16,7 @@ public final class FastNoise {
             p[i] = p[j];
             p[j] = tmp;
         }
-        for (int i = 0; i < 512; i++) {
-            perm[i] = p[i & 255];
-        }
+        for (int i = 0; i < 512; i++) perm[i] = p[i & 255];
     }
 
     private static double fade(double t) {
@@ -96,10 +92,7 @@ public final class FastNoise {
     }
 
     public double fbm2D(double x, double y, int octaves, double lacunarity, double gain) {
-        double sum = 0.0;
-        double amp = 1.0;
-        double freq = 1.0;
-        double norm = 0.0;
+        double sum = 0.0, amp = 1.0, freq = 1.0, norm = 0.0;
         for (int i = 0; i < octaves; i++) {
             sum += noise2D(x * freq, y * freq) * amp;
             norm += amp;
@@ -110,10 +103,7 @@ public final class FastNoise {
     }
 
     public double ridged2D(double x, double y, int octaves) {
-        double sum = 0.0;
-        double amp = 0.5;
-        double freq = 1.0;
-        double weight = 1.0;
+        double sum = 0.0, amp = 0.5, freq = 1.0, weight = 1.0;
         for (int i = 0; i < octaves; i++) {
             double signal = 1.0 - Math.abs(noise2D(x * freq, y * freq));
             signal = signal * signal * weight;

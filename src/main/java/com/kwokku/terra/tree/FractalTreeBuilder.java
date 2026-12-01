@@ -5,12 +5,6 @@ import org.bukkit.generator.LimitedRegion;
 
 import java.util.Random;
 
-/**
- * Bo dung cay Fractal (hoc theo TerraformGenerator):
- * - Re cay bam dat, than uon cong tu nhien, chia canh cap 2 va tan la nhieu tang
- * - Ho tro ca cay Trai Dat (Ancient Oak, Giant Pine, Birch, Jungle, Acacia, Willow)
- *   lan cay ky ao BetterEnd (Chorus Canopy Tree, Amber Glow Tree)
- */
 public final class FractalTreeBuilder {
 
     private FractalTreeBuilder() {
@@ -22,8 +16,7 @@ public final class FractalTreeBuilder {
 
         double leanX = (random.nextDouble() - 0.5) * 0.45;
         double leanZ = (random.nextDouble() - 0.5) * 0.45;
-        int topX = x;
-        int topZ = z;
+        int topX = x, topZ = z;
 
         for (int dy = 0; dy < height; dy++) {
             topX = (int) Math.round(x + leanX * dy);
@@ -34,14 +27,11 @@ public final class FractalTreeBuilder {
             }
         }
 
-        // 4 canh chinh toa ra xung quanh
         int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {-1, -1}};
         for (int i = 0; i < 4; i++) {
             int[] d = dirs[(i + random.nextInt(dirs.length)) % dirs.length];
             int bLen = 3 + random.nextInt(3);
-            int bx = topX;
-            int by = y + height - 2;
-            int bz = topZ;
+            int bx = topX, by = y + height - 2, bz = topZ;
             for (int step = 1; step <= bLen; step++) {
                 bx += d[0];
                 bz += d[1];
@@ -61,7 +51,6 @@ public final class FractalTreeBuilder {
             setSafe(region, x, y + dy, z, Material.SPRUCE_LOG);
         }
 
-        // Tan la thong hinh non nhieu tang tu 1/3 than len dinh
         int startLeaf = Math.max(3, height / 3);
         for (int dy = startLeaf; dy <= height + 1; dy++) {
             double progress = (double) (dy - startLeaf) / Math.max(1, (height + 1 - startLeaf));
@@ -131,9 +120,6 @@ public final class FractalTreeBuilder {
         placeCanopyBlob(region, x, y + height, z, 4, 2, Material.OAK_LEAVES, Material.MANGROVE_LEAVES, true, random);
     }
 
-    /**
-     * Cay ky ao BetterEnd (Chorus Canopy Tree & Amber Glow Tree)
-     */
     public static void buildBetterEndCanopyTree(LimitedRegion region, int x, int y, int z, boolean amberVariant, Random random) {
         int height = 8 + random.nextInt(6);
         Material trunk = amberVariant ? Material.STRIPPED_ACACIA_WOOD : Material.WARPED_STEM;
@@ -150,7 +136,6 @@ public final class FractalTreeBuilder {
             setSafe(region, tx, y + dy, tz, trunk);
         }
 
-        // Tan du rong kieu BetterEnd + trai phat sang treo ben duoi
         int rad = 4 + random.nextInt(2);
         for (int dx = -rad; dx <= rad; dx++) {
             for (int dz = -rad; dz <= rad; dz++) {
@@ -214,14 +199,10 @@ public final class FractalTreeBuilder {
     }
 
     private static void setSafe(LimitedRegion region, int x, int y, int z, Material mat) {
-        if (region.isInRegion(x, y, z)) {
-            region.setType(x, y, z, mat);
-        }
+        if (region.isInRegion(x, y, z)) region.setType(x, y, z, mat);
     }
 
     private static void setIfAir(LimitedRegion region, int x, int y, int z, Material mat) {
-        if (region.isInRegion(x, y, z) && region.getType(x, y, z).isAir()) {
-            region.setType(x, y, z, mat);
-        }
+        if (region.isInRegion(x, y, z) && region.getType(x, y, z).isAir()) region.setType(x, y, z, mat);
     }
 }

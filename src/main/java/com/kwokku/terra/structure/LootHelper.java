@@ -21,11 +21,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
-/**
- * Sua triet de loi ruong trong:
- * - Do do vao getSnapshotInventory() truoc khi update(true, false) (tranh viec snapshot trong ghi de len ruong)
- * - Dong thoi ho tro kiem tra & bom do ngay luc nguoi choi mo ruong (InventoryOpenEvent)
- */
 public final class LootHelper {
 
     public enum LootTier {
@@ -39,7 +34,7 @@ public final class LootHelper {
     private final NamespacedKey filledKey;
 
     public LootHelper(KwokkuTerraPlugin plugin) {
-        this.filledKey = new NamespacedKey(plugin, "loot_filled_v5");
+        this.filledKey = new NamespacedKey(plugin, "loot_filled_v521");
     }
 
     public boolean populateContainerBlock(Block block, Random random, LootTier tier, boolean keepExisting) {
@@ -50,10 +45,7 @@ public final class LootHelper {
 
         BlockState state = block.getState();
         if (state instanceof Chest chest) {
-            // Neu la ruong vanilla co san LootTable va dang cho player mo -> giu nguyen hoac bo sung an toan
-            if (chest.getLootTable() != null && keepExisting) {
-                return true;
-            }
+            if (chest.getLootTable() != null && keepExisting) return true;
             Inventory snap = chest.getSnapshotInventory();
             int existing = countItems(snap);
             if (keepExisting && existing >= 3) {
@@ -86,12 +78,8 @@ public final class LootHelper {
         return false;
     }
 
-    /**
-     * Goi ngay trong InventoryOpenEvent: neu ruong mo ra ma van trong -> do day do lap tuc!
-     */
     public void fillOpenInventoryIfEmpty(Inventory inv, Random random, LootTier tier) {
-        if (inv == null) return;
-        if (countItems(inv) > 0) return;
+        if (inv == null || countItems(inv) > 0) return;
         int target = switch (tier) {
             case DRAGON_SUPPLY -> 13;
             case END_RUIN, NETHER_RUIN -> 10 + random.nextInt(4);

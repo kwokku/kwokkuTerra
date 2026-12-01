@@ -27,6 +27,6 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: kwokkuTerra-5.0.0
+          name: kwokkuTerra-5.2.1
           path: build/libs/kwokkuTerra-*.jar
           if-no-files-found: error

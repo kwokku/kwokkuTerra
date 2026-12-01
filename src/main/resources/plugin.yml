@@ -1,16 +1,19 @@
 name: kwokkuTerra
-version: 5.0.0
+version: 5.2.1
 main: com.kwokku.terra.KwokkuTerraPlugin
 api-version: '1.20'
 load: STARTUP
 author: kwokku
-description: Ground-up v5.0.0 rewrite with Earth terrain, deep oceans, scenic rivers, fractal forests, BetterEnd-style The End, fortified crystal cages, multi-blueprint ruins, guaranteed chest loot, and weak/strong bosses.
+description: kwokkuTerra v5.2.1 - Merged 1.0.0 + 5.0.0 terrain & biomes, luminous oceans, dense fractal forests, .terra structures, BetterEnd, fortified crystals, weak/strong bosses & full /kt commands.
 commands:
   kwokkuterra:
-    description: Manage kwokkuTerra v5.0.0, rebuild End arena, and spawn weak/strong bosses
+    description: kwokkuTerra v5.2.1 world generation, biomes, teleport, End arena & boss commands
     aliases: [kt, terra]
-    permission: kwokkuterra.admin
+    usage: /<command> <info|biome|locate|hud|create|tp|lang|reload|rebuildend|spawnboss>
 permissions:
+  kwokkuterra.use:
+    description: Basic player commands for kwokkuTerra (/kt info, biome, locate, hud)
+    default: true
   kwokkuterra.admin:
-    description: Admin permission for kwokkuTerra
+    description: Admin commands for kwokkuTerra (create, tp, lang, reload, rebuildend, spawnboss)
     default: op

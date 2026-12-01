@@ -1,0 +1,50 @@
+# ============================================================
+# kwokkuTerra v1.0.0 - Configuration
+# Author: kwokku (kwokkustudio)
+# Compatible: Spigot / Paper / Purpur 1.19.x - 1.21.x - 26.x
+# ============================================================
+
+# Default language: "vi" (Vietnamese) or "en" (English)
+language: vi
+
+world:
+  # Keep false to completely replace vanilla structures with kwokkuTerra custom architecture.
+  # Ancient End Rift Sanctums with working End Portals are generated automatically in the Overworld!
+  vanilla-structures: false
+
+  # Keep true for natural SMP animal and monster spawning.
+  vanilla-mobs: true
+
+  # Sea level for Overworld (default: 62)
+  sea-level: 62
+
+  # Terrain verticality multiplier (0.8 = gentler, 1.0 = dramatic default, 1.25 = extreme)
+  terrain-scale: 1.0
+
+  # Enable floating sky archipelagos above Overworld biomes
+  floating-islands: true
+
+  # Enable realistic multi-layer 3D caves, underground lakes, and stalactites
+  realistic-caves: true
+
+  # Structure spawn frequency multiplier (1.0 = balanced SMP, 0.5 = rarer, 1.5 = frequent)
+  structure-frequency: 1.0
+
+  # Dimension toggles
+  dimensions:
+    overworld: true
+    nether: true
+    end: true
+
+atmosphere:
+  # Ambient biome particles & subtle soundscapes (100% GeyserMC / Bedrock compatible)
+  enabled: true
+  # Check interval in ticks (20 ticks = 1 second; 16 ticks = smooth and lightweight)
+  interval-ticks: 16
+  # Show stylized ActionBar toast when entering a new custom biome
+  biome-toast: true
+  # Play subtle ambient sound cues when exploring exotic biomes
+  ambient-sounds: true
+
+# Worlds registered automatically when created via /kt create
+managed-worlds: {}

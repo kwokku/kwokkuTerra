@@ -1,0 +1,20 @@
+name: kwokkuTerra
+version: '${version}'
+main: com.kwokku.terra.KwokkuTerraPlugin
+api-version: '1.19'
+load: STARTUP
+author: kwokku
+website: https://modrinth.com/user/kwokku
+description: Lightweight procedural custom terrain generator (Overworld, Nether, The End) with exotic biomes, realistic 3D caves, and revamped structures for 1.19 - 26.x.
+commands:
+  kt:
+    description: kwokkuTerra main command
+    usage: /kt <help|info|biome|create|tp|locate|hud|lang|reload>
+    aliases: [kwokkuterra, kterra]
+permissions:
+  kwokkuterra.use:
+    description: Allows viewing biome info, locating structures, and toggling atmosphere HUD
+    default: true
+  kwokkuterra.admin:
+    description: Allows creating worlds, teleporting, changing language, and reloading config
+    default: op

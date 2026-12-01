@@ -1,119 +1,194 @@
 package com.kwokku.terra.structure;
 
+import com.kwokku.terra.KwokkuTerraPlugin;
 import org.bukkit.Material;
-import org.bukkit.block.BlockState;
+import org.bukkit.NamespacedKey;
+import org.bukkit.block.Block;
 import org.bukkit.block.Chest;
-import org.bukkit.block.CreatureSpawner;
-import org.bukkit.entity.EntityType;
-import org.bukkit.generator.LimitedRegion;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.EnchantmentStorageMeta;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.PotionMeta;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.potion.PotionType;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Random;
 
 public final class LootHelper {
 
-    public enum Tier {
-        SURFACE_RUIN,
-        SKY_MONOLITH,
-        DEEP_VAULT,
-        END_SANCTUM,
-        NETHER_CITADEL,
-        ASTRAL_OBSERVATORY
+    public enum LootTier {
+        OVERWORLD_TOWER,
+        VANILLA_UPGRADE,
+        NETHER_HORROR,
+        DRAGON_FIGHT_SUPPLY,
+        END_SANCTUARY
     }
 
-    private LootHelper() {}
+    private final NamespacedKey filledKey;
 
-    public static void placeChest(LimitedRegion region, int x, int y, int z, Random random, Tier tier) {
-        if (!region.isInRegion(x, y, z)) return;
-        region.setType(x, y, z, Material.CHEST);
-        try {
-            BlockState state = region.getBlockState(x, y, z);
-            if (state instanceof Chest chest) {
-                Inventory inv = chest.getBlockInventory();
-                fillInventory(inv, random, tier);
-                chest.update(true, false);
-            }
-        } catch (Throwable ignored) {
+    public LootHelper(KwokkuTerraPlugin plugin) {
+        this.filledKey = new NamespacedKey(plugin, "loot_filled_v3");
+    }
+
+    public boolean fillChestLive(Block block, Random random, LootTier tier, boolean keepExisting) {
+        if (block == null) return false;
+        if (block.getType() != Material.CHEST && block.getType() != Material.TRAPPED_CHEST) {
+            block.setType(Material.CHEST, false);
+        }
+        if (!(block.getState() instanceof Chest chest)) return false;
+        if (chest.getPersistentDataContainer().has(filledKey, PersistentDataType.BYTE)) return true;
+
+        Inventory inv = chest.getBlockInventory();
+        if (keepExisting && countItems(inv) >= 4) {
+            List<ItemStack> bonus = buildPool(random, LootTier.VANILLA_UPGRADE);
+            addUniqueToInventory(inv, bonus, 3 + random.nextInt(3), random);
+        } else {
+            List<ItemStack> pool = buildPool(random, tier);
+            int targetCount = switch (tier) {
+                case DRAGON_FIGHT_SUPPLY -> 13;
+                case END_SANCTUARY, NETHER_HORROR -> 11 + random.nextInt(4);
+                default -> 9 + random.nextInt(4);
+            };
+            addUniqueToInventory(inv, pool, targetCount, random);
+        }
+
+        chest.getPersistentDataContainer().set(filledKey, PersistentDataType.BYTE, (byte) 1);
+        chest.update(true, false);
+        return countItems(inv) > 0;
+    }
+
+    public int countItems(Inventory inv) {
+        int c = 0;
+        for (ItemStack item : inv.getContents()) {
+            if (item != null && item.getType() != Material.AIR && item.getAmount() > 0) c++;
+        }
+        return c;
+    }
+
+    private void addUniqueToInventory(Inventory inv, List<ItemStack> pool, int count, Random random) {
+        if (pool.isEmpty()) return;
+        Collections.shuffle(pool, random);
+
+        List<Integer> emptySlots = new ArrayList<>();
+        for (int i = 0; i < inv.getSize(); i++) {
+            ItemStack cur = inv.getItem(i);
+            if (cur == null || cur.getType() == Material.AIR) emptySlots.add(i);
+        }
+        Collections.shuffle(emptySlots, random);
+
+        int limit = Math.min(count, Math.min(pool.size(), emptySlots.size()));
+        for (int i = 0; i < limit; i++) {
+            inv.setItem(emptySlots.get(i), pool.get(i).clone());
         }
     }
 
-    public static void placeSpawner(LimitedRegion region, int x, int y, int z, EntityType type) {
-        if (!region.isInRegion(x, y, z)) return;
-        region.setType(x, y, z, Material.SPAWNER);
-        try {
-            BlockState state = region.getBlockState(x, y, z);
-            if (state instanceof CreatureSpawner spawner) {
-                spawner.setSpawnedType(type);
-                spawner.update(true, false);
+    private List<ItemStack> buildPool(Random random, LootTier tier) {
+        List<ItemStack> items = new ArrayList<>();
+        switch (tier) {
+            case DRAGON_FIGHT_SUPPLY -> {
+                items.add(enchanted(Material.DIAMOND_SWORD, Enchantment.SHARPNESS, 4, Enchantment.UNBREAKING, 3));
+                items.add(enchanted(Material.BOW, Enchantment.POWER, 4, Enchantment.UNBREAKING, 3));
+                items.add(new ItemStack(Material.ARROW, 48 + random.nextInt(17)));
+                items.add(new ItemStack(Material.GOLDEN_APPLE, 4 + random.nextInt(4)));
+                items.add(new ItemStack(Material.ENDER_PEARL, 8 + random.nextInt(9)));
+                items.add(potion(PotionType.SLOW_FALLING));
+                items.add(potion(PotionType.STRONG_HEALING));
+                items.add(potion(PotionType.STRENGTH));
+                items.add(new ItemStack(Material.COOKED_BEEF, 16 + random.nextInt(9)));
+                items.add(new ItemStack(Material.COBBLESTONE, 64));
+                items.add(new ItemStack(Material.WHITE_BED, 3));
+                items.add(enchanted(Material.DIAMOND_CHESTPLATE, Enchantment.PROTECTION, 3, Enchantment.UNBREAKING, 3));
+                items.add(new ItemStack(Material.WATER_BUCKET, 1));
+                items.add(new ItemStack(Material.GLASS_BOTTLE, 12));
             }
-        } catch (Throwable ignored) {
+            case END_SANCTUARY -> {
+                items.add(new ItemStack(Material.DIAMOND, 4 + random.nextInt(6)));
+                items.add(new ItemStack(Material.NETHERITE_SCRAP, 1 + random.nextInt(2)));
+                items.add(new ItemStack(Material.EMERALD, 8 + random.nextInt(10)));
+                items.add(new ItemStack(Material.ENDER_PEARL, 8 + random.nextInt(9)));
+                items.add(new ItemStack(Material.SHULKER_SHELL, 2 + random.nextInt(3)));
+                items.add(new ItemStack(Material.GOLDEN_APPLE, 3 + random.nextInt(3)));
+                items.add(new ItemStack(Material.EXPERIENCE_BOTTLE, 10 + random.nextInt(10)));
+                items.add(enchanted(Material.DIAMOND_PICKAXE, Enchantment.EFFICIENCY, 4, Enchantment.FORTUNE, 2));
+                items.add(enchanted(Material.DIAMOND_BOOTS, Enchantment.FEATHER_FALLING, 4, Enchantment.PROTECTION, 4));
+                items.add(enchantedBook(Enchantment.SHARPNESS, 4));
+                items.add(enchantedBook(Enchantment.PROTECTION, 4));
+                items.add(potion(PotionType.SLOW_FALLING));
+                items.add(new ItemStack(Material.AMETHYST_SHARD, 12 + random.nextInt(12)));
+            }
+            case NETHER_HORROR -> {
+                items.add(new ItemStack(Material.NETHERITE_SCRAP, 2 + random.nextInt(3)));
+                items.add(new ItemStack(Material.DIAMOND, 3 + random.nextInt(5)));
+                items.add(new ItemStack(Material.GOLD_INGOT, 12 + random.nextInt(14)));
+                items.add(new ItemStack(Material.BLAZE_ROD, 4 + random.nextInt(5)));
+                items.add(new ItemStack(Material.GOLDEN_APPLE, 3 + random.nextInt(3)));
+                items.add(new ItemStack(Material.OBSIDIAN, 8 + random.nextInt(9)));
+                items.add(new ItemStack(Material.SPECTRAL_ARROW, 24 + random.nextInt(17)));
+                items.add(potion(PotionType.FIRE_RESISTANCE));
+                items.add(potion(PotionType.STRONG_HEALING));
+                items.add(potion(PotionType.STRENGTH));
+                items.add(enchanted(Material.DIAMOND_SWORD, Enchantment.SHARPNESS, 3, Enchantment.FIRE_ASPECT, 2));
+                items.add(enchantedBook(Enchantment.LOOTING, 3));
+                items.add(new ItemStack(Material.COOKED_PORKCHOP, 12 + random.nextInt(9)));
+            }
+            case VANILLA_UPGRADE -> {
+                items.add(new ItemStack(Material.DIAMOND, 2 + random.nextInt(3)));
+                items.add(new ItemStack(Material.EMERALD, 4 + random.nextInt(6)));
+                items.add(new ItemStack(Material.GOLD_INGOT, 5 + random.nextInt(6)));
+                items.add(new ItemStack(Material.GOLDEN_APPLE, 2 + random.nextInt(2)));
+                items.add(new ItemStack(Material.EXPERIENCE_BOTTLE, 6 + random.nextInt(7)));
+                items.add(enchantedBook(Enchantment.UNBREAKING, 3));
+                items.add(enchantedBook(Enchantment.PROTECTION, 3));
+            }
+            default -> {
+                items.add(new ItemStack(Material.IRON_INGOT, 8 + random.nextInt(9)));
+                items.add(new ItemStack(Material.GOLD_INGOT, 5 + random.nextInt(7)));
+                items.add(new ItemStack(Material.EMERALD, 4 + random.nextInt(7)));
+                items.add(new ItemStack(Material.DIAMOND, 2 + random.nextInt(4)));
+                items.add(new ItemStack(Material.COOKED_BEEF, 8 + random.nextInt(9)));
+                items.add(new ItemStack(Material.GOLDEN_APPLE, 2 + random.nextInt(2)));
+                items.add(new ItemStack(Material.TORCH, 24 + random.nextInt(17)));
+                items.add(new ItemStack(Material.ARROW, 24 + random.nextInt(17)));
+                items.add(new ItemStack(Material.EXPERIENCE_BOTTLE, 6 + random.nextInt(8)));
+                items.add(enchanted(Material.IRON_SWORD, Enchantment.SHARPNESS, 3, Enchantment.UNBREAKING, 2));
+                items.add(enchanted(Material.DIAMOND_PICKAXE, Enchantment.EFFICIENCY, 3, Enchantment.UNBREAKING, 2));
+                items.add(enchantedBook(Enchantment.PROTECTION, 3));
+            }
         }
+        return items;
     }
 
-    private static void fillInventory(Inventory inv, Random r, Tier tier) {
-        int rolls = 4 + r.nextInt(5);
-        for (int i = 0; i < rolls; i++) {
-            int slot = r.nextInt(inv.getSize());
-            ItemStack item = rollItem(r, tier);
-            if (item != null) {
-                inv.setItem(slot, item);
-            }
+    private ItemStack enchanted(Material mat, Enchantment e1, int l1, Enchantment e2, int l2) {
+        ItemStack stack = new ItemStack(mat, 1);
+        ItemMeta meta = stack.getItemMeta();
+        if (meta != null) {
+            meta.addEnchant(e1, l1, true);
+            meta.addEnchant(e2, l2, true);
+            stack.setItemMeta(meta);
         }
+        return stack;
     }
 
-    private static ItemStack rollItem(Random r, Tier tier) {
-        int p = r.nextInt(100);
-        return switch (tier) {
-            case SURFACE_RUIN -> {
-                if (p < 18) yield new ItemStack(Material.IRON_INGOT, 2 + r.nextInt(5));
-                if (p < 32) yield new ItemStack(Material.GOLD_INGOT, 1 + r.nextInt(4));
-                if (p < 44) yield new ItemStack(Material.EMERALD, 1 + r.nextInt(4));
-                if (p < 58) yield new ItemStack(Material.BREAD, 3 + r.nextInt(6));
-                if (p < 70) yield new ItemStack(Material.COAL, 4 + r.nextInt(8));
-                if (p < 82) yield new ItemStack(Material.AMETHYST_SHARD, 2 + r.nextInt(5));
-                if (p < 92) yield new ItemStack(Material.EXPERIENCE_BOTTLE, 2 + r.nextInt(4));
-                yield new ItemStack(Material.DIAMOND, 1 + r.nextInt(2));
-            }
-            case SKY_MONOLITH -> {
-                if (p < 20) yield new ItemStack(Material.DIAMOND, 1 + r.nextInt(3));
-                if (p < 38) yield new ItemStack(Material.EMERALD, 3 + r.nextInt(6));
-                if (p < 54) yield new ItemStack(Material.ENDER_PEARL, 2 + r.nextInt(4));
-                if (p < 70) yield new ItemStack(Material.GOLDEN_APPLE, 1 + r.nextInt(2));
-                if (p < 85) yield new ItemStack(Material.EXPERIENCE_BOTTLE, 4 + r.nextInt(6));
-                yield new ItemStack(Material.PHANTOM_MEMBRANE, 2 + r.nextInt(4));
-            }
-            case DEEP_VAULT -> {
-                if (p < 22) yield new ItemStack(Material.DIAMOND, 2 + r.nextInt(3));
-                if (p < 42) yield new ItemStack(Material.IRON_INGOT, 5 + r.nextInt(8));
-                if (p < 60) yield new ItemStack(Material.LAPIS_LAZULI, 6 + r.nextInt(10));
-                if (p < 75) yield new ItemStack(Material.REDSTONE, 8 + r.nextInt(12));
-                if (p < 88) yield new ItemStack(Material.GOLDEN_APPLE, 1 + r.nextInt(2));
-                yield new ItemStack(Material.NAME_TAG, 1);
-            }
-            case END_SANCTUM -> {
-                if (p < 30) yield new ItemStack(Material.ENDER_PEARL, 2 + r.nextInt(5));
-                if (p < 55) yield new ItemStack(Material.BLAZE_POWDER, 1 + r.nextInt(4));
-                if (p < 75) yield new ItemStack(Material.DIAMOND, 2 + r.nextInt(4));
-                if (p < 90) yield new ItemStack(Material.GOLDEN_APPLE, 2);
-                yield new ItemStack(Material.OBSIDIAN, 6 + r.nextInt(6));
-            }
-            case NETHER_CITADEL -> {
-                if (p < 22) yield new ItemStack(Material.BLAZE_ROD, 1 + r.nextInt(3));
-                if (p < 44) yield new ItemStack(Material.NETHER_WART, 4 + r.nextInt(8));
-                if (p < 64) yield new ItemStack(Material.GOLD_INGOT, 4 + r.nextInt(8));
-                if (p < 80) yield new ItemStack(Material.QUARTZ, 6 + r.nextInt(10));
-                if (p < 93) yield new ItemStack(Material.OBSIDIAN, 4 + r.nextInt(5));
-                yield new ItemStack(Material.NETHERITE_SCRAP, 1);
-            }
-            case ASTRAL_OBSERVATORY -> {
-                if (p < 25) yield new ItemStack(Material.DIAMOND, 3 + r.nextInt(5));
-                if (p < 45) yield new ItemStack(Material.SHULKER_SHELL, 1 + r.nextInt(2));
-                if (p < 65) yield new ItemStack(Material.ENDER_PEARL, 4 + r.nextInt(6));
-                if (p < 82) yield new ItemStack(Material.EXPERIENCE_BOTTLE, 6 + r.nextInt(8));
-                if (p < 94) yield new ItemStack(Material.GOLDEN_APPLE, 2 + r.nextInt(2));
-                yield new ItemStack(Material.ENCHANTED_GOLDEN_APPLE, 1);
-            }
-        };
+    private ItemStack enchantedBook(Enchantment ench, int level) {
+        ItemStack book = new ItemStack(Material.ENCHANTED_BOOK, 1);
+        if (book.getItemMeta() instanceof EnchantmentStorageMeta meta) {
+            meta.addStoredEnchant(ench, level, true);
+            book.setItemMeta(meta);
+        }
+        return book;
+    }
+
+    private ItemStack potion(PotionType type) {
+        ItemStack stack = new ItemStack(Material.POTION, 1);
+        if (stack.getItemMeta() instanceof PotionMeta meta) {
+            meta.setBasePotionType(type);
+            stack.setItemMeta(meta);
+        }
+        return stack;
     }
 }

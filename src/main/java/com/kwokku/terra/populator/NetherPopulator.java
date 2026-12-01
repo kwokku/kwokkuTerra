@@ -1,10 +1,5 @@
 package com.kwokku.terra.populator;
 
-import com.kwokku.terra.KwokkuTerraPlugin;
-import com.kwokku.terra.biome.BiomeSampler;
-import com.kwokku.terra.biome.CustomBiome;
-import com.kwokku.terra.structure.CustomStructureBuilder;
-import com.kwokku.terra.structure.CustomTreeBuilder;
 import org.bukkit.Material;
 import org.bukkit.generator.BlockPopulator;
 import org.bukkit.generator.LimitedRegion;
@@ -12,61 +7,67 @@ import org.bukkit.generator.WorldInfo;
 
 import java.util.Random;
 
+/**
+ * Trang tri Dia Nguc kinh di:
+ * - Xuong suon khong lo nhom len tu dat linh hon
+ * - Cot bazan sac nhon + lua linh hon + xich sat treo tran + nhu da magma/glowstone
+ */
 public class NetherPopulator extends BlockPopulator {
-
-    private final KwokkuTerraPlugin plugin;
-
-    public NetherPopulator(KwokkuTerraPlugin plugin) {
-        this.plugin = plugin;
-    }
 
     @Override
     public void populate(WorldInfo worldInfo, Random random, int chunkX, int chunkZ, LimitedRegion region) {
-        long seed = worldInfo.getSeed();
-        int baseX = chunkX << 4;
-        int baseZ = chunkZ << 4;
-        double structFreq = plugin.getPluginConfig().getStructureFrequency();
-
         for (int i = 0; i < 4; i++) {
-            int wx = baseX + 2 + random.nextInt(12);
-            int wz = baseZ + 2 + random.nextInt(12);
-            int floorY = findNetherFloor(region, wx, wz);
-            if (floorY <= 33) continue;
+            int wx = (chunkX << 4) + 2 + random.nextInt(12);
+            int wz = (chunkZ << 4) + 2 + random.nextInt(12);
 
-            CustomBiome biome = BiomeSampler.sampleNether(seed, wx, wz);
-            switch (biome) {
-                case SANGUINE_CANOPY -> CustomTreeBuilder.buildGiantFungus(region, wx, floorY + 1, wz, random,
-                        Material.CRIMSON_STEM, Material.NETHER_WART_BLOCK, Material.SHROOMLIGHT);
-                case SOULGLASS_EXPANSE -> CustomTreeBuilder.buildCrystalSpike(region, wx, floorY + 1, wz, random,
-                        Material.QUARTZ_BLOCK, Material.SOUL_LANTERN);
-                case OBSIDIAN_SPIRE_SEA -> CustomTreeBuilder.buildCrystalSpike(region, wx, floorY + 1, wz, random,
-                        Material.OBSIDIAN, Material.GLOWSTONE);
-                case CINDER_FORGE -> {
-                    if (random.nextInt(2) == 0) {
-                        CustomTreeBuilder.buildCharredTree(region, wx, floorY + 1, wz, random);
+            for (int y = 33; y < 102; y++) {
+                if (!region.isInRegion(wx, y, wz) || !region.isInRegion(wx, y + 9, wz)) continue;
+                Material g = region.getType(wx, y, wz);
+                if ((g == Material.NETHERRACK || g == Material.BLACKSTONE || g == Material.SOUL_SOIL || g == Material.SOUL_SAND || g == Material.BASALT)
+                        && region.getType(wx, y + 1, wz).isAir()) {
+                    if ((g == Material.SOUL_SOIL || g == Material.SOUL_SAND) && random.nextInt(4) == 0) {
+                        // Vom xuong khong lo kinh di
+                        for (int dy = 1; dy <= 5; dy++) {
+                            region.setType(wx, y + dy, wz, Material.BONE_BLOCK);
+                        }
+                        if (region.isInRegion(wx + 1, y + 6, wz)) {
+                            region.setType(wx + 1, y + 6, wz, Material.BONE_BLOCK);
+                        }
+                        if (region.isInRegion(wx + 2, y + 5, wz)) {
+                            region.setType(wx + 2, y + 5, wz, Material.BONE_BLOCK);
+                        }
+                    } else if (random.nextInt(5) == 0) {
+                        int h = 3 + random.nextInt(6);
+                        for (int dy = 1; dy <= h; dy++) {
+                            region.setType(wx, y + dy, wz, Material.POLISHED_BASALT);
+                        }
+                        region.setType(wx, y + h + 1, wz, random.nextBoolean() ? Material.SHROOMLIGHT : Material.MAGMA_BLOCK);
+                    } else if (g == Material.SOUL_SOIL && random.nextInt(4) == 0) {
+                        region.setType(wx, y + 1, wz, Material.SOUL_FIRE);
+                    }
+                    break;
+                }
+            }
+
+            // Xich sat + den linh hon / nhu da glowstone treo tran hang
+            if (random.nextInt(3) == 0) {
+                for (int y = 112; y > 65; y--) {
+                    if (!region.isInRegion(wx, y, wz) || !region.isInRegion(wx, y - 6, wz)) continue;
+                    if (region.getType(wx, y, wz).isSolid() && region.getType(wx, y - 1, wz).isAir()) {
+                        int len = 2 + random.nextInt(4);
+                        if (random.nextBoolean()) {
+                            for (int dy = 1; dy <= len; dy++) {
+                                region.setType(wx, y - dy, wz, dy == len ? Material.SOUL_LANTERN : Material.CHAIN);
+                            }
+                        } else {
+                            for (int dy = 1; dy <= len; dy++) {
+                                region.setType(wx, y - dy, wz, dy == len ? Material.GLOWSTONE : Material.BASALT);
+                            }
+                        }
+                        break;
                     }
                 }
-                default -> {}
             }
         }
-
-        if (structFreq > 0.0 && random.nextDouble() < 0.012 * structFreq) {
-            int cx = baseX + 8;
-            int cz = baseZ + 8;
-            int y = findNetherFloor(region, cx, cz);
-            if (y > 35 && y < 86) {
-                CustomStructureBuilder.buildNetherCitadel(region, cx, y, cz, random);
-            }
-        }
-    }
-
-    private int findNetherFloor(LimitedRegion region, int x, int z) {
-        for (int y = 92; y >= 33; y--) {
-            if (!region.isInRegion(x, y, z) || !region.isInRegion(x, y + 1, z)) continue;
-            if (region.getType(x, y, z).isSolid() && region.getType(x, y + 1, z) == Material.AIR) {
-                return y;
-            }
-        }
-        return -1;
     }
 }

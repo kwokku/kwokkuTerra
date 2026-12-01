@@ -1,7 +1,0 @@
-prefix: "&8[&bkwokkuTerra&8] &r"
-reloaded: "&aConfiguration reloaded successfully."
-no-permission: "&cYou do not have permission to use this command."
-info: "&7kwokkuTerra &fv4.0.0 &7- Deep oceans, villages & ruins, open End arena, guaranteed loot & weak/strong bosses."
-boss-spawned: "&c&lBOSS SPAWNED! &e%boss% &7appeared nearby!"
-boss-usage: "&eUsage: &f/kt spawnboss <overworld|nether|end> [weak|strong]"
-player-only: "&cOnly players can use this command."

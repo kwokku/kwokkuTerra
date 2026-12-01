@@ -34,119 +34,87 @@ public class ChunkStructureListener implements Listener {
         World.Environment env = world.getEnvironment();
         Random random = new Random(world.getSeed() ^ ((long) chunk.getX() * 341873128712L) ^ ((long) chunk.getZ() * 132897987541L));
 
-        upgradeVanillaStructuresInChunk(chunk, env, random);
+        populateAllChestsInChunk(chunk, env, random);
 
         int cx = (chunk.getX() << 4) + 8;
         int cz = (chunk.getZ() << 4) + 8;
         boolean allowBoss = plugin.getPluginConfig().isBossesEnabled() && plugin.getPluginConfig().isBossNaturalSpawn();
 
-        if (env == World.Environment.NORMAL && plugin.getPluginConfig().isOverworldStructuresEnabled()) {
-            if (random.nextInt(46) == 0) {
+        if (env == World.Environment.NORMAL && plugin.getPluginConfig().isOverworldRuinsEnabled()) {
+            if (random.nextInt(18) == 0) {
                 int y = findOverworldSurface(world, cx, cz);
-                if (y > plugin.getPluginConfig().getSeaLevel() + 2 && y < 126) {
-                    CustomStructureBuilder.buildAncientWatchtower(world, cx, y, cz, random, lootHelper, bossManager, allowBoss);
+                if (y > plugin.getPluginConfig().getSeaLevel() + 1 && y < 126) {
+                    CustomStructureBuilder.buildAbandonedOverworldRuin(world, cx, y, cz, random, lootHelper, bossManager, allowBoss);
                 }
             }
-        } else if (env == World.Environment.NETHER && plugin.getPluginConfig().isNetherStructuresEnabled()) {
-            if (random.nextInt(40) == 0) {
+        } else if (env == World.Environment.NETHER && plugin.getPluginConfig().isNetherRuinsEnabled()) {
+            if (random.nextInt(20) == 0) {
                 int y = findNetherFloor(world, cx, cz);
-                if (y > 33 && y < 100) {
-                    CustomStructureBuilder.buildCursedNetherSanctum(world, cx, y, cz, random, lootHelper, bossManager, allowBoss);
+                if (y > 33 && y < 102) {
+                    CustomStructureBuilder.buildAbandonedNetherRuin(world, cx, y, cz, random, lootHelper, bossManager, allowBoss);
                 }
             }
         } else if (env == World.Environment.THE_END) {
             if (plugin.getPluginConfig().isEndDragonSupplyChests()) {
                 int chX = chunk.getX();
                 int chZ = chunk.getZ();
-                if ((chX == 4 && chZ == 4) || (chX == -4 && chZ == 4) || (chX == 4 && chZ == -4) || (chX == -4 && chZ == -4)) {
+                if ((chX == 5 && chZ == 5) || (chX == -5 && chZ == 5) || (chX == 5 && chZ == -5) || (chX == -5 && chZ == -5)) {
                     int y = findEndSurface(world, cx, cz);
                     if (y > 35) {
-                        CustomStructureBuilder.buildDragonSupplyAltar(world, cx, y, cz, random, lootHelper);
+                        CustomStructureBuilder.buildDragonSupplyCamp(world, cx, y, cz, random, lootHelper);
                     }
                 }
             }
-            if (plugin.getPluginConfig().isEndStructuresEnabled()) {
-                double distSq = (double) cx * cx + (double) cz * cz;
-                if (distSq > 920.0 * 920.0 && random.nextInt(36) == 0) {
+            if (plugin.getPluginConfig().isEndOuterRuinsEnabled()) {
+                double dist = Math.hypot(cx, cz);
+                if (dist > 360.0 && random.nextInt(22) == 0) {
                     int y = findEndSurface(world, cx, cz);
-                    if (y > 30) {
-                        CustomStructureBuilder.buildEndSanctuaryCitadel(world, cx, y, cz, random, lootHelper, bossManager, allowBoss);
+                    if (y > 25) {
+                        CustomStructureBuilder.buildAbandonedEndRuin(world, cx, y, cz, random, lootHelper, bossManager, allowBoss);
                     }
                 }
             }
         }
     }
 
-    private void upgradeVanillaStructuresInChunk(Chunk chunk, World.Environment env, Random random) {
-        boolean allow = switch (env) {
+    private void populateAllChestsInChunk(Chunk chunk, World.Environment env, Random random) {
+        boolean upgrade = switch (env) {
             case NORMAL -> plugin.getPluginConfig().isUpgradeVanillaOverworld();
             case NETHER -> plugin.getPluginConfig().isUpgradeVanillaNether();
             case THE_END -> plugin.getPluginConfig().isUpgradeVanillaEnd();
             default -> false;
         };
-        if (!allow) return;
 
         for (BlockState tile : chunk.getTileEntities()) {
             if (tile instanceof Chest chest) {
                 Block b = chest.getBlock();
                 LootHelper.LootTier tier = switch (env) {
-                    case NETHER -> LootHelper.LootTier.NETHER_HORROR;
-                    case THE_END -> LootHelper.LootTier.END_SANCTUARY;
-                    default -> LootHelper.LootTier.OVERWORLD_TOWER;
+                    case NETHER -> LootHelper.LootTier.NETHER_RUIN;
+                    case THE_END -> LootHelper.LootTier.END_RUIN;
+                    default -> LootHelper.LootTier.OVERWORLD_RUIN;
                 };
-                if (chest.getLootTable() == null) {
-                    lootHelper.fillChestLive(b, random, tier, true);
+                lootHelper.ensurePopulatedChest(b, random, tier, true);
+                if (upgrade) {
+                    lightNearChest(b, env);
                 }
-                decorateAroundVanillaChest(b, env, random);
             }
         }
     }
 
-    private void decorateAroundVanillaChest(Block chestBlock, World.Environment env, Random random) {
-        World w = chestBlock.getWorld();
-        int bx = chestBlock.getX();
-        int by = chestBlock.getY();
-        int bz = chestBlock.getZ();
-
-        for (int dx = -3; dx <= 3; dx++) {
-            for (int dy = -1; dy <= 3; dy++) {
-                for (int dz = -3; dz <= 3; dz++) {
-                    Block nb = w.getBlockAt(bx + dx, by + dy, bz + dz);
-                    Material m = nb.getType();
-                    if (env == World.Environment.NORMAL) {
-                        if (m == Material.COBBLESTONE && random.nextInt(4) == 0) {
-                            nb.setType(Material.MOSSY_STONE_BRICKS, false);
-                        } else if (m == Material.STONE_BRICKS && random.nextInt(5) == 0) {
-                            nb.setType(Material.CRACKED_STONE_BRICKS, false);
-                        }
-                    } else if (env == World.Environment.NETHER) {
-                        if (m == Material.NETHER_BRICKS && random.nextInt(4) == 0) {
-                            nb.setType(Material.CRACKED_NETHER_BRICKS, false);
-                        } else if (m == Material.BLACKSTONE && random.nextInt(4) == 0) {
-                            nb.setType(Material.GILDED_BLACKSTONE, false);
-                        }
-                    } else if (env == World.Environment.THE_END) {
-                        if (m == Material.PURPUR_BLOCK && random.nextInt(5) == 0) {
-                            nb.setType(Material.AMETHYST_BLOCK, false);
-                        }
-                    }
-                }
-            }
-        }
-
-        Block lightPos = w.getBlockAt(bx, by + 2, bz);
-        if (lightPos.getType().isAir()) {
+    private void lightNearChest(Block chestBlock, World.Environment env) {
+        Block above = chestBlock.getWorld().getBlockAt(chestBlock.getX(), chestBlock.getY() + 2, chestBlock.getZ());
+        if (above.getType().isAir()) {
             Material light = switch (env) {
                 case NETHER -> Material.SOUL_LANTERN;
                 case THE_END -> Material.END_ROD;
                 default -> Material.LANTERN;
             };
-            lightPos.setType(light, false);
+            above.setType(light, false);
         }
     }
 
     private int findOverworldSurface(World world, int x, int z) {
-        int top = Math.min(world.getMaxHeight() - 16, 132);
+        int top = Math.min(world.getMaxHeight() - 14, 130);
         for (int y = top; y > plugin.getPluginConfig().getSeaLevel(); y--) {
             Material m = world.getBlockAt(x, y, z).getType();
             if ((m == Material.GRASS_BLOCK || m == Material.SAND || m == Material.RED_SAND || m == Material.PODZOL || m == Material.STONE)
@@ -162,7 +130,7 @@ public class ChunkStructureListener implements Listener {
             Material m = world.getBlockAt(x, y, z).getType();
             if ((m == Material.NETHERRACK || m == Material.BLACKSTONE || m == Material.SOUL_SOIL || m == Material.CRIMSON_NYLIUM || m == Material.WARPED_NYLIUM)
                     && world.getBlockAt(x, y + 1, z).getType().isAir()
-                    && world.getBlockAt(x, y + 6, z).getType().isAir()) {
+                    && world.getBlockAt(x, y + 5, z).getType().isAir()) {
                 return y + 1;
             }
         }

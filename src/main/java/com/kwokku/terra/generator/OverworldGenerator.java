@@ -50,6 +50,7 @@ public class OverworldGenerator extends ChunkGenerator {
         int seaLevel = plugin.getPluginConfig().getSeaLevel();
         int baseHeight = plugin.getPluginConfig().getBaseHeight();
         int mountainBoost = plugin.getPluginConfig().getMountainBoost();
+        int deepOceanDepth = plugin.getPluginConfig().getDeepOceanDepth();
         boolean rivers = plugin.getPluginConfig().isRiversEnabled();
         boolean naturalCaves = plugin.getPluginConfig().isNaturalCavesEnabled();
 
@@ -60,7 +61,7 @@ public class OverworldGenerator extends ChunkGenerator {
             int wx = (chunkX << 4) + lx;
             for (int lz = 0; lz < 16; lz++) {
                 int wz = (chunkZ << 4) + lz;
-                EarthClimate.Sample s = climate.sample(wx, wz, seaLevel, baseHeight, mountainBoost, rivers);
+                EarthClimate.Sample s = climate.sample(wx, wz, seaLevel, baseHeight, mountainBoost, deepOceanDepth, rivers);
                 grid[lx][lz] = s;
                 heights[lx][lz] = (int) Math.round(Math.max(minY + 12, Math.min(maxY - 18, s.height())));
             }
@@ -79,19 +80,17 @@ public class OverworldGenerator extends ChunkGenerator {
                 int hU = lz < 15 ? heights[lx][lz + 1] : surfaceY;
                 int slope = Math.max(Math.abs(hL - hR), Math.abs(hD - hU));
 
-                // Bedrock
                 chunkData.setBlock(lx, minY, lz, Material.BEDROCK);
                 for (int y = minY + 1; y <= minY + 4; y++) {
                     chunkData.setBlock(lx, y, lz, random.nextInt(y - minY + 1) == 0 ? Material.BEDROCK : Material.DEEPSLATE);
                 }
 
-                // Da ngam + hang dong tu nhien 3D dang buong & duong ham
                 for (int y = minY + 5; y <= surfaceY - 4; y++) {
                     if (naturalCaves && y < surfaceY - 6 && y > minY + 6) {
-                        double c1 = caveNoiseA.noise3D(wx * 0.026, y * 0.042, wz * 0.026);
-                        double c2 = caveNoiseB.noise3D(wx * 0.026, y * 0.042, wz * 0.026);
-                        boolean spaghetti = (c1 * c1 + c2 * c2) < 0.0085;
-                        boolean chamber = y < 22 && caveNoiseA.noise3D(wx * 0.015, y * 0.025, wz * 0.015) > 0.36;
+                        double c1 = caveNoiseA.noise3D(wx * 0.025, y * 0.040, wz * 0.025);
+                        double c2 = caveNoiseB.noise3D(wx * 0.025, y * 0.040, wz * 0.025);
+                        boolean spaghetti = (c1 * c1 + c2 * c2) < 0.008;
+                        boolean chamber = y < 20 && caveNoiseA.noise3D(wx * 0.015, y * 0.025, wz * 0.015) > 0.36;
                         if (spaghetti || chamber) {
                             chunkData.setBlock(lx, y, lz, y <= minY + 10 ? Material.LAVA : Material.CAVE_AIR);
                             continue;
@@ -112,7 +111,6 @@ public class OverworldGenerator extends ChunkGenerator {
                 Material topBlock = Material.GRASS_BLOCK;
 
                 if (s.riverFactor() > 0.25 && surfaceY <= seaLevel) {
-                    // Long song & bo song co dat set / cat / soi tu nhien
                     topBlock = switch (random.nextInt(4)) {
                         case 0 -> Material.CLAY;
                         case 1 -> Material.SAND;
@@ -120,8 +118,8 @@ public class OverworldGenerator extends ChunkGenerator {
                     };
                     subBlock = Material.CLAY;
                 } else if (surfaceY < seaLevel) {
-                    topBlock = (surfaceY >= seaLevel - 3) ? Material.SAND : Material.GRAVEL;
-                    subBlock = Material.SAND;
+                    topBlock = (surfaceY >= seaLevel - 4) ? Material.SAND : (random.nextInt(5) == 0 ? Material.CLAY : Material.GRAVEL);
+                    subBlock = (surfaceY >= seaLevel - 5) ? Material.SANDSTONE : Material.STONE;
                 } else if (b == Biome.DESERT || b == Biome.BEACH || b == Biome.SNOWY_BEACH) {
                     topBlock = Material.SAND;
                     subBlock = Material.SANDSTONE;
@@ -131,7 +129,7 @@ public class OverworldGenerator extends ChunkGenerator {
                 } else if (slope >= 4 && surfaceY > seaLevel + 6) {
                     topBlock = (surfaceY > 118) ? Material.CALCITE : Material.STONE;
                     subBlock = Material.STONE;
-                } else if (surfaceY >= 132 || b == Biome.JAGGED_PEAKS) {
+                } else if (surfaceY >= 130 || b == Biome.JAGGED_PEAKS) {
                     topBlock = Material.SNOW_BLOCK;
                     subBlock = Material.PACKED_ICE;
                 } else if ((b == Biome.TAIGA || b == Biome.SNOWY_TAIGA) && s.detail() > 0.14) {

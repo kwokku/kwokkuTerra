@@ -22,39 +22,45 @@ import java.util.Random;
 public final class LootHelper {
 
     public enum LootTier {
-        OVERWORLD_TOWER,
-        VANILLA_UPGRADE,
-        NETHER_HORROR,
-        DRAGON_FIGHT_SUPPLY,
-        END_SANCTUARY
+        OVERWORLD_RUIN,
+        VANILLA_CHEST,
+        NETHER_RUIN,
+        DRAGON_SUPPLY,
+        END_RUIN
     }
 
     private final NamespacedKey filledKey;
 
     public LootHelper(KwokkuTerraPlugin plugin) {
-        this.filledKey = new NamespacedKey(plugin, "loot_filled_v3");
+        this.filledKey = new NamespacedKey(plugin, "loot_filled_v4");
     }
 
-    public boolean fillChestLive(Block block, Random random, LootTier tier, boolean keepExisting) {
+    public boolean ensurePopulatedChest(Block block, Random random, LootTier tier, boolean keepExisting) {
         if (block == null) return false;
         if (block.getType() != Material.CHEST && block.getType() != Material.TRAPPED_CHEST) {
             block.setType(Material.CHEST, false);
         }
         if (!(block.getState() instanceof Chest chest)) return false;
-        if (chest.getPersistentDataContainer().has(filledKey, PersistentDataType.BYTE)) return true;
+        if (chest.getPersistentDataContainer().has(filledKey, PersistentDataType.BYTE) && countItems(chest.getBlockInventory()) > 0) {
+            return true;
+        }
 
         Inventory inv = chest.getBlockInventory();
-        if (keepExisting && countItems(inv) >= 4) {
-            List<ItemStack> bonus = buildPool(random, LootTier.VANILLA_UPGRADE);
-            addUniqueToInventory(inv, bonus, 3 + random.nextInt(3), random);
+        int existing = countItems(inv);
+        if (keepExisting && existing >= 3) {
+            addUniqueToInventory(inv, buildPool(random, LootTier.VANILLA_CHEST), 3 + random.nextInt(2), random);
         } else {
-            List<ItemStack> pool = buildPool(random, tier);
-            int targetCount = switch (tier) {
-                case DRAGON_FIGHT_SUPPLY -> 13;
-                case END_SANCTUARY, NETHER_HORROR -> 11 + random.nextInt(4);
-                default -> 9 + random.nextInt(4);
+            int target = switch (tier) {
+                case DRAGON_SUPPLY -> 12;
+                case END_RUIN, NETHER_RUIN -> 10 + random.nextInt(4);
+                default -> 8 + random.nextInt(4);
             };
-            addUniqueToInventory(inv, pool, targetCount, random);
+            addUniqueToInventory(inv, buildPool(random, tier), target, random);
+        }
+
+        if (countItems(inv) == 0) {
+            inv.setItem(13, new ItemStack(Material.DIAMOND, 2));
+            inv.setItem(14, new ItemStack(Material.GOLDEN_APPLE, 2));
         }
 
         chest.getPersistentDataContainer().set(filledKey, PersistentDataType.BYTE, (byte) 1);
@@ -90,7 +96,7 @@ public final class LootHelper {
     private List<ItemStack> buildPool(Random random, LootTier tier) {
         List<ItemStack> items = new ArrayList<>();
         switch (tier) {
-            case DRAGON_FIGHT_SUPPLY -> {
+            case DRAGON_SUPPLY -> {
                 items.add(enchanted(Material.DIAMOND_SWORD, Enchantment.SHARPNESS, 4, Enchantment.UNBREAKING, 3));
                 items.add(enchanted(Material.BOW, Enchantment.POWER, 4, Enchantment.UNBREAKING, 3));
                 items.add(new ItemStack(Material.ARROW, 48 + random.nextInt(17)));
@@ -106,37 +112,35 @@ public final class LootHelper {
                 items.add(new ItemStack(Material.WATER_BUCKET, 1));
                 items.add(new ItemStack(Material.GLASS_BOTTLE, 12));
             }
-            case END_SANCTUARY -> {
-                items.add(new ItemStack(Material.DIAMOND, 4 + random.nextInt(6)));
+            case END_RUIN -> {
+                items.add(new ItemStack(Material.DIAMOND, 4 + random.nextInt(5)));
                 items.add(new ItemStack(Material.NETHERITE_SCRAP, 1 + random.nextInt(2)));
-                items.add(new ItemStack(Material.EMERALD, 8 + random.nextInt(10)));
-                items.add(new ItemStack(Material.ENDER_PEARL, 8 + random.nextInt(9)));
+                items.add(new ItemStack(Material.EMERALD, 8 + random.nextInt(9)));
+                items.add(new ItemStack(Material.ENDER_PEARL, 8 + random.nextInt(8)));
                 items.add(new ItemStack(Material.SHULKER_SHELL, 2 + random.nextInt(3)));
                 items.add(new ItemStack(Material.GOLDEN_APPLE, 3 + random.nextInt(3)));
-                items.add(new ItemStack(Material.EXPERIENCE_BOTTLE, 10 + random.nextInt(10)));
+                items.add(new ItemStack(Material.EXPERIENCE_BOTTLE, 10 + random.nextInt(9)));
                 items.add(enchanted(Material.DIAMOND_PICKAXE, Enchantment.EFFICIENCY, 4, Enchantment.FORTUNE, 2));
                 items.add(enchanted(Material.DIAMOND_BOOTS, Enchantment.FEATHER_FALLING, 4, Enchantment.PROTECTION, 4));
                 items.add(enchantedBook(Enchantment.SHARPNESS, 4));
-                items.add(enchantedBook(Enchantment.PROTECTION, 4));
                 items.add(potion(PotionType.SLOW_FALLING));
                 items.add(new ItemStack(Material.AMETHYST_SHARD, 12 + random.nextInt(12)));
             }
-            case NETHER_HORROR -> {
+            case NETHER_RUIN -> {
                 items.add(new ItemStack(Material.NETHERITE_SCRAP, 2 + random.nextInt(3)));
                 items.add(new ItemStack(Material.DIAMOND, 3 + random.nextInt(5)));
-                items.add(new ItemStack(Material.GOLD_INGOT, 12 + random.nextInt(14)));
+                items.add(new ItemStack(Material.GOLD_INGOT, 12 + random.nextInt(12)));
                 items.add(new ItemStack(Material.BLAZE_ROD, 4 + random.nextInt(5)));
                 items.add(new ItemStack(Material.GOLDEN_APPLE, 3 + random.nextInt(3)));
-                items.add(new ItemStack(Material.OBSIDIAN, 8 + random.nextInt(9)));
+                items.add(new ItemStack(Material.OBSIDIAN, 8 + random.nextInt(8)));
                 items.add(new ItemStack(Material.SPECTRAL_ARROW, 24 + random.nextInt(17)));
                 items.add(potion(PotionType.FIRE_RESISTANCE));
                 items.add(potion(PotionType.STRONG_HEALING));
-                items.add(potion(PotionType.STRENGTH));
                 items.add(enchanted(Material.DIAMOND_SWORD, Enchantment.SHARPNESS, 3, Enchantment.FIRE_ASPECT, 2));
                 items.add(enchantedBook(Enchantment.LOOTING, 3));
                 items.add(new ItemStack(Material.COOKED_PORKCHOP, 12 + random.nextInt(9)));
             }
-            case VANILLA_UPGRADE -> {
+            case VANILLA_CHEST -> {
                 items.add(new ItemStack(Material.DIAMOND, 2 + random.nextInt(3)));
                 items.add(new ItemStack(Material.EMERALD, 4 + random.nextInt(6)));
                 items.add(new ItemStack(Material.GOLD_INGOT, 5 + random.nextInt(6)));

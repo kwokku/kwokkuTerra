@@ -39,11 +39,13 @@ public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
                 sender.sendMessage(plugin.getPluginConfig().msg("boss-usage"));
                 return true;
             }
-            String typeKey = args[1].toLowerCase(Locale.ROOT);
-            MobAndBossManager.BossType type = switch (typeKey) {
-                case "overworld", "earth" -> MobAndBossManager.BossType.OVERWORLD_TITAN;
-                case "nether", "hell" -> MobAndBossManager.BossType.NETHER_OVERLORD;
-                case "end", "void" -> MobAndBossManager.BossType.END_SOVEREIGN;
+            String worldKey = args[1].toLowerCase(Locale.ROOT);
+            boolean weak = args.length >= 3 && args[2].equalsIgnoreCase("weak");
+
+            MobAndBossManager.BossType type = switch (worldKey) {
+                case "overworld", "earth" -> weak ? MobAndBossManager.BossType.WEAK_OVERWORLD : MobAndBossManager.BossType.STRONG_OVERWORLD;
+                case "nether", "hell" -> weak ? MobAndBossManager.BossType.WEAK_NETHER : MobAndBossManager.BossType.STRONG_NETHER;
+                case "end", "void" -> weak ? MobAndBossManager.BossType.WEAK_END : MobAndBossManager.BossType.STRONG_END;
                 default -> null;
             };
             if (type == null) {
@@ -65,6 +67,9 @@ public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("spawnboss")) {
             return List.of("overworld", "nether", "end");
+        }
+        if (args.length == 3 && args[0].equalsIgnoreCase("spawnboss")) {
+            return List.of("weak", "strong");
         }
         return List.of();
     }

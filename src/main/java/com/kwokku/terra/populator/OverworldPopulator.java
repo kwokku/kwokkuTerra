@@ -8,9 +8,6 @@ import org.bukkit.generator.WorldInfo;
 
 import java.util.Random;
 
-/**
- * Trang tri bo song (mia, hoa sung, tang da, khuc go do) va tang cuong mach quang phong phu trong hang/nui.
- */
 public class OverworldPopulator extends BlockPopulator {
 
     private final KwokkuTerraPlugin plugin;
@@ -25,7 +22,6 @@ public class OverworldPopulator extends BlockPopulator {
         int baseX = chunkX << 4;
         int baseZ = chunkZ << 4;
 
-        // 1. Trang tri song & bo song: hoa sung, mia, tang da ven bo
         for (int i = 0; i < 6; i++) {
             int wx = baseX + 1 + random.nextInt(14);
             int wz = baseZ + 1 + random.nextInt(14);
@@ -33,14 +29,12 @@ public class OverworldPopulator extends BlockPopulator {
 
             Material atSea = region.getType(wx, seaLevel, wz);
             if (atSea == Material.WATER && region.getType(wx, seaLevel + 1, wz).isAir()) {
-                // Hoa sung tren mat nuoc song/ho
                 if (random.nextInt(5) == 0 && isNearLand(region, wx, seaLevel, wz)) {
                     region.setType(wx, seaLevel + 1, wz, Material.LILY_PAD);
                 }
             } else if ((atSea == Material.GRASS_BLOCK || atSea == Material.SAND || atSea == Material.DIRT)
                     && region.getType(wx, seaLevel + 1, wz).isAir()
                     && isAdjacentToWater(region, wx, seaLevel, wz)) {
-                // Mia moc tu nhien ven bo song
                 int h = 2 + random.nextInt(3);
                 for (int dy = 1; dy <= h; dy++) {
                     if (region.isInRegion(wx, seaLevel + dy, wz) && region.getType(wx, seaLevel + dy, wz).isAir()) {
@@ -50,7 +44,6 @@ public class OverworldPopulator extends BlockPopulator {
             }
         }
 
-        // 2. Tang da reu & khuc go do trong rung/dong bang
         if (random.nextInt(3) == 0) {
             int wx = baseX + 3 + random.nextInt(10);
             int wz = baseZ + 3 + random.nextInt(10);
@@ -68,7 +61,6 @@ public class OverworldPopulator extends BlockPopulator {
             }
         }
 
-        // 3. Mach khoang san phong phu hon duoi long dat & trong nui
         if (plugin.getPluginConfig().isRichOresEnabled()) {
             spawnExtraOreVeins(worldInfo, region, baseX, baseZ, random);
         }
@@ -76,17 +68,13 @@ public class OverworldPopulator extends BlockPopulator {
 
     private void spawnExtraOreVeins(WorldInfo info, LimitedRegion region, int baseX, int baseZ, Random random) {
         int minY = info.getMinHeight();
-        // Sat & Than & Dong o tang trung va nui
         placeVein(region, baseX + random.nextInt(16), 10 + random.nextInt(85), baseZ + random.nextInt(16), Material.IRON_ORE, Material.DEEPSLATE_IRON_ORE, 7, random);
         placeVein(region, baseX + random.nextInt(16), 20 + random.nextInt(90), baseZ + random.nextInt(16), Material.COAL_ORE, Material.DEEPSLATE_COAL_ORE, 9, random);
         placeVein(region, baseX + random.nextInt(16), 5 + random.nextInt(65), baseZ + random.nextInt(16), Material.COPPER_ORE, Material.DEEPSLATE_COPPER_ORE, 7, random);
-
-        // Vang, Redstone, Lapis o tang sau
         placeVein(region, baseX + random.nextInt(16), minY + 12 + random.nextInt(60), baseZ + random.nextInt(16), Material.GOLD_ORE, Material.DEEPSLATE_GOLD_ORE, 6, random);
         placeVein(region, baseX + random.nextInt(16), minY + 8 + random.nextInt(40), baseZ + random.nextInt(16), Material.REDSTONE_ORE, Material.DEEPSLATE_REDSTONE_ORE, 6, random);
         placeVein(region, baseX + random.nextInt(16), minY + 16 + random.nextInt(45), baseZ + random.nextInt(16), Material.LAPIS_ORE, Material.DEEPSLATE_LAPIS_ORE, 5, random);
 
-        // Kim cuong & Ngoc luc bao phong phu hon
         if (random.nextInt(2) == 0) {
             placeVein(region, baseX + random.nextInt(16), minY + 6 + random.nextInt(24), baseZ + random.nextInt(16), Material.DIAMOND_ORE, Material.DEEPSLATE_DIAMOND_ORE, 5, random);
         }

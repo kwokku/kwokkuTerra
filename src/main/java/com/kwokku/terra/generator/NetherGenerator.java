@@ -11,11 +11,6 @@ import org.bukkit.generator.WorldInfo;
 import java.util.List;
 import java.util.Random;
 
-/**
- * Dia Nguc kinh di & nguy hiem:
- * - Hem nui da den & bazan sac nhon, cau xuong & da tu nhien bac qua bien dung nham
- * - Thung lung xuong & lua linh hon, vung Crimson mau do tham, ho magma chet choc
- */
 public class NetherGenerator extends ChunkGenerator {
 
     private final KwokkuTerraPlugin plugin;
@@ -71,17 +66,14 @@ public class NetherGenerator extends ChunkGenerator {
                     if (solid) {
                         Material block;
                         if (zone > 0.24) {
-                            // Vuc Den & Gilded Blackstone
                             block = (y >= floorTop - 3 && random.nextInt(15) == 0) ? Material.GILDED_BLACKSTONE : Material.BLACKSTONE;
                         } else if (zone < -0.22) {
-                            // Thung lung Xuong & Linh Hon kinh di
                             if (y >= floorTop - 1 && y <= floorTop + 2) {
                                 block = (random.nextInt(6) == 0) ? Material.SOUL_SAND : Material.SOUL_SOIL;
                             } else {
                                 block = Material.BASALT;
                             }
                         } else if (zone > 0.02 && y == floorTop && y > lavaLevel + 1) {
-                            // Rung Mau Tham & Nam Ma
                             block = (detailNoise.noise2D(wx * 0.014, wz * 0.014) > -0.1) ? Material.CRIMSON_NYLIUM : Material.WARPED_NYLIUM;
                         } else if (y <= lavaLevel + 3 && y >= lavaLevel - 1 && random.nextInt(3) == 0) {
                             block = Material.MAGMA_BLOCK;

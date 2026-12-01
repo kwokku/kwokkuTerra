@@ -37,11 +37,15 @@ public class PluginConfig {
     }
 
     public int getBaseHeight() {
-        return plugin.getConfig().getInt("overworld.base-height", 67);
+        return plugin.getConfig().getInt("overworld.base-height", 66);
     }
 
     public int getMountainBoost() {
-        return plugin.getConfig().getInt("overworld.mountain-boost", 84);
+        return plugin.getConfig().getInt("overworld.mountain-boost", 68);
+    }
+
+    public int getDeepOceanDepth() {
+        return Math.max(14, Math.min(45, plugin.getConfig().getInt("overworld.deep-ocean-depth", 30)));
     }
 
     public boolean isRiversEnabled() {
@@ -56,32 +60,32 @@ public class PluginConfig {
         return plugin.getConfig().getBoolean("overworld.natural-caves", true);
     }
 
-    public boolean isOverworldStructuresEnabled() {
-        return plugin.getConfig().getBoolean("overworld.custom-structures", true);
+    public boolean isOverworldRuinsEnabled() {
+        return plugin.getConfig().getBoolean("overworld.abandoned-ruins", true);
     }
 
     public boolean isUpgradeVanillaOverworld() {
         return plugin.getConfig().getBoolean("overworld.upgrade-vanilla-structures", true);
     }
 
-    public boolean isNetherStructuresEnabled() {
-        return plugin.getConfig().getBoolean("nether.custom-structures", true);
+    public boolean isNetherRuinsEnabled() {
+        return plugin.getConfig().getBoolean("nether.abandoned-ruins", true);
     }
 
     public boolean isUpgradeVanillaNether() {
         return plugin.getConfig().getBoolean("nether.upgrade-vanilla-structures", true);
     }
 
-    public boolean isEndDragonArenaOverhaul() {
-        return plugin.getConfig().getBoolean("end.dragon-arena-overhaul", true);
+    public boolean isEndOpenDragonArena() {
+        return plugin.getConfig().getBoolean("end.open-dragon-arena", true);
     }
 
     public boolean isEndDragonSupplyChests() {
         return plugin.getConfig().getBoolean("end.dragon-supply-chests", true);
     }
 
-    public boolean isEndStructuresEnabled() {
-        return plugin.getConfig().getBoolean("end.custom-structures", true);
+    public boolean isEndOuterRuinsEnabled() {
+        return plugin.getConfig().getBoolean("end.outer-ruins", true);
     }
 
     public boolean isUpgradeVanillaEnd() {

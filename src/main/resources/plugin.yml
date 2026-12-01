@@ -1,13 +1,13 @@
 name: kwokkuTerra
-version: 3.0.0
+version: 4.0.0
 main: com.kwokku.terra.KwokkuTerraPlugin
 api-version: '1.20'
 load: STARTUP
 author: kwokku
-description: Earth-like Overworld, Horror Nether, Overhauled End, Upgraded Vanilla Structures, Rich Ores, Stronger Mobs & 3-World Bosses.
+description: Complete 3-world terrain overhaul with deep oceans, rivers, rich ores, abandoned ruins, vanilla structure upgrades, guaranteed loot, stronger mobs, and weak/strong bosses.
 commands:
   kwokkuterra:
-    description: Manage kwokkuTerra plugin and spawn bosses
+    description: Manage kwokkuTerra plugin and spawn weak or strong bosses
     aliases: [kt, terra]
     permission: kwokkuterra.admin
 permissions:

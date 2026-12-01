@@ -46,7 +46,7 @@ public class KwokkuTerraPlugin extends JavaPlugin {
             cmd.setTabCompleter(executor);
         }
 
-        getLogger().info("kwokkuTerra v3.0.0 enabled - Earth Overworld, Horror Nether, End Overhaul, Upgraded Structures & 3-World Bosses.");
+        getLogger().info("kwokkuTerra v4.0.0 enabled.");
     }
 
     @Override

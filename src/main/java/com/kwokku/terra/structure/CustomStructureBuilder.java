@@ -14,230 +14,146 @@ public final class CustomStructureBuilder {
     private CustomStructureBuilder() {
     }
 
-    /**
-     * Phao dai Thap canh Co dai (Overworld) + 2 ruong loot + co hoi gap Boss Ancient Earth Titan
-     */
-    public static void buildAncientWatchtower(World world, int cx, int baseY, int cz, Random random, LootHelper loot,
-                                              MobAndBossManager bossManager, boolean allowBoss) {
-        if (baseY < world.getMinHeight() + 8 || baseY > world.getMaxHeight() - 18) return;
+    public static void buildAbandonedOverworldRuin(World world, int cx, int baseY, int cz, Random random, LootHelper loot,
+                                                  MobAndBossManager bossManager, boolean allowBoss) {
+        if (baseY < world.getMinHeight() + 8 || baseY > world.getMaxHeight() - 16) return;
 
         for (int dx = -3; dx <= 3; dx++) {
             for (int dz = -3; dz <= 3; dz++) {
-                for (int dy = -5; dy <= -1; dy++) {
-                    Block b = world.getBlockAt(cx + dx, baseY + dy, cz + dz);
-                    if (!b.getType().isSolid()) {
-                        b.setType(random.nextInt(3) == 0 ? Material.MOSSY_COBBLESTONE : Material.COBBLESTONE, false);
-                    }
+                if (Math.abs(dx) + Math.abs(dz) > 5 && random.nextBoolean()) continue;
+                int wx = cx + dx;
+                int wz = cz + dz;
+                Block ground = world.getBlockAt(wx, baseY - 1, wz);
+                if (!ground.getType().isSolid() || ground.getType() == Material.WATER) continue;
+
+                if (random.nextInt(3) != 0) {
+                    Material floor = switch (random.nextInt(4)) {
+                        case 0 -> Material.MOSSY_COBBLESTONE;
+                        case 1 -> Material.CRACKED_STONE_BRICKS;
+                        case 2 -> Material.MOSSY_STONE_BRICKS;
+                        default -> Material.COBBLESTONE;
+                    };
+                    world.getBlockAt(wx, baseY - 1, wz).setType(floor, false);
                 }
-                world.getBlockAt(cx + dx, baseY, cz + dz).setType(
-                        random.nextInt(4) == 0 ? Material.MOSSY_STONE_BRICKS : Material.STONE_BRICKS, false);
-                for (int dy = 1; dy <= 12; dy++) {
-                    world.getBlockAt(cx + dx, baseY + dy, cz + dz).setType(Material.AIR, false);
-                }
+                world.getBlockAt(wx, baseY, wz).setType(Material.AIR, false);
             }
         }
 
-        for (int dy = 1; dy <= 10; dy++) {
-            for (int dx = -3; dx <= 3; dx++) {
-                for (int dz = -3; dz <= 3; dz++) {
-                    boolean edgeX = Math.abs(dx) == 3;
-                    boolean edgeZ = Math.abs(dz) == 3;
-                    if (!edgeX && !edgeZ) continue;
-                    if (dy <= 2 && dz == 3 && Math.abs(dx) <= 1) continue;
-                    if ((dy == 3 || dy == 7) && (dx == 0 || dz == 0)) {
-                        world.getBlockAt(cx + dx, baseY + dy, cz + dz).setType(Material.IRON_BARS, false);
-                        continue;
-                    }
-                    if (edgeX && edgeZ) {
-                        world.getBlockAt(cx + dx, baseY + dy, cz + dz).setType(Material.DARK_OAK_LOG, false);
-                    } else {
-                        Material wall = switch (random.nextInt(5)) {
-                            case 0 -> Material.MOSSY_STONE_BRICKS;
-                            case 1 -> Material.CRACKED_STONE_BRICKS;
-                            default -> Material.STONE_BRICKS;
-                        };
-                        world.getBlockAt(cx + dx, baseY + dy, cz + dz).setType(wall, false);
-                    }
-                }
+        int[][] wallSpots = {{-2, -2}, {2, -2}, {-2, 2}, {2, 2}, {0, -2}, {-2, 0}};
+        for (int[] wPos : wallSpots) {
+            if (random.nextInt(5) == 0) continue;
+            int h = 1 + random.nextInt(4);
+            for (int dy = 0; dy < h; dy++) {
+                Material m = (dy == h - 1 && random.nextBoolean())
+                        ? Material.COBBLESTONE_WALL
+                        : (random.nextBoolean() ? Material.MOSSY_STONE_BRICKS : Material.STONE_BRICKS);
+                world.getBlockAt(cx + wPos[0], baseY + dy, cz + wPos[1]).setType(m, false);
             }
         }
 
-        for (int dx = -2; dx <= 2; dx++) {
-            for (int dz = -2; dz <= 2; dz++) {
-                world.getBlockAt(cx + dx, baseY + 5, cz + dz).setType(Material.SPRUCE_PLANKS, false);
-                world.getBlockAt(cx + dx, baseY + 10, cz + dz).setType(Material.SPRUCE_PLANKS, false);
-            }
+        world.getBlockAt(cx - 1, baseY, cz - 1).setType(Material.BARREL, false);
+        loot.ensurePopulatedChest(world.getBlockAt(cx, baseY, cz), random, LootHelper.LootTier.OVERWORLD_RUIN, false);
+
+        if (allowBoss && random.nextInt(6) == 0) {
+            MobAndBossManager.BossType type = random.nextInt(3) == 0
+                    ? MobAndBossManager.BossType.STRONG_OVERWORLD
+                    : MobAndBossManager.BossType.WEAK_OVERWORLD;
+            bossManager.spawnBoss(new Location(world, cx + 1.5, baseY + 0.5, cz + 1.5), type);
         }
-        for (int dy = 1; dy <= 10; dy++) {
-            world.getBlockAt(cx - 2, baseY + dy, cz - 2).setType(Material.AIR, false);
-            world.getBlockAt(cx - 2, baseY + dy, cz - 1).setType(Material.LADDER, false);
-        }
+    }
+
+    public static void buildAbandonedNetherRuin(World world, int cx, int baseY, int cz, Random random, LootHelper loot,
+                                               MobAndBossManager bossManager, boolean allowBoss) {
+        if (baseY < 33 || baseY > 104) return;
 
         for (int dx = -3; dx <= 3; dx++) {
             for (int dz = -3; dz <= 3; dz++) {
-                if ((Math.abs(dx) == 3 || Math.abs(dz) == 3) && (dx + dz) % 2 == 0) {
-                    world.getBlockAt(cx + dx, baseY + 11, cz + dz).setType(Material.STONE_BRICK_WALL, false);
-                }
+                if (Math.abs(dx) + Math.abs(dz) > 5 && random.nextBoolean()) continue;
+                int wx = cx + dx;
+                int wz = cz + dz;
+                Block g = world.getBlockAt(wx, baseY - 1, wz);
+                if (!g.getType().isSolid() || g.getType() == Material.LAVA) continue;
+
+                Material floor = switch (random.nextInt(4)) {
+                    case 0 -> Material.GILDED_BLACKSTONE;
+                    case 1 -> Material.CRACKED_NETHER_BRICKS;
+                    case 2 -> Material.POLISHED_BLACKSTONE_BRICKS;
+                    default -> Material.BLACKSTONE;
+                };
+                world.getBlockAt(wx, baseY - 1, wz).setType(floor, false);
+                world.getBlockAt(wx, baseY, wz).setType(Material.AIR, false);
             }
         }
-        world.getBlockAt(cx - 3, baseY + 12, cz - 3).setType(Material.LANTERN, false);
-        world.getBlockAt(cx + 3, baseY + 12, cz - 3).setType(Material.LANTERN, false);
-        world.getBlockAt(cx - 3, baseY + 12, cz + 3).setType(Material.LANTERN, false);
-        world.getBlockAt(cx + 3, baseY + 12, cz + 3).setType(Material.LANTERN, false);
 
-        world.getBlockAt(cx + 2, baseY + 1, cz - 2).setType(Material.BOOKSHELF, false);
-        world.getBlockAt(cx + 2, baseY + 6, cz - 2).setType(Material.ANVIL, false);
-        world.getBlockAt(cx, baseY + 4, cz).setType(Material.LANTERN, false);
-        world.getBlockAt(cx, baseY + 9, cz).setType(Material.LANTERN, false);
+        int[][] pillars = {{-2, -2}, {2, -2}, {-2, 2}, {2, 2}, {2, 0}};
+        for (int[] p : pillars) {
+            if (random.nextInt(4) == 0) continue;
+            int h = 2 + random.nextInt(4);
+            for (int dy = 0; dy < h; dy++) {
+                Material m = (dy == h - 1) ? Material.GILDED_BLACKSTONE : Material.POLISHED_BLACKSTONE_BRICKS;
+                world.getBlockAt(cx + p[0], baseY + dy, cz + p[1]).setType(m, false);
+            }
+        }
 
-        loot.fillChestLive(world.getBlockAt(cx + 2, baseY + 1, cz), random, LootHelper.LootTier.OVERWORLD_TOWER, false);
-        loot.fillChestLive(world.getBlockAt(cx, baseY + 6, cz - 2), random, LootHelper.LootTier.OVERWORLD_TOWER, false);
+        loot.ensurePopulatedChest(world.getBlockAt(cx, baseY, cz), random, LootHelper.LootTier.NETHER_RUIN, false);
+        if (random.nextBoolean()) {
+            world.spawnEntity(new Location(world, cx + 1.5, baseY + 0.5, cz + 1.5), EntityType.WITHER_SKELETON);
+        }
 
-        if (allowBoss && random.nextInt(4) == 0) {
-            bossManager.spawnBoss(new Location(world, cx + 0.5, baseY + 11.2, cz + 0.5), MobAndBossManager.BossType.OVERWORLD_TITAN);
+        if (allowBoss && random.nextInt(5) == 0) {
+            MobAndBossManager.BossType type = random.nextInt(3) == 0
+                    ? MobAndBossManager.BossType.STRONG_NETHER
+                    : MobAndBossManager.BossType.WEAK_NETHER;
+            bossManager.spawnBoss(new Location(world, cx - 1.5, baseY + 0.5, cz + 1.5), type);
         }
     }
 
-    /**
-     * Thanh dia Xuong & Da Den Kinh di (Nether): bay magma, lua xanh, linh gac Wither Skeleton + Boss Infernal Abyss Lord
-     */
-    public static void buildCursedNetherSanctum(World world, int cx, int baseY, int cz, Random random, LootHelper loot,
-                                                MobAndBossManager bossManager, boolean allowBoss) {
-        if (baseY < 33 || baseY > 102) return;
-
-        for (int dx = -5; dx <= 5; dx++) {
-            for (int dz = -5; dz <= 5; dz++) {
-                for (int dy = -4; dy <= -1; dy++) {
-                    Block b = world.getBlockAt(cx + dx, baseY + dy, cz + dz);
-                    if (!b.getType().isSolid()) b.setType(Material.BLACKSTONE, false);
-                }
-                Material floor;
-                if (Math.abs(dx) == 5 || Math.abs(dz) == 5) {
-                    floor = Material.GILDED_BLACKSTONE;
-                } else if (Math.abs(dx) == 3 && Math.abs(dz) <= 2 || Math.abs(dz) == 3 && Math.abs(dx) <= 2) {
-                    // Bay magma & soul sand nguy hiem
-                    floor = (dx + dz) % 2 == 0 ? Material.MAGMA_BLOCK : Material.SOUL_SAND;
-                } else {
-                    floor = Material.POLISHED_BLACKSTONE_BRICKS;
-                }
-                world.getBlockAt(cx + dx, baseY, cz + dz).setType(floor, false);
-                for (int dy = 1; dy <= 10; dy++) {
-                    world.getBlockAt(cx + dx, baseY + dy, cz + dz).setType(Material.AIR, false);
-                }
-            }
-        }
-
-        // 4 tru xuong & crying obsidian kinh di + xich sat + den linh hon
-        int[][] corners = {{-4, -4}, {4, -4}, {-4, 4}, {4, 4}};
-        for (int[] c : corners) {
-            for (int dy = 1; dy <= 8; dy++) {
-                Material m = (dy % 3 == 0) ? Material.BONE_BLOCK : ((dy == 8) ? Material.CRYING_OBSIDIAN : Material.POLISHED_BLACKSTONE_BRICKS);
-                world.getBlockAt(cx + c[0], baseY + dy, cz + c[1]).setType(m, false);
-            }
-            world.getBlockAt(cx + c[0], baseY + 9, cz + c[1]).setType(Material.SOUL_FIRE, false);
-        }
-
-        // Khung vom xuong o tren
-        for (int dx = -4; dx <= 4; dx++) {
-            world.getBlockAt(cx + dx, baseY + 8, cz - 4).setType(Material.RED_NETHER_BRICKS, false);
-            world.getBlockAt(cx + dx, baseY + 8, cz + 4).setType(Material.RED_NETHER_BRICKS, false);
-        }
-        for (int dz = -4; dz <= 4; dz++) {
-            world.getBlockAt(cx - 4, baseY + 8, cz + dz).setType(Material.RED_NETHER_BRICKS, false);
-            world.getBlockAt(cx + 4, baseY + 8, cz + dz).setType(Material.RED_NETHER_BRICKS, false);
-        }
-
-        // Ban tho giua + 2 ruong Nether loot sieu ngon
-        world.getBlockAt(cx, baseY + 1, cz).setType(Material.CRYING_OBSIDIAN, false);
-        world.getBlockAt(cx, baseY + 2, cz).setType(Material.SOUL_LANTERN, false);
-        loot.fillChestLive(world.getBlockAt(cx + 1, baseY + 1, cz), random, LootHelper.LootTier.NETHER_HORROR, false);
-        loot.fillChestLive(world.getBlockAt(cx - 1, baseY + 1, cz), random, LootHelper.LootTier.NETHER_HORROR, false);
-
-        // Quai canh gac + Boss Nether
-        world.spawnEntity(new Location(world, cx + 2.5, baseY + 1.2, cz + 2.5), EntityType.WITHER_SKELETON);
-        world.spawnEntity(new Location(world, cx - 2.5, baseY + 1.2, cz - 2.5), EntityType.WITHER_SKELETON);
-        if (allowBoss && random.nextInt(3) == 0) {
-            bossManager.spawnBoss(new Location(world, cx + 0.5, baseY + 1.2, cz + 2.5), MobAndBossManager.BossType.NETHER_OVERLORD);
-        }
-    }
-
-    /**
-     * Tram tiep te danh Rong o dao chinh The End
-     */
-    public static void buildDragonSupplyAltar(World world, int cx, int baseY, int cz, Random random, LootHelper loot) {
+    public static void buildDragonSupplyCamp(World world, int cx, int baseY, int cz, Random random, LootHelper loot) {
         if (baseY < 35 || baseY > 115) return;
 
-        for (int dx = -2; dx <= 2; dx++) {
-            for (int dz = -2; dz <= 2; dz++) {
-                for (int dy = -2; dy <= -1; dy++) {
-                    world.getBlockAt(cx + dx, baseY + dy, cz + dz).setType(Material.OBSIDIAN, false);
-                }
-                world.getBlockAt(cx + dx, baseY, cz + dz).setType(
-                        (Math.abs(dx) == 2 || Math.abs(dz) == 2) ? Material.PURPUR_BLOCK : Material.END_STONE_BRICKS, false);
-                for (int dy = 1; dy <= 5; dy++) {
-                    world.getBlockAt(cx + dx, baseY + dy, cz + dz).setType(Material.AIR, false);
-                }
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                world.getBlockAt(cx + dx, baseY - 1, cz + dz).setType(Material.END_STONE_BRICKS, false);
+                world.getBlockAt(cx + dx, baseY, cz + dz).setType(Material.AIR, false);
             }
         }
-        int[][] corners = {{-2, -2}, {2, -2}, {-2, 2}, {2, 2}};
-        for (int[] c : corners) {
-            world.getBlockAt(cx + c[0], baseY + 1, cz + c[1]).setType(Material.CRYING_OBSIDIAN, false);
-            world.getBlockAt(cx + c[0], baseY + 2, cz + c[1]).setType(Material.AMETHYST_BLOCK, false);
-            world.getBlockAt(cx + c[0], baseY + 3, cz + c[1]).setType(Material.END_ROD, false);
-        }
-        loot.fillChestLive(world.getBlockAt(cx, baseY + 1, cz), random, LootHelper.LootTier.DRAGON_FIGHT_SUPPLY, false);
+        loot.ensurePopulatedChest(world.getBlockAt(cx, baseY, cz), random, LootHelper.LootTier.DRAGON_SUPPLY, false);
     }
 
-    /**
-     * Thanh dia Hư Không (The End) + 2 ruong End loot + Boss Void Sovereign
-     */
-    public static void buildEndSanctuaryCitadel(World world, int cx, int baseY, int cz, Random random, LootHelper loot,
-                                                MobAndBossManager bossManager, boolean allowBoss) {
+    public static void buildAbandonedEndRuin(World world, int cx, int baseY, int cz, Random random, LootHelper loot,
+                                             MobAndBossManager bossManager, boolean allowBoss) {
         if (baseY < 25 || baseY > 130) return;
 
         for (int dx = -3; dx <= 3; dx++) {
             for (int dz = -3; dz <= 3; dz++) {
-                for (int dy = -3; dy <= -1; dy++) {
-                    Block b = world.getBlockAt(cx + dx, baseY + dy, cz + dz);
-                    if (!b.getType().isSolid()) b.setType(Material.END_STONE_BRICKS, false);
-                }
-                Material floor = ((dx + dz) % 2 == 0) ? Material.PURPUR_BLOCK : Material.END_STONE_BRICKS;
-                world.getBlockAt(cx + dx, baseY, cz + dz).setType(floor, false);
-                for (int dy = 1; dy <= 11; dy++) {
-                    world.getBlockAt(cx + dx, baseY + dy, cz + dz).setType(Material.AIR, false);
-                }
+                if (Math.abs(dx) + Math.abs(dz) > 5 && random.nextBoolean()) continue;
+                int wx = cx + dx;
+                int wz = cz + dz;
+                Block g = world.getBlockAt(wx, baseY - 1, wz);
+                if (!g.getType().isSolid()) continue;
+
+                Material floor = ((dx + dz) % 2 == 0) ? Material.END_STONE_BRICKS : Material.PURPUR_BLOCK;
+                world.getBlockAt(wx, baseY - 1, wz).setType(floor, false);
+                world.getBlockAt(wx, baseY, wz).setType(Material.AIR, false);
             }
         }
 
-        int[][] corners = {{-3, -3}, {3, -3}, {-3, 3}, {3, 3}};
-        for (int[] c : corners) {
-            for (int dy = 1; dy <= 8; dy++) {
-                Material m = (dy == 4 || dy == 8) ? Material.AMETHYST_BLOCK : Material.PURPUR_PILLAR;
-                world.getBlockAt(cx + c[0], baseY + dy, cz + c[1]).setType(m, false);
+        int[][] brokenColumns = {{-2, -2}, {2, -2}, {-2, 2}, {2, 2}};
+        for (int[] c : brokenColumns) {
+            if (random.nextInt(3) == 0) continue;
+            int h = 1 + random.nextInt(3);
+            for (int dy = 0; dy < h; dy++) {
+                world.getBlockAt(cx + c[0], baseY + dy, cz + c[1]).setType(Material.PURPUR_PILLAR, false);
             }
-            world.getBlockAt(cx + c[0], baseY + 9, cz + c[1]).setType(Material.END_ROD, false);
-            world.getBlockAt(cx + c[0], baseY + 10, cz + c[1]).setType(Material.END_ROD, false);
         }
 
-        for (int dx = -3; dx <= 3; dx++) {
-            world.getBlockAt(cx + dx, baseY + 7, cz - 3).setType(Material.PURPUR_BLOCK, false);
-            world.getBlockAt(cx + dx, baseY + 7, cz + 3).setType(Material.PURPUR_BLOCK, false);
-        }
-        for (int dz = -3; dz <= 3; dz++) {
-            world.getBlockAt(cx - 3, baseY + 7, cz + dz).setType(Material.PURPUR_BLOCK, false);
-            world.getBlockAt(cx + 3, baseY + 7, cz + dz).setType(Material.PURPUR_BLOCK, false);
-        }
+        loot.ensurePopulatedChest(world.getBlockAt(cx, baseY, cz), random, LootHelper.LootTier.END_RUIN, false);
 
-        world.getBlockAt(cx, baseY + 1, cz).setType(Material.CRYING_OBSIDIAN, false);
-        world.getBlockAt(cx, baseY + 2, cz).setType(Material.AMETHYST_BLOCK, false);
-        world.getBlockAt(cx, baseY + 3, cz).setType(Material.SEA_LANTERN, false);
-        world.getBlockAt(cx, baseY + 4, cz).setType(Material.END_ROD, false);
-
-        loot.fillChestLive(world.getBlockAt(cx + 1, baseY + 1, cz), random, LootHelper.LootTier.END_SANCTUARY, false);
-        loot.fillChestLive(world.getBlockAt(cx - 1, baseY + 1, cz), random, LootHelper.LootTier.END_SANCTUARY, false);
-
-        if (allowBoss && random.nextInt(3) == 0) {
-            bossManager.spawnBoss(new Location(world, cx + 0.5, baseY + 1.2, cz + 2.0), MobAndBossManager.BossType.END_SOVEREIGN);
+        if (allowBoss && random.nextInt(5) == 0) {
+            MobAndBossManager.BossType type = random.nextInt(3) == 0
+                    ? MobAndBossManager.BossType.STRONG_END
+                    : MobAndBossManager.BossType.WEAK_END;
+            bossManager.spawnBoss(new Location(world, cx + 1.5, baseY + 0.5, cz + 1.5), type);
         }
     }
 }

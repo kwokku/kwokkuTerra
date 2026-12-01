@@ -2,23 +2,23 @@ language: vi
 overworld:
   enabled: true
   sea-level: 63
-  base-height: 67
-  mountain-boost: 84
+  base-height: 66
+  mountain-boost: 68
+  deep-ocean-depth: 30
   rivers: true
   rich-ores: true
   natural-caves: true
-  custom-structures: true
+  abandoned-ruins: true
   upgrade-vanilla-structures: true
 nether:
   enabled: true
-  horror-atmosphere: true
-  custom-structures: true
+  abandoned-ruins: true
   upgrade-vanilla-structures: true
 end:
   enabled: true
-  dragon-arena-overhaul: true
+  open-dragon-arena: true
   dragon-supply-chests: true
-  custom-structures: true
+  outer-ruins: true
   upgrade-vanilla-structures: true
 mobs:
   strengthen-mobs: true

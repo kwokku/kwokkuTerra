@@ -1,0 +1,69 @@
+# kwokkuTerra v4.0.0 Regional & Structure Preset Pack #16
+region_preset:
+  id: preset_16
+  terrain_smoothness: 0.78
+  ocean_depth_bias: 32
+  ruin_density_weight: 1.27
+  loot_roll_bonus: 2
+  structure_templates:
+    - template_16_01: { base: STONE_BRICKS, accent: MOSSY_COBBLESTONE, loot_rolls: 7, boss_chance: 0.16 }
+    - template_16_02: { base: STONE_BRICKS, accent: MOSSY_COBBLESTONE, loot_rolls: 8, boss_chance: 0.16 }
+    - template_16_03: { base: STONE_BRICKS, accent: MOSSY_COBBLESTONE, loot_rolls: 9, boss_chance: 0.16 }
+    - template_16_04: { base: STONE_BRICKS, accent: MOSSY_COBBLESTONE, loot_rolls: 10, boss_chance: 0.16 }
+    - template_16_05: { base: STONE_BRICKS, accent: MOSSY_COBBLESTONE, loot_rolls: 11, boss_chance: 0.16 }
+    - template_16_06: { base: STONE_BRICKS, accent: MOSSY_COBBLESTONE, loot_rolls: 6, boss_chance: 0.16 }
+    - template_16_07: { base: STONE_BRICKS, accent: MOSSY_COBBLESTONE, loot_rolls: 7, boss_chance: 0.16 }
+    - template_16_08: { base: STONE_BRICKS, accent: MOSSY_COBBLESTONE, loot_rolls: 8, boss_chance: 0.16 }
+    - template_16_09: { base: STONE_BRICKS, accent: MOSSY_COBBLESTONE, loot_rolls: 9, boss_chance: 0.16 }
+    - template_16_10: { base: STONE_BRICKS, accent: MOSSY_COBBLESTONE, loot_rolls: 10, boss_chance: 0.16 }
+    - template_16_11: { base: STONE_BRICKS, accent: MOSSY_COBBLESTONE, loot_rolls: 11, boss_chance: 0.16 }
+    - template_16_12: { base: STONE_BRICKS, accent: MOSSY_COBBLESTONE, loot_rolls: 6, boss_chance: 0.16 }
+    - template_16_13: { base: STONE_BRICKS, accent: MOSSY_COBBLESTONE, loot_rolls: 7, boss_chance: 0.16 }
+    - template_16_14: { base: STONE_BRICKS, accent: MOSSY_COBBLESTONE, loot_rolls: 8, boss_chance: 0.16 }
+    - template_16_15: { base: STONE_BRICKS, accent: MOSSY_COBBLESTONE, loot_rolls: 9, boss_chance: 0.16 }
+    - template_16_16: { base: STONE_BRICKS, accent: MOSSY_COBBLESTONE, loot_rolls: 10, boss_chance: 0.16 }
+    - template_16_17: { base: STONE_BRICKS, accent: MOSSY_COBBLESTONE, loot_rolls: 11, boss_chance: 0.16 }
+    - template_16_18: { base: STONE_BRICKS, accent: MOSSY_COBBLESTONE, loot_rolls: 6, boss_chance: 0.16 }
+    - template_16_19: { base: STONE_BRICKS, accent: MOSSY_COBBLESTONE, loot_rolls: 7, boss_chance: 0.16 }
+    - template_16_20: { base: STONE_BRICKS, accent: MOSSY_COBBLESTONE, loot_rolls: 8, boss_chance: 0.16 }
+    - template_16_21: { base: STONE_BRICKS, accent: MOSSY_COBBLESTONE, loot_rolls: 9, boss_chance: 0.16 }
+    - template_16_22: { base: STONE_BRICKS, accent: MOSSY_COBBLESTONE, loot_rolls: 10, boss_chance: 0.16 }
+    - template_16_23: { base: STONE_BRICKS, accent: MOSSY_COBBLESTONE, loot_rolls: 11, boss_chance: 0.16 }
+    - template_16_24: { base: STONE_BRICKS, accent: MOSSY_COBBLESTONE, loot_rolls: 6, boss_chance: 0.16 }
+    - template_16_25: { base: STONE_BRICKS, accent: MOSSY_COBBLESTONE, loot_rolls: 7, boss_chance: 0.16 }
+    - template_16_26: { base: STONE_BRICKS, accent: MOSSY_COBBLESTONE, loot_rolls: 8, boss_chance: 0.16 }
+    - template_16_27: { base: STONE_BRICKS, accent: MOSSY_COBBLESTONE, loot_rolls: 9, boss_chance: 0.16 }
+    - template_16_28: { base: STONE_BRICKS, accent: MOSSY_COBBLESTONE, loot_rolls: 10, boss_chance: 0.16 }
+    - template_16_29: { base: STONE_BRICKS, accent: MOSSY_COBBLESTONE, loot_rolls: 11, boss_chance: 0.16 }
+    - template_16_30: { base: STONE_BRICKS, accent: MOSSY_COBBLESTONE, loot_rolls: 6, boss_chance: 0.16 }
+    - template_16_31: { base: STONE_BRICKS, accent: MOSSY_COBBLESTONE, loot_rolls: 7, boss_chance: 0.16 }
+    - template_16_32: { base: STONE_BRICKS, accent: MOSSY_COBBLESTONE, loot_rolls: 8, boss_chance: 0.16 }
+    - template_16_33: { base: STONE_BRICKS, accent: MOSSY_COBBLESTONE, loot_rolls: 9, boss_chance: 0.16 }
+    - template_16_34: { base: STONE_BRICKS, accent: MOSSY_COBBLESTONE, loot_rolls: 10, boss_chance: 0.16 }
+    - template_16_35: { base: STONE_BRICKS, accent: MOSSY_COBBLESTONE, loot_rolls: 11, boss_chance: 0.16 }
+  biome_notes:
+    - slot_01: natural_transition_enabled_for_earth_overworld_nether_end_chunk_population_and_loot_verification
+    - slot_02: natural_transition_enabled_for_earth_overworld_nether_end_chunk_population_and_loot_verification
+    - slot_03: natural_transition_enabled_for_earth_overworld_nether_end_chunk_population_and_loot_verification
+    - slot_04: natural_transition_enabled_for_earth_overworld_nether_end_chunk_population_and_loot_verification
+    - slot_05: natural_transition_enabled_for_earth_overworld_nether_end_chunk_population_and_loot_verification
+    - slot_06: natural_transition_enabled_for_earth_overworld_nether_end_chunk_population_and_loot_verification
+    - slot_07: natural_transition_enabled_for_earth_overworld_nether_end_chunk_population_and_loot_verification
+    - slot_08: natural_transition_enabled_for_earth_overworld_nether_end_chunk_population_and_loot_verification
+    - slot_09: natural_transition_enabled_for_earth_overworld_nether_end_chunk_population_and_loot_verification
+    - slot_10: natural_transition_enabled_for_earth_overworld_nether_end_chunk_population_and_loot_verification
+    - slot_11: natural_transition_enabled_for_earth_overworld_nether_end_chunk_population_and_loot_verification
+    - slot_12: natural_transition_enabled_for_earth_overworld_nether_end_chunk_population_and_loot_verification
+    - slot_13: natural_transition_enabled_for_earth_overworld_nether_end_chunk_population_and_loot_verification
+    - slot_14: natural_transition_enabled_for_earth_overworld_nether_end_chunk_population_and_loot_verification
+    - slot_15: natural_transition_enabled_for_earth_overworld_nether_end_chunk_population_and_loot_verification
+    - slot_16: natural_transition_enabled_for_earth_overworld_nether_end_chunk_population_and_loot_verification
+    - slot_17: natural_transition_enabled_for_earth_overworld_nether_end_chunk_population_and_loot_verification
+    - slot_18: natural_transition_enabled_for_earth_overworld_nether_end_chunk_population_and_loot_verification
+    - slot_19: natural_transition_enabled_for_earth_overworld_nether_end_chunk_population_and_loot_verification
+    - slot_20: natural_transition_enabled_for_earth_overworld_nether_end_chunk_population_and_loot_verification
+    - slot_21: natural_transition_enabled_for_earth_overworld_nether_end_chunk_population_and_loot_verification
+    - slot_22: natural_transition_enabled_for_earth_overworld_nether_end_chunk_population_and_loot_verification
+    - slot_23: natural_transition_enabled_for_earth_overworld_nether_end_chunk_population_and_loot_verification
+    - slot_24: natural_transition_enabled_for_earth_overworld_nether_end_chunk_population_and_loot_verification
+    - slot_25: natural_transition_enabled_for_earth_overworld_nether_end_chunk_population_and_loot_verification

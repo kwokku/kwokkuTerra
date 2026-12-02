@@ -14,6 +14,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.world.StructureGrowEvent;
 
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Random;
 import java.util.Set;
 
@@ -46,9 +47,10 @@ public class SaplingGrowthListener implements Listener {
         if (growingCoords.contains(key)) return;
 
         TreeType species = event.getSpecies();
-        if (!isTreeSpecies(species)) return;
+        if (species == null) return;
+        String spName = species.name().toUpperCase(Locale.ROOT);
+        if (spName.contains("CHORUS") || spName.contains("CRIMSON") || spName.contains("WARPED")) return;
 
-        // Cancel vanilla tree blocks and build custom tree 1 tick later so block state updates cleanly
         event.setCancelled(true);
         growingCoords.add(key);
 
@@ -59,43 +61,54 @@ public class SaplingGrowthListener implements Listener {
         Bukkit.getScheduler().runTask(plugin, () -> {
             try {
                 Block origin = world.getBlockAt(x, y, z);
-                if (origin.getType().name().endsWith("_SAPLING") || origin.getType() == Material.RED_MUSHROOM || origin.getType() == Material.BROWN_MUSHROOM) {
+                String matName = origin.getType().name();
+                if (matName.endsWith("_SAPLING") || origin.getType() == Material.RED_MUSHROOM || origin.getType() == Material.BROWN_MUSHROOM) {
                     origin.setType(Material.AIR, false);
                 }
-                if (bKey.contains("SNOWY") && christmas && (species == TreeType.REDWOOD || species == TreeType.MEGA_REDWOOD || species == TreeType.SPRUCE)) {
-                    FractalTreeBuilder.buildChristmasSpruce(world, x, y, z, rng);
+
+                if (spName.contains("REDWOOD") || spName.contains("SPRUCE")) {
+                    if (bKey.contains("SNOWY") && christmas) {
+                        FractalTreeBuilder.buildChristmasSpruce(world, x, y, z, rng);
+                    } else {
+                        FractalTreeBuilder.buildGiantSpruce(world, x, y, z, rng);
+                    }
                     return;
                 }
-                switch (species) {
-                    case REDWOOD, MEGA_REDWOOD, SPRUCE -> FractalTreeBuilder.buildGiantSpruce(world, x, y, z, rng);
-                    case BIRCH, TALL_BIRCH, MEGA_BIRCH -> FractalTreeBuilder.buildTallBirch(world, x, y, z, rng);
-                    case JUNGLE, MEGA_JUNGLE, SMALL_JUNGLE, COCOA_TREE -> FractalTreeBuilder.buildJungleCanopyTree(world, x, y, z, rng);
-                    case ACACIA -> FractalTreeBuilder.buildSavannaAcacia(world, x, y, z, rng);
-                    case MANGROVE, TALL_MANGROVE -> FractalTreeBuilder.buildSwampWillow(world, x, y, z, rng);
-                    default -> {
-                        if (bKey.contains("TAIGA") || bKey.contains("SNOWY")) {
-                            FractalTreeBuilder.buildGiantSpruce(world, x, y, z, rng);
-                        } else if (bKey.contains("BIRCH")) {
-                            FractalTreeBuilder.buildTallBirch(world, x, y, z, rng);
-                        } else if (bKey.contains("SAVANNA")) {
-                            FractalTreeBuilder.buildSavannaAcacia(world, x, y, z, rng);
-                        } else if (bKey.contains("JUNGLE")) {
-                            FractalTreeBuilder.buildJungleCanopyTree(world, x, y, z, rng);
-                        } else if (bKey.contains("SWAMP")) {
-                            FractalTreeBuilder.buildSwampWillow(world, x, y, z, rng);
-                        } else {
-                            FractalTreeBuilder.buildAncientOak(world, x, y, z, rng);
-                        }
-                    }
+                if (spName.contains("BIRCH")) {
+                    FractalTreeBuilder.buildTallBirch(world, x, y, z, rng);
+                    return;
+                }
+                if (spName.contains("JUNGLE") || spName.contains("COCOA")) {
+                    FractalTreeBuilder.buildJungleCanopyTree(world, x, y, z, rng);
+                    return;
+                }
+                if (spName.contains("ACACIA")) {
+                    FractalTreeBuilder.buildSavannaAcacia(world, x, y, z, rng);
+                    return;
+                }
+                if (spName.contains("MANGROVE")) {
+                    FractalTreeBuilder.buildSwampWillow(world, x, y, z, rng);
+                    return;
+                }
+
+                if (bKey.contains("SNOWY") && christmas) {
+                    FractalTreeBuilder.buildChristmasSpruce(world, x, y, z, rng);
+                } else if (bKey.contains("TAIGA") || bKey.contains("SNOWY")) {
+                    FractalTreeBuilder.buildGiantSpruce(world, x, y, z, rng);
+                } else if (bKey.contains("BIRCH")) {
+                    FractalTreeBuilder.buildTallBirch(world, x, y, z, rng);
+                } else if (bKey.contains("SAVANNA")) {
+                    FractalTreeBuilder.buildSavannaAcacia(world, x, y, z, rng);
+                } else if (bKey.contains("JUNGLE")) {
+                    FractalTreeBuilder.buildJungleCanopyTree(world, x, y, z, rng);
+                } else if (bKey.contains("SWAMP")) {
+                    FractalTreeBuilder.buildSwampWillow(world, x, y, z, rng);
+                } else {
+                    FractalTreeBuilder.buildAncientOak(world, x, y, z, rng);
                 }
             } finally {
                 growingCoords.remove(key);
             }
         });
-    }
-
-    private boolean isTreeSpecies(TreeType t) {
-        if (t == null) return false;
-        return t != TreeType.CHORUS_PLANT && t != TreeType.CRIMSON_FUNGUS && t != TreeType.WARPED_FUNGUS;
     }
 }

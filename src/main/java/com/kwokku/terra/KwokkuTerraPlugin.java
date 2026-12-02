@@ -72,7 +72,7 @@ public class KwokkuTerraPlugin extends JavaPlugin {
             cmd.setTabCompleter(executor);
         }
 
-        getLogger().info("kwokkuTerra v5.6.0 enabled - Realistic layered caves (safe for vanilla structures & ores), fixed snowy biome trees & v5.5.0 features.");
+        getLogger().info("kwokkuTerra v5.6.0 enabled - Smooth ocean floors, Terra-style clustered caves, fixed snowy/Christmas biomes & v5.5.0 features.");
     }
 
     @Override

@@ -75,7 +75,8 @@ public class BiomeHudManager implements Listener {
             Particle particle = switch (w.getEnvironment()) {
                 case NETHER -> Particle.FLAME;
                 case THE_END -> Particle.PORTAL;
-                default -> (biomeName.contains("OCEAN")) ? Particle.BUBBLE : Particle.HAPPY_VILLAGER;
+                default -> (biomeName.contains("OCEAN")) ? Particle.BUBBLE
+                        : (biomeName.contains("SNOWY") ? Particle.SNOWFLAKE : Particle.HAPPY_VILLAGER);
             };
             w.spawnParticle(particle, loc.clone().add(0, 1.3, 0), 4, 1.8, 0.8, 1.8, 0.02);
         }

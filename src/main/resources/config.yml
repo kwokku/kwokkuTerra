@@ -11,7 +11,8 @@ overworld:
   fractal-tree-density: 4
   plains-tree-chance: 0.08
   savanna-tree-chance: 0.22
-  snowy-tree-chance: 0.24
+  snowy-tree-chance: 0.30
+  christmas-mode: true
   classic-biomes-merged: true
   rich-ores: true
   natural-caves: true

@@ -1,10 +1,16 @@
 package com.kwokku.terra.populator;
 
 import com.kwokku.terra.KwokkuTerraPlugin;
+import com.kwokku.terra.noise.FastNoise;
 import com.kwokku.terra.tree.FractalTreeBuilder;
 import com.kwokku.terra.util.CompatUtils;
 import org.bukkit.Material;
 import org.bukkit.block.Biome;
+import org.bukkit.block.BlockFace;
+import org.bukkit.block.data.Ageable;
+import org.bukkit.block.data.BlockData;
+import org.bukkit.block.data.type.CaveVinesPlant;
+import org.bukkit.block.data.type.PointedDripstone;
 import org.bukkit.generator.BlockPopulator;
 import org.bukkit.generator.LimitedRegion;
 import org.bukkit.generator.WorldInfo;
@@ -14,9 +20,19 @@ import java.util.Random;
 public class OverworldPopulator extends BlockPopulator {
 
     private final KwokkuTerraPlugin plugin;
+    private FastNoise caveZoneNoise;
+    private long cachedSeed = Long.MIN_VALUE;
 
     public OverworldPopulator(KwokkuTerraPlugin plugin) {
         this.plugin = plugin;
+    }
+
+    private synchronized FastNoise getCaveZoneNoise(long seed) {
+        if (this.caveZoneNoise == null || this.cachedSeed != seed) {
+            this.caveZoneNoise = new FastNoise(seed + 918273L);
+            this.cachedSeed = seed;
+        }
+        return this.caveZoneNoise;
     }
 
     @Override
@@ -30,7 +46,7 @@ public class OverworldPopulator extends BlockPopulator {
         }
 
         if (plugin.getPluginConfig().isCaveDecorationsEnabled()) {
-            populateTerraCaveDetails(worldInfo, region, baseX, baseZ, random);
+            populateTerraCaveBiomes(worldInfo, region, baseX, baseZ, random);
         }
 
         for (int i = 0; i < 8; i++) {
@@ -65,6 +81,8 @@ public class OverworldPopulator extends BlockPopulator {
             }
         }
 
+        boolean christmas = plugin.getPluginConfig().isChristmasModeEnabled();
+
         if (plugin.getPluginConfig().isDenseFractalTreesEnabled()) {
             int density = plugin.getPluginConfig().getFractalTreeDensity();
             double plainsChance = plugin.getPluginConfig().getPlainsTreeChance();
@@ -86,11 +104,19 @@ public class OverworldPopulator extends BlockPopulator {
                 }
 
                 if (bKey.contains("SNOWY_TAIGA")) {
-                    FractalTreeBuilder.buildGiantSpruce(region, wx, surfY + 1, wz, random);
-                } else if (bKey.contains("SNOWY_PLAINS") || bKey.contains("SNOWY_SLOPES")) {
-                    // Fixed: Snowy plains & slopes now spawn scattered Giant Spruce trees instead of falling into Plains
-                    if (t == 0 && random.nextDouble() < snowyChance) {
+                    if (christmas && t == 0 && random.nextInt(3) == 0) {
+                        FractalTreeBuilder.buildChristmasSpruce(region, wx, surfY + 1, wz, random);
+                    } else {
                         FractalTreeBuilder.buildGiantSpruce(region, wx, surfY + 1, wz, random);
+                    }
+                } else if (bKey.contains("SNOWY_PLAINS") || bKey.contains("SNOWY_SLOPES")) {
+                    // Fixed snowy biome tree spawning + optional Christmas spruce trees
+                    if (t == 0 && random.nextDouble() < snowyChance) {
+                        if (christmas && random.nextInt(10) < 7) {
+                            FractalTreeBuilder.buildChristmasSpruce(region, wx, surfY + 1, wz, random);
+                        } else {
+                            FractalTreeBuilder.buildGiantSpruce(region, wx, surfY + 1, wz, random);
+                        }
                     }
                 } else if (bKey.contains("FOREST")) {
                     FractalTreeBuilder.buildAncientOak(region, wx, surfY + 1, wz, random);
@@ -114,19 +140,27 @@ public class OverworldPopulator extends BlockPopulator {
             }
         }
 
-        // Surface rocks / ice boulders / fallen logs
-        if (random.nextInt(3) == 0) {
+        // Surface details: Christmas lampposts & holly berry bushes in snowy biomes, boulders & fallen logs elsewhere
+        if (random.nextInt(2) == 0) {
             int wx = baseX + 3 + random.nextInt(10);
             int wz = baseZ + 3 + random.nextInt(10);
             int surfY = findSurfaceY(region, worldInfo.getMaxHeight(), seaLevel, wx, wz);
             if (surfY > seaLevel && surfY < 132) {
                 String bKey = CompatUtils.biomeKey(region.getBiome(wx, surfY, wz));
                 if (bKey.contains("SNOWY")) {
-                    placeSnowyIceOutcrop(region, wx, surfY + 1, wz, random);
-                } else if (random.nextBoolean()) {
-                    placeMossyBoulder(region, wx, surfY + 1, wz, random);
-                } else {
-                    placeFallenLog(region, wx, surfY + 1, wz, random);
+                    if (christmas && random.nextInt(3) == 0) {
+                        placeChristmasLampPost(region, wx, surfY + 1, wz);
+                    } else if (christmas && random.nextBoolean()) {
+                        placeSnowyBerryPatch(region, wx, surfY, wz, random);
+                    } else {
+                        placeSnowyIceOutcrop(region, wx, surfY + 1, wz, random);
+                    }
+                } else if (random.nextInt(3) == 0) {
+                    if (random.nextBoolean()) {
+                        placeMossyBoulder(region, wx, surfY + 1, wz, random);
+                    } else {
+                        placeFallenLog(region, wx, surfY + 1, wz, random);
+                    }
                 }
             }
         }
@@ -137,48 +171,197 @@ public class OverworldPopulator extends BlockPopulator {
     }
 
     /**
-     * Terra-style underground cave details:
-     * Only touches natural stone/deepslate and cave_air so vanilla mineshafts,
-     * dungeons, trial chambers, strongholds and ores remain 100% untouched.
+     * Terra-style clustered underground cave biomes:
+     * - Frozen Caves under snowy surface biomes
+     * - Lush Caves (moss ceilings, glowing cave vines, spore blossoms, azaleas)
+     * - Dripstone Caves (multi-block stalactites & stalagmites)
+     * - Crystalline Deep Caves (amethyst, calcite, glow lichen, magma pools)
+     * Strictly replaces only STONE/DEEPSLATE/TUFF/CAVE_AIR -> 100% safe for vanilla structures & ores.
      */
-    private void populateTerraCaveDetails(WorldInfo info, LimitedRegion region, int baseX, int baseZ, Random random) {
+    private void populateTerraCaveBiomes(WorldInfo info, LimitedRegion region, int baseX, int baseZ, Random random) {
+        FastNoise zoneNoise = getCaveZoneNoise(info.getSeed());
         int minY = info.getMinHeight() + 10;
         int maxY = 48;
 
-        for (int i = 0; i < 10; i++) {
-            int wx = baseX + 2 + random.nextInt(12);
-            int wz = baseZ + 2 + random.nextInt(12);
-            int y = minY + random.nextInt(Math.max(1, maxY - minY));
-            if (!region.isInRegion(wx, y, wz) || !region.isInRegion(wx, y + 1, wz) || !region.isInRegion(wx, y - 1, wz)) {
-                continue;
-            }
+        for (int lx = 1; lx < 16; lx += 2) {
+            int wx = baseX + lx;
+            for (int lz = 1; lz < 16; lz += 2) {
+                int wz = baseZ + lz;
+                double zone = zoneNoise.fbm2D(wx * 0.0085, wz * 0.0085, 3, 2.0, 0.5);
+                String surfBiome = CompatUtils.biomeKey(region.getBiome(wx, 70, wz));
+                boolean isFrozenZone = surfBiome.contains("SNOWY") || surfBiome.contains("FROZEN");
 
-            Material here = region.getType(wx, y, wz);
-            if (here != Material.CAVE_AIR) continue;
+                for (int y = minY; y <= maxY; y++) {
+                    if (!region.isInRegion(wx, y, wz) || !region.isInRegion(wx, y + 1, wz) || !region.isInRegion(wx, y - 1, wz)) {
+                        continue;
+                    }
+                    if (region.getType(wx, y, wz) != Material.CAVE_AIR) continue;
 
-            Material above = region.getType(wx, y + 1, wz);
-            Material below = region.getType(wx, y - 1, wz);
+                    Material above = region.getType(wx, y + 1, wz);
+                    Material below = region.getType(wx, y - 1, wz);
 
-            // Ceiling stalactite / moss patch
-            if (isNaturalRock(above) && y > 0 && random.nextInt(3) == 0) {
-                if (random.nextBoolean()) {
-                    region.setType(wx, y + 1, wz, Material.DRIPSTONE_BLOCK);
-                    region.setType(wx, y, wz, Material.POINTED_DRIPSTONE);
-                } else {
-                    region.setType(wx, y + 1, wz, Material.MOSS_BLOCK);
-                    region.setType(wx, y, wz, Material.GLOW_LICHEN);
+                    boolean isCeiling = isNaturalRock(above);
+                    boolean isFloor = isNaturalRock(below);
+                    if (!isCeiling && !isFloor) continue;
+
+                    if (isFrozenZone && y > -12) {
+                        if (isCeiling && random.nextInt(3) == 0) {
+                            region.setType(wx, y + 1, wz, random.nextInt(4) == 0 ? Material.BLUE_ICE : Material.PACKED_ICE);
+                            int icicleLen = 1 + random.nextInt(3);
+                            for (int k = 0; k < icicleLen; k++) {
+                                if (region.isInRegion(wx, y - k, wz) && region.getType(wx, y - k, wz) == Material.CAVE_AIR) {
+                                    region.setType(wx, y - k, wz, Material.ICE);
+                                } else {
+                                    break;
+                                }
+                            }
+                        }
+                        if (isFloor && random.nextInt(2) == 0) {
+                            region.setType(wx, y - 1, wz, random.nextBoolean() ? Material.SNOW_BLOCK : Material.PACKED_ICE);
+                            if (random.nextBoolean()) {
+                                region.setType(wx, y, wz, Material.SNOW);
+                            }
+                        }
+                    } else if (zone > 0.16 && y > -14) {
+                        // LUSH CAVE CLUSTER
+                        if (isCeiling && random.nextInt(2) == 0) {
+                            region.setType(wx, y + 1, wz, Material.MOSS_BLOCK);
+                            int roll = random.nextInt(10);
+                            if (roll < 4) {
+                                placeGlowVine(region, wx, y, wz, 2 + random.nextInt(5), random);
+                            } else if (roll == 4) {
+                                region.setType(wx, y, wz, Material.SPORE_BLOSSOM);
+                            } else if (roll == 5) {
+                                region.setType(wx, y, wz, Material.GLOW_LICHEN);
+                            }
+                        }
+                        if (isFloor && random.nextInt(2) == 0) {
+                            region.setType(wx, y - 1, wz, random.nextInt(6) == 0 ? Material.CLAY : Material.MOSS_BLOCK);
+                            int fRoll = random.nextInt(10);
+                            if (fRoll < 4) {
+                                region.setType(wx, y, wz, Material.MOSS_CARPET);
+                            } else if (fRoll == 4) {
+                                region.setType(wx, y, wz, random.nextBoolean() ? Material.AZALEA : Material.FLOWERING_AZALEA);
+                            } else if (fRoll == 5) {
+                                region.setType(wx, y, wz, Material.SHORT_GRASS);
+                            }
+                        }
+                    } else if (zone < -0.14) {
+                        // DRIPSTONE CAVE CLUSTER
+                        if (isCeiling && random.nextInt(3) == 0) {
+                            region.setType(wx, y + 1, wz, Material.DRIPSTONE_BLOCK);
+                            placeDripstoneColumn(region, wx, y, wz, BlockFace.DOWN, 1 + random.nextInt(4));
+                        }
+                        if (isFloor && random.nextInt(3) == 0) {
+                            region.setType(wx, y - 1, wz, Material.DRIPSTONE_BLOCK);
+                            placeDripstoneColumn(region, wx, y, wz, BlockFace.UP, 1 + random.nextInt(3));
+                        }
+                    } else if (y < -8) {
+                        // CRYSTALLINE DEEP CAVERN CLUSTER
+                        if (isCeiling && random.nextInt(5) == 0) {
+                            region.setType(wx, y + 1, wz, random.nextInt(3) == 0 ? Material.AMETHYST_BLOCK : Material.CALCITE);
+                            if (random.nextInt(3) == 0) {
+                                region.setType(wx, y, wz, Material.GLOW_LICHEN);
+                            }
+                        }
+                        if (isFloor && random.nextInt(5) == 0) {
+                            if (y <= minY + 4 && random.nextInt(3) == 0) {
+                                region.setType(wx, y - 1, wz, Material.MAGMA_BLOCK);
+                            } else {
+                                region.setType(wx, y - 1, wz, random.nextInt(3) == 0 ? Material.AMETHYST_BLOCK : Material.CALCITE);
+                                if (random.nextInt(4) == 0) {
+                                    region.setType(wx, y, wz, Material.AMETHYST_CLUSTER);
+                                }
+                            }
+                        }
+                    } else {
+                        // Classic stone cave accents: light glow lichen & occasional stalactite
+                        if (isCeiling && random.nextInt(9) == 0) {
+                            region.setType(wx, y, wz, Material.GLOW_LICHEN);
+                        } else if (isFloor && random.nextInt(10) == 0) {
+                            region.setType(wx, y - 1, wz, Material.MOSSY_COBBLESTONE);
+                        }
+                    }
                 }
             }
+        }
+    }
 
-            // Floor stalagmite / mossy cavern patch
-            if (isNaturalRock(below) && random.nextInt(3) == 0) {
-                if (y > 4 && random.nextInt(3) == 0) {
-                    region.setType(wx, y - 1, wz, Material.MOSS_BLOCK);
-                    region.setType(wx, y, wz, Material.MOSS_CARPET);
+    private void placeGlowVine(LimitedRegion region, int x, int startY, int z, int length, Random random) {
+        int placed = 0;
+        for (int i = 0; i < length; i++) {
+            int cy = startY - i;
+            if (!region.isInRegion(x, cy, z) || region.getType(x, cy, z) != Material.CAVE_AIR) break;
+            placed++;
+        }
+        for (int i = 0; i < placed; i++) {
+            int cy = startY - i;
+            boolean isTip = (i == placed - 1);
+            Material mat = isTip ? Material.CAVE_VINES : Material.CAVE_VINES_PLANT;
+            BlockData data = mat.createBlockData();
+            if (data instanceof CaveVinesPlant cvp && random.nextInt(3) == 0) {
+                cvp.setBerries(true);
+            }
+            region.setBlockData(x, cy, z, data);
+        }
+    }
+
+    private void placeDripstoneColumn(LimitedRegion region, int x, int startY, int z, BlockFace dir, int maxLen) {
+        int step = (dir == BlockFace.DOWN) ? -1 : 1;
+        int actualLen = 0;
+        for (int i = 0; i < maxLen; i++) {
+            int cy = startY + i * step;
+            if (!region.isInRegion(x, cy, z) || region.getType(x, cy, z) != Material.CAVE_AIR) break;
+            actualLen++;
+        }
+        for (int i = 0; i < actualLen; i++) {
+            int cy = startY + i * step;
+            BlockData data = Material.POINTED_DRIPSTONE.createBlockData();
+            if (data instanceof PointedDripstone pd) {
+                pd.setVerticalDirection(dir);
+                if (i == actualLen - 1) {
+                    pd.setThickness(PointedDripstone.Thickness.TIP);
+                } else if (i == actualLen - 2) {
+                    pd.setThickness(PointedDripstone.Thickness.FRUSTUM);
+                } else if (i == 0) {
+                    pd.setThickness(PointedDripstone.Thickness.BASE);
                 } else {
-                    region.setType(wx, y - 1, wz, Material.DRIPSTONE_BLOCK);
-                    region.setType(wx, y, wz, Material.POINTED_DRIPSTONE);
+                    pd.setThickness(PointedDripstone.Thickness.MIDDLE);
                 }
+            }
+            region.setBlockData(x, cy, z, data);
+        }
+    }
+
+    private void placeChristmasLampPost(LimitedRegion region, int x, int y, int z) {
+        if (!region.isInRegion(x, y + 4, z) || !region.isInRegion(x + 1, y + 3, z)) return;
+        for (int dy = 0; dy <= 3; dy++) {
+            region.setType(x, y + dy, z, dy == 0 ? Material.SPRUCE_LOG : Material.SPRUCE_FENCE);
+        }
+        region.setType(x, y + 4, z, Material.SPRUCE_SLAB);
+        region.setType(x + 1, y + 3, z, Material.SPRUCE_FENCE);
+        if (region.getType(x + 1, y + 2, z).isAir() || region.getType(x + 1, y + 2, z) == Material.SNOW) {
+            region.setType(x + 1, y + 2, z, Material.LANTERN);
+        }
+    }
+
+    private void placeSnowyBerryPatch(LimitedRegion region, int x, int surfY, int z, Random random) {
+        for (int i = 0; i < 4; i++) {
+            int bx = x + random.nextInt(5) - 2;
+            int bz = z + random.nextInt(5) - 2;
+            if (!region.isInRegion(bx, surfY, bz) || !region.isInRegion(bx, surfY + 1, bz)) continue;
+            Material ground = region.getType(bx, surfY, bz);
+            Material above = region.getType(bx, surfY + 1, bz);
+            if ((ground == Material.GRASS_BLOCK || ground == Material.SNOW_BLOCK || ground == Material.DIRT)
+                    && (above.isAir() || above == Material.SNOW)) {
+                if (ground == Material.SNOW_BLOCK) {
+                    region.setType(bx, surfY, bz, Material.GRASS_BLOCK);
+                }
+                BlockData bush = Material.SWEET_BERRY_BUSH.createBlockData();
+                if (bush instanceof Ageable age) {
+                    age.setAge(3);
+                }
+                region.setBlockData(bx, surfY + 1, bz, bush);
             }
         }
     }
@@ -275,7 +458,6 @@ public class OverworldPopulator extends BlockPopulator {
         for (int i = 0; i < size; i++) {
             if (region.isInRegion(x, y, z)) {
                 Material cur = region.getType(x, y, z);
-                // Only replace pure STONE or DEEPSLATE/TUFF so existing ores and vanilla structures are untouched
                 if (cur == Material.STONE) {
                     region.setType(x, y, z, stoneOre);
                 } else if (cur == Material.DEEPSLATE || cur == Material.TUFF) {

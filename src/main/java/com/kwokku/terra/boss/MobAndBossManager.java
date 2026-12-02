@@ -86,8 +86,8 @@ public class MobAndBossManager implements Listener {
 
     public MobAndBossManager(KwokkuTerraPlugin plugin) {
         this.plugin = plugin;
-        this.bossKey = new NamespacedKey(plugin, "kwokku_boss_v560");
-        this.buffedKey = new NamespacedKey(plugin, "kwokku_buffed_v560");
+        this.bossKey = new NamespacedKey(plugin, "kwokku_boss_v560_r2");
+        this.buffedKey = new NamespacedKey(plugin, "kwokku_buffed_v560_r2");
     }
 
     public void startTask() {

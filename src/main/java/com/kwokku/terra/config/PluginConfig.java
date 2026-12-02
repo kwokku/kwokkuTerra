@@ -49,7 +49,8 @@ public class PluginConfig {
     public int getFractalTreeDensity() { return Math.max(1, Math.min(8, plugin.getConfig().getInt("overworld.fractal-tree-density", 4))); }
     public double getPlainsTreeChance() { return Math.max(0.0, Math.min(1.0, plugin.getConfig().getDouble("overworld.plains-tree-chance", 0.08))); }
     public double getSavannaTreeChance() { return Math.max(0.0, Math.min(1.0, plugin.getConfig().getDouble("overworld.savanna-tree-chance", 0.22))); }
-    public double getSnowyTreeChance() { return Math.max(0.0, Math.min(1.0, plugin.getConfig().getDouble("overworld.snowy-tree-chance", 0.24))); }
+    public double getSnowyTreeChance() { return Math.max(0.0, Math.min(1.0, plugin.getConfig().getDouble("overworld.snowy-tree-chance", 0.30))); }
+    public boolean isChristmasModeEnabled() { return plugin.getConfig().getBoolean("overworld.christmas-mode", true); }
     public boolean isClassicBiomesMerged() { return plugin.getConfig().getBoolean("overworld.classic-biomes-merged", true); }
     public boolean isRichOresEnabled() { return plugin.getConfig().getBoolean("overworld.rich-ores", true); }
     public boolean isNaturalCavesEnabled() { return plugin.getConfig().getBoolean("overworld.natural-caves", true); }

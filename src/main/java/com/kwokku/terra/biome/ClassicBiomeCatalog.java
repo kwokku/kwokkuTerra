@@ -8,7 +8,7 @@ public final class ClassicBiomeCatalog {
     public String describeExoticTag(Biome biome, double temp, double humid, double height) {
         String key = CompatUtils.biomeKey(biome);
         if (key.contains("WARM_OCEAN") || key.equals("OCEAN")) {
-            return "Luminous Coral Sea (1.0.0 + 5.6.0)";
+            return "Luminous Coral Sea (5.6.0)";
         }
         if (key.contains("DEEP_OCEAN")) {
             return "Abyssal Biolume Trench (5.6.0)";
@@ -23,7 +23,7 @@ public final class ClassicBiomeCatalog {
             return "Golden Acacia Steppe (1.0.0)";
         }
         if (key.contains("SNOWY")) {
-            return "Boreal Snow Spruce Realm (5.6.0)";
+            return "Winter Solstice Pine Realm (5.6.0)";
         }
         if (key.contains("MEADOW") || key.contains("PEAKS")) {
             return height > 110 ? "Misty Sky Highlands (1.0.0)" : "Alpine Ridge";

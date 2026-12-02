@@ -29,7 +29,7 @@ public class EndArenaUpgrader implements Listener {
     public EndArenaUpgrader(KwokkuTerraPlugin plugin, LootHelper lootHelper) {
         this.plugin = plugin;
         this.lootHelper = lootHelper;
-        this.upgradedKey = new NamespacedKey(plugin, "end_arena_v560");
+        this.upgradedKey = new NamespacedKey(plugin, "end_arena_v560_r2");
     }
 
     @EventHandler

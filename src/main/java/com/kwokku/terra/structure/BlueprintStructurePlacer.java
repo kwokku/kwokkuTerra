@@ -35,6 +35,7 @@ public final class BlueprintStructurePlacer {
                     case "village_cherry_pagoda" -> Biome.CHERRY_GROVE;
                     case "village_swamp_stilt_house" -> Biome.SWAMP;
                     case "village_desert_market" -> Biome.DESERT;
+                    case "village_snowy_christmas_cabin" -> Biome.SNOWY_PLAINS;
                     default -> Biome.LUSH_CAVES;
                 };
             };
@@ -45,6 +46,7 @@ public final class BlueprintStructurePlacer {
                     case "village_cherry_pagoda" -> Material.GRASS_BLOCK;
                     case "village_swamp_stilt_house" -> Material.MUD;
                     case "village_desert_market" -> Material.SAND;
+                    case "village_snowy_christmas_cabin" -> Material.SNOW_BLOCK;
                     default -> Material.MOSS_BLOCK;
                 };
             };
@@ -112,13 +114,15 @@ public final class BlueprintStructurePlacer {
             }
         }
 
-        if (world.getEnvironment() == World.Environment.NETHER) {
+        if (bp.name().equals("village_snowy_christmas_cabin")) {
+            world.spawnEntity(new Location(world, centerX + 4.5, baseY + 1.0, centerZ + 0.5), EntityType.SNOW_GOLEM);
+        } else if (world.getEnvironment() == World.Environment.NETHER) {
             world.spawnEntity(new Location(world, centerX + 1.5, baseY + 1.2, centerZ + 1.5), EntityType.WITHER_SKELETON);
         } else if (world.getEnvironment() == World.Environment.THE_END) {
             world.spawnEntity(new Location(world, centerX + 1.5, baseY + 1.2, centerZ + 1.5), EntityType.SHULKER);
         }
 
-        if (allowBoss && random.nextInt(5) == 0) {
+        if (allowBoss && !bp.name().equals("village_snowy_christmas_cabin") && random.nextInt(5) == 0) {
             boolean strong = random.nextInt(3) == 0;
             MobAndBossManager.BossType bossType = switch (world.getEnvironment()) {
                 case NETHER -> strong ? MobAndBossManager.BossType.STRONG_NETHER : MobAndBossManager.BossType.WEAK_NETHER;

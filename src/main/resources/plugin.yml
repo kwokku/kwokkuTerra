@@ -4,7 +4,7 @@ main: com.kwokku.terra.KwokkuTerraPlugin
 api-version: '1.20'
 load: STARTUP
 author: kwokku
-description: kwokkuTerra v5.6.0 - Realistic layered cave system (safe for vanilla structures & ores), fixed snowy biome spruce tree spawning, 50-item loot, biome-shifting structures, BetterEnd, bosses & /kt commands.
+description: kwokkuTerra v5.6.0 - Fixed ocean floor rifts, Terra-style clustered caves (Dripstone/Lush/Frozen/Crystalline, safe for vanilla structures & ores), fixed snowy trees with toggleable Christmas mode, 50-item loot, BetterEnd & bosses.
 commands:
   kwokkuterra:
     description: kwokkuTerra v5.6.0 world generation, biomes, teleport, End arena & boss commands

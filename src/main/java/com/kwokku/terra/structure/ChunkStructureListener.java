@@ -3,6 +3,7 @@ package com.kwokku.terra.structure;
 import com.kwokku.terra.KwokkuTerraPlugin;
 import com.kwokku.terra.boss.MobAndBossManager;
 import com.kwokku.terra.end.EndArenaUpgrader;
+import com.kwokku.terra.util.CompatUtils;
 import org.bukkit.Chunk;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -55,15 +56,25 @@ public class ChunkStructureListener implements Listener {
             double chance = plugin.getPluginConfig().getRuinSpawnChance();
             if (random.nextDouble() < chance) {
                 int y = findOverworldSurface(world, cx, cz);
-                if (y > plugin.getPluginConfig().getSeaLevel() + 1 && y < 120) {
-                    List<BlueprintLoader.Blueprint> list = blueprintLoader.getOverworldBlueprints();
-                    if (!list.isEmpty()) {
-                        BlueprintLoader.Blueprint chosen = list.get(random.nextInt(list.size()));
+                if (y > plugin.getPluginConfig().getSeaLevel() + 1 && y < 126) {
+                    String bKey = CompatUtils.biomeKey(world.getBiome(cx, y, cz));
+                    BlueprintLoader.Blueprint chosen;
+                    LootHelper.LootTier tier = LootHelper.LootTier.OVERWORLD_RUIN;
+
+                    if (bKey.contains("SNOWY") && plugin.getPluginConfig().isChristmasModeEnabled()) {
+                        chosen = blueprintLoader.get("village_snowy_christmas_cabin");
+                        tier = LootHelper.LootTier.FESTIVE_CABIN;
+                    } else {
+                        List<BlueprintLoader.Blueprint> list = blueprintLoader.getOverworldBlueprints();
+                        chosen = list.isEmpty() ? null : list.get(random.nextInt(list.size()));
+                    }
+
+                    if (chosen != null) {
                         boolean shiftBiome = plugin.getPluginConfig().isBiomeShiftingStructuresEnabled()
                                 && (chosen.name().startsWith("biome_") || random.nextInt(4) == 0);
                         BlueprintStructurePlacer.placeBlueprint(
                                 world, cx, y, cz, chosen, random,
-                                lootHelper, LootHelper.LootTier.OVERWORLD_RUIN,
+                                lootHelper, tier,
                                 bossManager, allowBoss,
                                 shiftBiome, plugin.getPluginConfig().getBiomeShiftRadius()
                         );
@@ -161,7 +172,7 @@ public class ChunkStructureListener implements Listener {
     }
 
     private int findOverworldSurface(World world, int x, int z) {
-        int top = Math.min(world.getMaxHeight() - 16, 126);
+        int top = Math.min(world.getMaxHeight() - 16, 130);
         for (int y = top; y > plugin.getPluginConfig().getSeaLevel(); y--) {
             Material m = world.getBlockAt(x, y, z).getType();
             Material above = world.getBlockAt(x, y + 1, z).getType();

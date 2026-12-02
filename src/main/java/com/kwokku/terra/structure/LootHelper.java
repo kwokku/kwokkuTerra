@@ -28,6 +28,7 @@ public final class LootHelper {
 
     public enum LootTier {
         OVERWORLD_RUIN,
+        FESTIVE_CABIN,
         VANILLA_CHEST,
         NETHER_RUIN,
         DRAGON_SUPPLY,
@@ -41,7 +42,7 @@ public final class LootHelper {
     private final List<WeightedEntry> catalog50;
 
     public LootHelper(KwokkuTerraPlugin plugin) {
-        this.filledKey = new NamespacedKey(plugin, "loot_filled_v560");
+        this.filledKey = new NamespacedKey(plugin, "loot_filled_v560_r2");
         this.catalog50 = build50ItemCatalog();
     }
 
@@ -66,6 +67,9 @@ public final class LootHelper {
                     default -> 10 + random.nextInt(4);
                 };
                 addWeightedUnique(snap, random, tier, rolls);
+                if (tier == LootTier.FESTIVE_CABIN) {
+                    addFestiveTreats(snap, random);
+                }
             }
             if (countItems(snap) == 0) {
                 snap.setItem(12, new ItemStack(Material.IRON_INGOT, 4));
@@ -78,12 +82,31 @@ public final class LootHelper {
             Inventory snap = barrel.getSnapshotInventory();
             if (countItems(snap) == 0) {
                 addWeightedUnique(snap, random, tier, 7 + random.nextInt(4));
+                if (tier == LootTier.FESTIVE_CABIN) {
+                    addFestiveTreats(snap, random);
+                }
                 barrel.getPersistentDataContainer().set(filledKey, PersistentDataType.BYTE, (byte) 1);
                 barrel.update(true, false);
             }
             return true;
         }
         return false;
+    }
+
+    private void addFestiveTreats(Inventory inv, Random random) {
+        List<ItemStack> treats = List.of(
+                new ItemStack(Material.COOKIE, 6 + random.nextInt(7)),
+                new ItemStack(Material.SWEET_BERRIES, 8 + random.nextInt(9)),
+                new ItemStack(Material.FIREWORK_ROCKET, 6 + random.nextInt(7)),
+                new ItemStack(Material.CAKE, 1),
+                new ItemStack(Material.BELL, 1)
+        );
+        for (int i = 0; i < 3; i++) {
+            int slot = random.nextInt(inv.getSize());
+            if (inv.getItem(slot) == null || inv.getItem(slot).getType() == Material.AIR) {
+                inv.setItem(slot, treats.get(random.nextInt(treats.size())).clone());
+            }
+        }
     }
 
     public void fillOpenInventoryIfEmpty(Inventory inv, Random random, LootTier tier) {
@@ -122,7 +145,7 @@ public final class LootHelper {
             case DRAGON_SUPPLY -> 1.35;
             case END_RUIN -> 1.25;
             case NETHER_RUIN -> 1.18;
-            case VANILLA_CHEST -> 1.05;
+            case VANILLA_CHEST, FESTIVE_CABIN -> 1.05;
             default -> 1.0;
         };
 

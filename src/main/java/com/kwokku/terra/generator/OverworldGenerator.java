@@ -114,8 +114,9 @@ public class OverworldGenerator extends ChunkGenerator {
                     chunkData.setBlock(lx, y, lz, random.nextInt(y - minY + 1) == 0 ? Material.BEDROCK : Material.DEEPSLATE);
                 }
 
-                // Keep a thicker ceiling under oceans/rivers so caves never drain ocean floors awkwardly
-                int caveCeilingLimit = (surfaceY < seaLevel) ? (surfaceY - 10) : (surfaceY - 6);
+                // Thick 12-block bedrock-safe roof under oceans & rivers so caves never slice ocean floors
+                boolean underwater = (surfaceY <= seaLevel + 1) || (s.riverFactor() > 0.15);
+                int caveCeilingLimit = underwater ? (surfaceY - 12) : (surfaceY - 6);
 
                 for (int y = minY + 5; y <= surfaceY - 4; y++) {
                     if (naturalCaves && y <= caveCeilingLimit && y > minY + 6) {
@@ -194,33 +195,35 @@ public class OverworldGenerator extends ChunkGenerator {
 
     /**
      * Terra-inspired multi-layered cave carving:
-     * 1. Domain-warped winding spaghetti tunnels across upper & deep stone layers
-     * 2. Broad cathedral cheese caverns at mid-to-deep elevations with natural support pillars
+     * 1. Domain-warped winding tunnels connecting cave levels
+     * 2. Grand cathedral cheese caverns with natural stone/deepslate pillars
+     * 3. Deep deepslate galleries (y < -15)
      */
     private boolean shouldCarveTerraCave(int wx, int y, int wz, int minY, int ceilingY) {
-        double warpX = caveWarpNoise.noise3D(wx * 0.018, y * 0.024, wz * 0.018) * 14.0;
-        double warpZ = caveWarpNoise.noise3D((wx + 5000.0) * 0.018, y * 0.024, (wz - 5000.0) * 0.018) * 14.0;
+        double warpX = caveWarpNoise.noise3D(wx * 0.017, y * 0.022, wz * 0.017) * 16.0;
+        double warpZ = caveWarpNoise.noise3D((wx + 5000.0) * 0.017, y * 0.022, (wz - 5000.0) * 0.017) * 16.0;
         double sx = wx + warpX;
         double sz = wz + warpZ;
 
-        // 1. Winding spaghetti tunnels (stronger mid-depth, tapered near surface & bedrock)
-        double s1 = caveSpaghettiA.noise3D(sx * 0.022, y * 0.036, sz * 0.022);
-        double s2 = caveSpaghettiB.noise3D(sx * 0.022, y * 0.036, sz * 0.022);
-        double depthTaper = FastNoise.smoothstep(minY + 6, minY + 18, y)
-                * (1.0 - FastNoise.smoothstep(ceilingY - 12, ceilingY, y));
-        double tunnelThreshold = 0.0045 + 0.0065 * depthTaper;
+        // 1. Winding interconnected tunnels (Terra spaghetti style)
+        double s1 = caveSpaghettiA.noise3D(sx * 0.020, y * 0.032, sz * 0.020);
+        double s2 = caveSpaghettiB.noise3D(sx * 0.020, y * 0.032, sz * 0.020);
+        double depthTaper = FastNoise.smoothstep(minY + 6, minY + 16, y)
+                * (1.0 - FastNoise.smoothstep(ceilingY - 10, ceilingY, y));
+        double tunnelThreshold = 0.0055 + 0.0085 * depthTaper;
         if ((s1 * s1 + s2 * s2) < tunnelThreshold) {
             return true;
         }
 
-        // 2. Large natural caverns (y from -48 to +28) with stone/deepslate support pillars
-        if (y >= minY + 12 && y <= 28) {
-            double cavern = caveCavernNoise.noise3D(sx * 0.011, y * 0.022, sz * 0.011);
-            double detail = caveSpaghettiA.noise3D(wx * 0.032, y * 0.045, wz * 0.032) * 0.14;
-            if (cavern + detail > 0.34) {
-                // Leave natural rock columns in huge halls like Terra caves
-                double pillar = Math.abs(cavePillarNoise.noise2D(wx * 0.045, wz * 0.045));
-                if (pillar < 0.065) {
+        // 2. Cathedral cheese caverns with natural pillars (y = -50 .. +34)
+        if (y >= minY + 11 && y <= 34) {
+            double cavern = caveCavernNoise.noise3D(sx * 0.0105, y * 0.020, sz * 0.0105);
+            double detail = caveSpaghettiA.noise3D(wx * 0.030, y * 0.042, wz * 0.030) * 0.13;
+            double threshold = (y < -12) ? 0.28 : 0.31;
+            if (cavern + detail > threshold) {
+                // Natural support columns inside wide halls
+                double pillar = Math.abs(cavePillarNoise.noise2D(wx * 0.042, wz * 0.042));
+                if (pillar < 0.068) {
                     return false;
                 }
                 return true;
@@ -231,7 +234,8 @@ public class OverworldGenerator extends ChunkGenerator {
 
     @Override public boolean shouldGenerateNoise() { return false; }
     @Override public boolean shouldGenerateSurface() { return false; }
-    @Override public boolean shouldGenerateCaves() { return true; }
+    // CRITICAL FIX: disable vanilla cave/ravine carver so ocean floors have zero jagged scars!
+    @Override public boolean shouldGenerateCaves() { return false; }
     @Override public boolean shouldGenerateDecorations() { return true; }
     @Override public boolean shouldGenerateMobs() { return true; }
     @Override public boolean shouldGenerateStructures() { return true; }

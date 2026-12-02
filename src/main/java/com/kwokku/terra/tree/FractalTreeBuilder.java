@@ -68,6 +68,85 @@ public final class FractalTreeBuilder {
         setIfAir(region, x, y + height + 2, z, Material.SPRUCE_LEAVES);
     }
 
+    /**
+     * Festive Christmas Spruce Tree:
+     * Tiered spruce canopy dusted with snow, red/gold/cyan ornaments,
+     * warm hanging lanterns, glowing star topper, and colorful gift boxes under the base.
+     */
+    public static void buildChristmasSpruce(LimitedRegion region, int x, int y, int z, Random random) {
+        int height = 11 + random.nextInt(5);
+        placeRoots(region, x, y, z, Material.SPRUCE_LOG, random);
+
+        for (int dy = 0; dy < height; dy++) {
+            setSafe(region, x, y + dy, z, Material.SPRUCE_LOG);
+        }
+
+        int startLeaf = 3;
+        for (int dy = startLeaf; dy <= height; dy++) {
+            double progress = (double) (dy - startLeaf) / Math.max(1, (height - startLeaf));
+            int radius = (int) Math.round((1.0 - progress) * 4.4);
+            if ((dy - startLeaf) % 2 == 1 && radius > 1) radius--;
+
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    if (dx == 0 && dz == 0 && dy < height) continue;
+                    int d2 = dx * dx + dz * dz;
+                    if (d2 <= radius * radius + 1) {
+                        boolean outerRing = radius >= 2 && d2 >= (radius - 1) * (radius - 1);
+                        Material block = Material.SPRUCE_LEAVES;
+
+                        if (outerRing && random.nextInt(8) == 0) {
+                            block = switch (random.nextInt(4)) {
+                                case 0 -> Material.RED_CONCRETE;
+                                case 1 -> Material.GOLD_BLOCK;
+                                case 2 -> Material.YELLOW_CONCRETE;
+                                default -> Material.OCHRE_FROGLIGHT;
+                            };
+                        }
+                        setIfAir(region, x + dx, y + dy, z + dz, block);
+
+                        // Dust snow on exposed leaf edges
+                        if (block == Material.SPRUCE_LEAVES && outerRing && random.nextInt(3) == 0) {
+                            setIfAir(region, x + dx, y + dy + 1, z + dz, Material.SNOW);
+                        }
+                    }
+                }
+            }
+
+            // Hang warm lanterns beneath the lowest wide branch tier
+            if (dy == startLeaf && radius >= 3) {
+                int[][] hangers = {{radius - 1, 0}, {-(radius - 1), 0}, {0, radius - 1}, {0, -(radius - 1)}};
+                for (int[] h : hangers) {
+                    if (random.nextBoolean()) {
+                        setIfAir(region, x + h[0], y + dy - 1, z + h[1], Material.LANTERN);
+                    }
+                }
+            }
+        }
+
+        // Glowing Christmas star topper
+        setSafe(region, x, y + height + 1, z, Material.SHROOMLIGHT);
+        setIfAir(region, x, y + height + 2, z, Material.END_ROD);
+
+        // Gift boxes tucked around the roots
+        int[][] giftSpots = {{2, 1}, {-2, 1}, {1, -2}, {-1, -2}, {2, -1}};
+        for (int[] g : giftSpots) {
+            if (random.nextInt(5) < 3) {
+                int gx = x + g[0];
+                int gz = z + g[1];
+                if (region.isInRegion(gx, y, gz) && region.isInRegion(gx, y - 1, gz) && region.getType(gx, y - 1, gz).isSolid()) {
+                    Material giftMat = switch (random.nextInt(4)) {
+                        case 0 -> Material.RED_WOOL;
+                        case 1 -> Material.GREEN_WOOL;
+                        case 2 -> Material.YELLOW_WOOL;
+                        default -> Material.RED_GLAZED_TERRACOTTA;
+                    };
+                    setIfAir(region, gx, y, gz, giftMat);
+                }
+            }
+        }
+    }
+
     public static void buildTallBirch(LimitedRegion region, int x, int y, int z, Random random) {
         int height = 9 + random.nextInt(5);
         double leanX = (random.nextDouble() - 0.5) * 0.35;

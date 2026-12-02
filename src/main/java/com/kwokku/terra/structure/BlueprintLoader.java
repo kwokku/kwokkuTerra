@@ -40,7 +40,8 @@ public class BlueprintLoader {
                 "structures/biome_lush_sanctuary.terra",
                 "structures/biome_crimson_altar.terra",
                 "structures/ne_obsidian_fort.terra",
-                "structures/end_crystal_observatory.terra"
+                "structures/end_crystal_observatory.terra",
+                "structures/ug_mine_vault.terra"
         };
         for (String path : paths) {
             Blueprint bp = parseResource(path);

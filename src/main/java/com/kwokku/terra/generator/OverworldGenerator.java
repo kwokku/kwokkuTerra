@@ -26,6 +26,8 @@ public class OverworldGenerator extends ChunkGenerator {
     private FastNoise caveSpaghettiB;
     private FastNoise caveCavernNoise;
     private FastNoise cavePillarNoise;
+    private FastNoise cliffOverhangNoise;
+    private FastNoise strataNoise;
     private long cachedSeed = Long.MIN_VALUE;
 
     public OverworldGenerator(KwokkuTerraPlugin plugin) {
@@ -40,6 +42,8 @@ public class OverworldGenerator extends ChunkGenerator {
             this.caveSpaghettiB = new FastNoise(seed + 88177L);
             this.caveCavernNoise = new FastNoise(seed + 131071L);
             this.cavePillarNoise = new FastNoise(seed + 177773L);
+            this.cliffOverhangNoise = new FastNoise(seed + 245111L);
+            this.strataNoise = new FastNoise(seed + 289013L);
             this.cachedSeed = seed;
         }
     }
@@ -62,7 +66,7 @@ public class OverworldGenerator extends ChunkGenerator {
                 plugin.getPluginConfig().isRiversEnabled(),
                 plugin.getPluginConfig().isClassicBiomesMerged()
         );
-        int surfaceY = (int) Math.round(Math.max(worldInfo.getMinHeight() + 12, Math.min(worldInfo.getMaxHeight() - 18, s.height())));
+        int surfaceY = (int) Math.round(Math.max(worldInfo.getMinHeight() + 12, Math.min(worldInfo.getMaxHeight() - 20, s.height())));
         if (heightMap == HeightMap.WORLD_SURFACE || heightMap == HeightMap.WORLD_SURFACE_WG) {
             return Math.max(surfaceY, seaLevel);
         }
@@ -82,6 +86,7 @@ public class OverworldGenerator extends ChunkGenerator {
         boolean rivers = plugin.getPluginConfig().isRiversEnabled();
         boolean mergeClassic100 = plugin.getPluginConfig().isClassicBiomesMerged();
         boolean naturalCaves = plugin.getPluginConfig().isNaturalCavesEnabled();
+        boolean overhangs = plugin.getPluginConfig().isMountainOverhangsEnabled();
 
         EarthClimate.Sample[][] grid = new EarthClimate.Sample[16][16];
         int[][] heights = new int[16][16];
@@ -92,7 +97,7 @@ public class OverworldGenerator extends ChunkGenerator {
                 int wz = (chunkZ << 4) + lz;
                 EarthClimate.Sample s = climate.sample(wx, wz, seaLevel, baseHeight, mountainBoost, deepOceanDepth, rivers, mergeClassic100);
                 grid[lx][lz] = s;
-                heights[lx][lz] = (int) Math.round(Math.max(minY + 12, Math.min(maxY - 18, s.height())));
+                heights[lx][lz] = (int) Math.round(Math.max(minY + 12, Math.min(maxY - 20, s.height())));
             }
         }
 
@@ -114,9 +119,15 @@ public class OverworldGenerator extends ChunkGenerator {
                     chunkData.setBlock(lx, y, lz, random.nextInt(y - minY + 1) == 0 ? Material.BEDROCK : Material.DEEPSLATE);
                 }
 
-                // Thick 12-block bedrock-safe roof under oceans & rivers so caves never slice ocean floors
+                // Thick 12-block roof under oceans & rivers; mountain flanks can open natural cave entrances
                 boolean underwater = (surfaceY <= seaLevel + 1) || (s.riverFactor() > 0.15);
-                int caveCeilingLimit = underwater ? (surfaceY - 12) : (surfaceY - 6);
+                boolean mountainEntrance = !underwater && surfaceY >= 92 && slope >= 3
+                        && caveWarpNoise.noise2D(wx * 0.015, wz * 0.015) > 0.24;
+                int caveCeilingLimit = underwater ? (surfaceY - 12)
+                        : (mountainEntrance ? (surfaceY - 1) : (surfaceY - 6));
+
+                double strataShift = strataNoise.noise2D(wx * 0.018, wz * 0.018) * 6.0;
+                boolean steepMountain = !underwater && surfaceY >= 90 && slope >= 3;
 
                 for (int y = minY + 5; y <= surfaceY - 4; y++) {
                     if (naturalCaves && y <= caveCeilingLimit && y > minY + 6) {
@@ -126,10 +137,19 @@ public class OverworldGenerator extends ChunkGenerator {
                         }
                     }
 
+                    // 3D sloped-cheese cliff carving on steep mountain walls for realistic overhangs & rocky alcoves
+                    if (overhangs && steepMountain && y >= surfaceY - 34 && y > seaLevel + 8) {
+                        double ov = cliffOverhangNoise.noise3D(wx * 0.028, y * 0.038, wz * 0.028);
+                        if (ov > 0.37) {
+                            chunkData.setBlock(lx, y, lz, Material.CAVE_AIR);
+                            continue;
+                        }
+                    }
+
                     if (y < 0 || (y < 7 && random.nextInt(7) < (7 - y))) {
                         chunkData.setBlock(lx, y, lz, Material.DEEPSLATE);
-                    } else if (slope >= 4 && y > surfaceY - 12 && (y + wx) % 9 == 0) {
-                        chunkData.setBlock(lx, y, lz, Material.TUFF);
+                    } else if (steepMountain && y > seaLevel + 14) {
+                        chunkData.setBlock(lx, y, lz, pickMountainStrataBlock(y, strataShift, surfaceY));
                     } else {
                         chunkData.setBlock(lx, y, lz, Material.STONE);
                     }
@@ -161,13 +181,34 @@ public class OverworldGenerator extends ChunkGenerator {
                 } else if (bKey.contains("BADLANDS")) {
                     topBlock = Material.RED_SAND;
                     subBlock = Material.TERRACOTTA;
-                } else if (slope >= 4 && surfaceY > seaLevel + 6) {
-                    topBlock = (surfaceY > 118) ? Material.CALCITE : Material.STONE;
+                } else if (surfaceY >= 158 || bKey.contains("FROZEN_PEAKS")) {
+                    if (slope >= 4) {
+                        topBlock = pickMountainStrataBlock(surfaceY, strataShift, surfaceY);
+                        subBlock = Material.DEEPSLATE;
+                    } else if (slope == 3) {
+                        topBlock = random.nextBoolean() ? Material.PACKED_ICE : Material.CALCITE;
+                        subBlock = Material.PACKED_ICE;
+                    } else {
+                        topBlock = Material.SNOW_BLOCK;
+                        subBlock = random.nextInt(3) == 0 ? Material.BLUE_ICE : Material.PACKED_ICE;
+                    }
+                } else if (surfaceY >= 130 || bKey.contains("JAGGED_PEAKS") || bKey.contains("STONY_PEAKS")) {
+                    if (slope >= 3) {
+                        topBlock = pickMountainStrataBlock(surfaceY, strataShift, surfaceY);
+                        subBlock = Material.STONE;
+                    } else if (bKey.contains("JAGGED_PEAKS")) {
+                        topBlock = Material.SNOW_BLOCK;
+                        subBlock = Material.PACKED_ICE;
+                    } else {
+                        topBlock = (random.nextInt(4) == 0) ? Material.CALCITE : Material.ANDESITE;
+                        subBlock = Material.STONE;
+                    }
+                } else if (slope >= 3 && surfaceY > seaLevel + 10) {
+                    topBlock = (slope == 3 && random.nextInt(4) == 0)
+                            ? Material.GRAVEL
+                            : pickMountainStrataBlock(surfaceY, strataShift, surfaceY);
                     subBlock = Material.STONE;
-                } else if (surfaceY >= 130 || bKey.contains("JAGGED_PEAKS")) {
-                    topBlock = Material.SNOW_BLOCK;
-                    subBlock = Material.PACKED_ICE;
-                } else if (bKey.contains("TAIGA") && s.detail() > 0.14) {
+                } else if ((bKey.contains("TAIGA") || bKey.contains("GROVE")) && s.detail() > 0.14) {
                     topBlock = Material.PODZOL;
                 } else if (bKey.contains("SWAMP") && surfaceY <= seaLevel + 2 && s.detail() > 0.08) {
                     topBlock = Material.MUD;
@@ -178,6 +219,19 @@ public class OverworldGenerator extends ChunkGenerator {
                 }
                 chunkData.setBlock(lx, surfaceY, lz, topBlock);
 
+                // 3D rocky crag protrusions above steep mountain cliffs (sloped_cheese jutting ledges)
+                int effectiveTopY = surfaceY;
+                if (overhangs && steepMountain && surfaceY >= 104 && surfaceY < maxY - 14) {
+                    for (int dy = 1; dy <= 8; dy++) {
+                        int py = surfaceY + dy;
+                        double jut = cliffOverhangNoise.noise3D(wx * 0.032, py * 0.042, wz * 0.032);
+                        if (jut < -0.34 - dy * 0.025) {
+                            chunkData.setBlock(lx, py, lz, pickMountainStrataBlock(py, strataShift, surfaceY));
+                            effectiveTopY = py;
+                        }
+                    }
+                }
+
                 if (surfaceY < seaLevel) {
                     for (int y = surfaceY + 1; y <= seaLevel; y++) {
                         if (y == seaLevel && bKey.contains("FROZEN")) {
@@ -186,26 +240,37 @@ public class OverworldGenerator extends ChunkGenerator {
                             chunkData.setBlock(lx, y, lz, Material.WATER);
                         }
                     }
-                } else if ((bKey.contains("SNOW") || surfaceY >= 120) && surfaceY > seaLevel + 1 && surfaceY + 1 < maxY) {
-                    chunkData.setBlock(lx, surfaceY + 1, lz, Material.SNOW);
+                } else if ((bKey.contains("SNOW") || bKey.contains("GROVE") || bKey.contains("FROZEN_PEAKS") || effectiveTopY >= 142)
+                        && slope <= 3 && effectiveTopY > seaLevel + 1 && effectiveTopY + 1 < maxY) {
+                    chunkData.setBlock(lx, effectiveTopY + 1, lz, Material.SNOW);
                 }
             }
         }
     }
 
-    /**
-     * Terra-inspired multi-layered cave carving:
-     * 1. Domain-warped winding tunnels connecting cave levels
-     * 2. Grand cathedral cheese caverns with natural stone/deepslate pillars
-     * 3. Deep deepslate galleries (y < -15)
-     */
+    private Material pickMountainStrataBlock(int y, double shift, int peakY) {
+        int band = Math.floorMod((int) Math.round(y + shift), 18);
+        if (peakY >= 152 && (band == 0 || band == 1 || band == 9)) {
+            return Material.DEEPSLATE;
+        }
+        if (band == 4 || band == 5) {
+            return Material.CALCITE;
+        }
+        if (band == 11 || band == 12) {
+            return Material.TUFF;
+        }
+        if (band % 3 == 0) {
+            return Material.ANDESITE;
+        }
+        return Material.STONE;
+    }
+
     private boolean shouldCarveTerraCave(int wx, int y, int wz, int minY, int ceilingY) {
         double warpX = caveWarpNoise.noise3D(wx * 0.017, y * 0.022, wz * 0.017) * 16.0;
         double warpZ = caveWarpNoise.noise3D((wx + 5000.0) * 0.017, y * 0.022, (wz - 5000.0) * 0.017) * 16.0;
         double sx = wx + warpX;
         double sz = wz + warpZ;
 
-        // 1. Winding interconnected tunnels (Terra spaghetti style)
         double s1 = caveSpaghettiA.noise3D(sx * 0.020, y * 0.032, sz * 0.020);
         double s2 = caveSpaghettiB.noise3D(sx * 0.020, y * 0.032, sz * 0.020);
         double depthTaper = FastNoise.smoothstep(minY + 6, minY + 16, y)
@@ -215,13 +280,11 @@ public class OverworldGenerator extends ChunkGenerator {
             return true;
         }
 
-        // 2. Cathedral cheese caverns with natural pillars (y = -50 .. +34)
         if (y >= minY + 11 && y <= 34) {
             double cavern = caveCavernNoise.noise3D(sx * 0.0105, y * 0.020, sz * 0.0105);
             double detail = caveSpaghettiA.noise3D(wx * 0.030, y * 0.042, wz * 0.030) * 0.13;
             double threshold = (y < -12) ? 0.28 : 0.31;
             if (cavern + detail > threshold) {
-                // Natural support columns inside wide halls
                 double pillar = Math.abs(cavePillarNoise.noise2D(wx * 0.042, wz * 0.042));
                 if (pillar < 0.068) {
                     return false;
@@ -234,7 +297,6 @@ public class OverworldGenerator extends ChunkGenerator {
 
     @Override public boolean shouldGenerateNoise() { return false; }
     @Override public boolean shouldGenerateSurface() { return false; }
-    // CRITICAL FIX: disable vanilla cave/ravine carver so ocean floors have zero jagged scars!
     @Override public boolean shouldGenerateCaves() { return false; }
     @Override public boolean shouldGenerateDecorations() { return true; }
     @Override public boolean shouldGenerateMobs() { return true; }

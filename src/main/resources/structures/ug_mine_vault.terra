@@ -1,0 +1,80 @@
+# Abandoned Deep Mine Treasure Vault (9x9, 6 layers - High Wealth & Lethal Traps)
+LEGEND:
+.=AIR
+D=DEEPSLATE_BRICKS
+C=CRACKED_DEEPSLATE_BRICKS
+L=DARK_OAK_LOG
+P=DARK_OAK_PLANKS
+F=DARK_OAK_FENCE
+B=IRON_BARS
+G=RAW_GOLD_BLOCK
+I=RAW_IRON_BLOCK
+O=DEEPSLATE_DIAMOND_ORE
+U=BLAST_FURNACE
+T=TNT
+E=STONE_PRESSURE_PLATE
+W=COBWEB
+S=SOUL_LANTERN
+H=CHEST
+R=BARREL
+M=MAGMA_BLOCK
+LAYER 0:
+D D D D D D D D D
+D C M P P P M C D
+D M P P T P P M D
+D P P P P P P P D
+D P T P T P T P D
+D P P P P P P P D
+D M P P T P P M D
+D C M P P P M C D
+D D D D D D D D D
+LAYER 1:
+L D C B . B C D L
+D G R . . . R I D
+C U . . E . . U C
+B . . . . . . . B
+. . E . H . E . .
+B . . . . . . . B
+C I . . E . . G C
+D O H . . . H O D
+L D C B . B C D L
+LAYER 2:
+L C D B . B D C L
+C G . . . . . I C
+D . . . . . . . D
+B . . . . . . . B
+. . . . . . . . .
+B . . . . . . . B
+D . . . . . . . D
+C W . . . . . W C
+L C D B . B D C L
+LAYER 3:
+L D C D F D C D L
+D W . . . . . W D
+C . . . . . . . C
+D . . . . . . . D
+F . . . . . . . F
+D . . . . . . . D
+C . . . . . . . C
+D W . . . . . W D
+L D C D F D C D L
+LAYER 4:
+L P P P P P P P L
+P . . . . . . . P
+P . S . . . S . P
+P . . . . . . . P
+P . . . S . . . P
+P . . . . . . . P
+P . S . . . S . P
+P . . . . . . . P
+L P P P P P P P L
+LAYER 5:
+D D D D D D D D D
+D C D C D C D C D
+D D D O D O D D D
+D C O D D D O C D
+D D D D O D D D D
+D C O D D D O C D
+D D D O D O D D D
+D C D C D C D C D
+D D D D D D D D D

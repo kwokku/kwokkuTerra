@@ -18,6 +18,7 @@ import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.world.ChunkPopulateEvent;
 import org.bukkit.inventory.InventoryHolder;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -28,15 +29,18 @@ public class ChunkStructureListener implements Listener {
     private final LootHelper lootHelper;
     private final MobAndBossManager bossManager;
     private final EndArenaUpgrader endArenaUpgrader;
+    private final MineshaftOverhaulManager mineshaftOverhaulManager;
 
     public ChunkStructureListener(KwokkuTerraPlugin plugin, BlueprintLoader blueprintLoader,
                                   LootHelper lootHelper, MobAndBossManager bossManager,
-                                  EndArenaUpgrader endArenaUpgrader) {
+                                  EndArenaUpgrader endArenaUpgrader,
+                                  MineshaftOverhaulManager mineshaftOverhaulManager) {
         this.plugin = plugin;
         this.blueprintLoader = blueprintLoader;
         this.lootHelper = lootHelper;
         this.bossManager = bossManager;
         this.endArenaUpgrader = endArenaUpgrader;
+        this.mineshaftOverhaulManager = mineshaftOverhaulManager;
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -46,6 +50,9 @@ public class ChunkStructureListener implements Listener {
         World.Environment env = world.getEnvironment();
         Random random = new Random(world.getSeed() ^ ((long) chunk.getX() * 341873128712L) ^ ((long) chunk.getZ() * 132897987541L));
 
+        if (env == World.Environment.NORMAL) {
+            mineshaftOverhaulManager.overhaulChunk(chunk, random);
+        }
         populateAllContainersInChunk(chunk, env, random);
 
         int cx = (chunk.getX() << 4) + 8;
@@ -56,22 +63,16 @@ public class ChunkStructureListener implements Listener {
             double chance = plugin.getPluginConfig().getRuinSpawnChance();
             if (random.nextDouble() < chance) {
                 int y = findOverworldSurface(world, cx, cz);
-                if (y > plugin.getPluginConfig().getSeaLevel() + 1 && y < 126) {
+                if (y > plugin.getPluginConfig().getSeaLevel() + 1 && y < 160) {
                     String bKey = CompatUtils.biomeKey(world.getBiome(cx, y, cz));
-                    BlueprintLoader.Blueprint chosen;
-                    LootHelper.LootTier tier = LootHelper.LootTier.OVERWORLD_RUIN;
-
-                    if (bKey.contains("SNOWY") && plugin.getPluginConfig().isChristmasModeEnabled()) {
-                        chosen = blueprintLoader.get("village_snowy_christmas_cabin");
-                        tier = LootHelper.LootTier.FESTIVE_CABIN;
-                    } else {
-                        List<BlueprintLoader.Blueprint> list = blueprintLoader.getOverworldBlueprints();
-                        chosen = list.isEmpty() ? null : list.get(random.nextInt(list.size()));
-                    }
+                    BlueprintLoader.Blueprint chosen = pickStrictBiomeBlueprint(bKey, random);
 
                     if (chosen != null) {
+                        LootHelper.LootTier tier = chosen.name().equals("village_snowy_christmas_cabin")
+                                ? LootHelper.LootTier.FESTIVE_CABIN
+                                : LootHelper.LootTier.OVERWORLD_RUIN;
                         boolean shiftBiome = plugin.getPluginConfig().isBiomeShiftingStructuresEnabled()
-                                && (chosen.name().startsWith("biome_") || random.nextInt(4) == 0);
+                                && chosen.name().startsWith("biome_");
                         BlueprintStructurePlacer.placeBlueprint(
                                 world, cx, y, cz, chosen, random,
                                 lootHelper, tier,
@@ -119,6 +120,46 @@ public class ChunkStructureListener implements Listener {
         }
     }
 
+    /**
+     * Strictly matches structures to their native biome so swamp houses, stone towers,
+     * and moss circles never spawn randomly on beaches or wrong biomes.
+     */
+    private BlueprintLoader.Blueprint pickStrictBiomeBlueprint(String bKey, Random random) {
+        if (bKey.contains("OCEAN") || bKey.contains("RIVER")) {
+            return null;
+        }
+        if (bKey.contains("BEACH")) {
+            return random.nextInt(3) == 0 ? blueprintLoader.get("ow_ranger_camp") : null;
+        }
+        if (bKey.contains("SNOWY")) {
+            return plugin.getPluginConfig().isChristmasModeEnabled()
+                    ? blueprintLoader.get("village_snowy_christmas_cabin")
+                    : blueprintLoader.get("ow_watchtower");
+        }
+        if (bKey.contains("DESERT") || bKey.contains("BADLANDS")) {
+            return blueprintLoader.get("village_desert_market");
+        }
+        if (bKey.contains("SWAMP")) {
+            return blueprintLoader.get("village_swamp_stilt_house");
+        }
+        if (bKey.contains("CHERRY")) {
+            return blueprintLoader.get("village_cherry_pagoda");
+        }
+        if (bKey.contains("JUNGLE")) {
+            return random.nextBoolean() ? blueprintLoader.get("biome_lush_sanctuary") : blueprintLoader.get("ow_sunken_chapel");
+        }
+        if (bKey.contains("TAIGA") || bKey.contains("PEAKS") || bKey.contains("MEADOW")) {
+            return blueprintLoader.get("ow_watchtower");
+        }
+        if (bKey.contains("FOREST")) {
+            List<String> pool = List.of("ow_sunken_chapel", "ow_watchtower", "biome_lush_sanctuary");
+            return blueprintLoader.get(pool.get(random.nextInt(pool.size())));
+        }
+        // Plains / Savanna
+        List<String> plainsPool = new ArrayList<>(List.of("village_plains_library", "ow_ranger_camp", "ow_aqueduct_arch"));
+        return blueprintLoader.get(plainsPool.get(random.nextInt(plainsPool.size())));
+    }
+
     @EventHandler(priority = EventPriority.HIGH)
     public void onInventoryOpen(InventoryOpenEvent event) {
         InventoryHolder holder = event.getInventory().getHolder();
@@ -136,13 +177,6 @@ public class ChunkStructureListener implements Listener {
     }
 
     private void populateAllContainersInChunk(Chunk chunk, World.Environment env, Random random) {
-        boolean upgrade = switch (env) {
-            case NORMAL -> plugin.getPluginConfig().isUpgradeVanillaOverworld();
-            case NETHER -> plugin.getPluginConfig().isUpgradeVanillaNether();
-            case THE_END -> plugin.getPluginConfig().isUpgradeVanillaEnd();
-            default -> false;
-        };
-
         for (BlockState tile : chunk.getTileEntities()) {
             if (tile instanceof Chest || tile instanceof Barrel) {
                 Block b = tile.getBlock();
@@ -151,28 +185,14 @@ public class ChunkStructureListener implements Listener {
                     case THE_END -> LootHelper.LootTier.END_RUIN;
                     default -> LootHelper.LootTier.OVERWORLD_RUIN;
                 };
+                // Keep vanilla loot tables intact & NEVER place surface lanterns above buried treasure chests
                 lootHelper.populateContainerBlock(b, random, tier, true);
-                if (upgrade) {
-                    lightNearContainer(b, env);
-                }
             }
         }
     }
 
-    private void lightNearContainer(Block block, World.Environment env) {
-        Block above = block.getWorld().getBlockAt(block.getX(), block.getY() + 2, block.getZ());
-        if (above.getType().isAir()) {
-            Material light = switch (env) {
-                case NETHER -> Material.SOUL_LANTERN;
-                case THE_END -> Material.END_ROD;
-                default -> Material.LANTERN;
-            };
-            above.setType(light, false);
-        }
-    }
-
     private int findOverworldSurface(World world, int x, int z) {
-        int top = Math.min(world.getMaxHeight() - 16, 130);
+        int top = Math.min(world.getMaxHeight() - 16, 165);
         for (int y = top; y > plugin.getPluginConfig().getSeaLevel(); y--) {
             Material m = world.getBlockAt(x, y, z).getType();
             Material above = world.getBlockAt(x, y + 1, z).getType();

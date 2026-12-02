@@ -29,6 +29,7 @@ public final class LootHelper {
     public enum LootTier {
         OVERWORLD_RUIN,
         FESTIVE_CABIN,
+        MINESHAFT_RICH,
         VANILLA_CHEST,
         NETHER_RUIN,
         DRAGON_SUPPLY,
@@ -42,7 +43,7 @@ public final class LootHelper {
     private final List<WeightedEntry> catalog50;
 
     public LootHelper(KwokkuTerraPlugin plugin) {
-        this.filledKey = new NamespacedKey(plugin, "loot_filled_v560_r2");
+        this.filledKey = new NamespacedKey(plugin, "loot_filled_v569");
         this.catalog50 = build50ItemCatalog();
     }
 
@@ -69,6 +70,8 @@ public final class LootHelper {
                 addWeightedUnique(snap, random, tier, rolls);
                 if (tier == LootTier.FESTIVE_CABIN) {
                     addFestiveTreats(snap, random);
+                } else if (tier == LootTier.MINESHAFT_RICH) {
+                    addMineshaftWealth(snap, random);
                 }
             }
             if (countItems(snap) == 0) {
@@ -84,6 +87,8 @@ public final class LootHelper {
                 addWeightedUnique(snap, random, tier, 7 + random.nextInt(4));
                 if (tier == LootTier.FESTIVE_CABIN) {
                     addFestiveTreats(snap, random);
+                } else if (tier == LootTier.MINESHAFT_RICH) {
+                    addMineshaftWealth(snap, random);
                 }
                 barrel.getPersistentDataContainer().set(filledKey, PersistentDataType.BYTE, (byte) 1);
                 barrel.update(true, false);
@@ -105,6 +110,33 @@ public final class LootHelper {
             int slot = random.nextInt(inv.getSize());
             if (inv.getItem(slot) == null || inv.getItem(slot).getType() == Material.AIR) {
                 inv.setItem(slot, treats.get(random.nextInt(treats.size())).clone());
+            }
+        }
+    }
+
+    private void addMineshaftWealth(Inventory inv, Random random) {
+        List<ItemStack> riches = List.of(
+                new ItemStack(Material.DIAMOND, 2 + random.nextInt(5)),
+                new ItemStack(Material.GOLD_INGOT, 6 + random.nextInt(10)),
+                new ItemStack(Material.RAW_GOLD_BLOCK, 1 + random.nextInt(3)),
+                new ItemStack(Material.RAW_IRON_BLOCK, 2 + random.nextInt(4)),
+                new ItemStack(Material.EMERALD, 3 + random.nextInt(6)),
+                new ItemStack(Material.GOLDEN_APPLE, 1 + random.nextInt(3)),
+                new ItemStack(Material.TNT, 3 + random.nextInt(6)),
+                enchanted(Material.DIAMOND_PICKAXE, Enchantment.FORTUNE, 3, Enchantment.EFFICIENCY, 4),
+                enchanted(Material.IRON_PICKAXE, Enchantment.EFFICIENCY, 4, Enchantment.UNBREAKING, 3),
+                new ItemStack(Material.NETHERITE_SCRAP, 1)
+        );
+        int bonusCount = 3 + random.nextInt(3);
+        for (int i = 0; i < bonusCount; i++) {
+            int slot = random.nextInt(inv.getSize());
+            ItemStack cur = inv.getItem(slot);
+            if (cur == null || cur.getType() == Material.AIR) {
+                ItemStack pick = riches.get(random.nextInt(riches.size())).clone();
+                if (pick.getType() == Material.NETHERITE_SCRAP && random.nextInt(4) != 0) {
+                    pick = new ItemStack(Material.GOLD_INGOT, 8);
+                }
+                inv.setItem(slot, pick);
             }
         }
     }
@@ -145,6 +177,7 @@ public final class LootHelper {
             case DRAGON_SUPPLY -> 1.35;
             case END_RUIN -> 1.25;
             case NETHER_RUIN -> 1.18;
+            case MINESHAFT_RICH -> 1.32;
             case VANILLA_CHEST, FESTIVE_CABIN -> 1.05;
             default -> 1.0;
         };

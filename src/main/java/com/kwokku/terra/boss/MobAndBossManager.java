@@ -49,7 +49,8 @@ public class MobAndBossManager implements Listener {
         WEAK_NETHER("weak_nether", ChatColor.RED + "Ash Stalker (Boss Yếu)", BarColor.RED, 120.0, 11.0, false),
         STRONG_NETHER("strong_nether", ChatColor.DARK_RED + "" + ChatColor.BOLD + "Infernal Abyss Lord (Boss Mạnh)", BarColor.RED, 380.0, 19.0, true),
         WEAK_END("weak_end", ChatColor.LIGHT_PURPLE + "Void Sentinel (Boss Yếu)", BarColor.PURPLE, 140.0, 12.0, false),
-        STRONG_END("strong_end", ChatColor.DARK_PURPLE + "" + ChatColor.BOLD + "Void Sovereign (Boss Mạnh)", BarColor.PURPLE, 460.0, 22.0, true);
+        STRONG_END("strong_end", ChatColor.DARK_PURPLE + "" + ChatColor.BOLD + "Void Sovereign (Boss Mạnh)", BarColor.PURPLE, 460.0, 22.0, true),
+        MINE_OVERSEER("mine_overseer", ChatColor.GOLD + "" + ChatColor.BOLD + "Chúa Tể Hầm Mỏ Bỏ Hoang (Boss Mỏ)", BarColor.YELLOW, 320.0, 17.0, true);
 
         public final String id;
         public final String displayName;
@@ -86,8 +87,8 @@ public class MobAndBossManager implements Listener {
 
     public MobAndBossManager(KwokkuTerraPlugin plugin) {
         this.plugin = plugin;
-        this.bossKey = new NamespacedKey(plugin, "kwokku_boss_v560_r2");
-        this.buffedKey = new NamespacedKey(plugin, "kwokku_buffed_v560_r2");
+        this.bossKey = new NamespacedKey(plugin, "kwokku_boss_v569");
+        this.buffedKey = new NamespacedKey(plugin, "kwokku_buffed_v569");
     }
 
     public void startTask() {
@@ -160,6 +161,19 @@ public class MobAndBossManager implements Listener {
                 }
                 clearDrops(eq);
             }
+        } else if (type == BossType.MINE_OVERSEER) {
+            boss = (LivingEntity) world.spawnEntity(loc, EntityType.WITHER_SKELETON);
+            EntityEquipment eq = boss.getEquipment();
+            if (eq != null) {
+                eq.setHelmet(enchanted(Material.GOLDEN_HELMET, Enchantment.PROTECTION, 4, Enchantment.UNBREAKING, 3));
+                eq.setChestplate(enchanted(Material.NETHERITE_CHESTPLATE, Enchantment.PROTECTION, 3, Enchantment.UNBREAKING, 3));
+                eq.setLeggings(enchanted(Material.DIAMOND_LEGGINGS, Enchantment.PROTECTION, 3, Enchantment.UNBREAKING, 3));
+                eq.setBoots(enchanted(Material.DIAMOND_BOOTS, Enchantment.PROTECTION, 3, Enchantment.UNBREAKING, 3));
+                eq.setItemInMainHand(enchanted(Material.DIAMOND_PICKAXE, Enchantment.SHARPNESS, 5, Enchantment.EFFICIENCY, 4));
+                clearDrops(eq);
+            }
+            boss.addPotionEffect(new PotionEffect(PotionEffectType.FIRE_RESISTANCE, Integer.MAX_VALUE, 0, false, false));
+            boss.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, Integer.MAX_VALUE, 0, false, false));
         } else if (type == BossType.WEAK_NETHER || type == BossType.STRONG_NETHER) {
             boss = (LivingEntity) world.spawnEntity(loc, EntityType.WITHER_SKELETON);
             EntityEquipment eq = boss.getEquipment();
@@ -208,6 +222,28 @@ public class MobAndBossManager implements Listener {
             world.spawnParticle(Particle.EXPLOSION_EMITTER, loc.clone().add(0, 1, 0), 1);
         }
         return boss;
+    }
+
+    public LivingEntity spawnCursedMiner(Location loc) {
+        if (loc == null || loc.getWorld() == null) return null;
+        World world = loc.getWorld();
+        LivingEntity miner = (LivingEntity) world.spawnEntity(loc, random.nextBoolean() ? EntityType.ZOMBIE : EntityType.SKELETON);
+        miner.setCustomName(ChatColor.GOLD + "Thợ Mỏ Bị Nguyền");
+        miner.setCustomNameVisible(false);
+        CompatUtils.setAttribute(miner, "max_health", "generic.max_health", 42.0);
+        CompatUtils.setAttribute(miner, "attack_damage", "generic.attack_damage", 7.5);
+        miner.setHealth(42.0);
+        EntityEquipment eq = miner.getEquipment();
+        if (eq != null) {
+            eq.setHelmet(new ItemStack(Material.GOLDEN_HELMET));
+            eq.setChestplate(new ItemStack(Material.IRON_CHESTPLATE));
+            eq.setItemInMainHand(enchanted(Material.IRON_PICKAXE, Enchantment.SHARPNESS, 2, Enchantment.EFFICIENCY, 3));
+            eq.setHelmetDropChance(0.15f);
+            eq.setChestplateDropChance(0.10f);
+            eq.setItemInMainHandDropChance(0.25f);
+        }
+        miner.getPersistentDataContainer().set(buffedKey, PersistentDataType.BYTE, (byte) 1);
+        return miner;
     }
 
     private void clearDrops(EntityEquipment eq) {
@@ -276,6 +312,34 @@ public class MobAndBossManager implements Listener {
                     p.damage(type.strong ? 5.0 : 2.5, boss);
                 }
             }
+        } else if (type == BossType.MINE_OVERSEER) {
+            boss = (LivingEntity) world.spawnEntity(loc, EntityType.WITHER_SKELETON);
+            EntityEquipment eq = boss.getEquipment();
+            if (eq != null) {
+                eq.setHelmet(enchanted(Material.GOLDEN_HELMET, Enchantment.PROTECTION, 4, Enchantment.UNBREAKING, 3));
+                eq.setChestplate(enchanted(Material.NETHERITE_CHESTPLATE, Enchantment.PROTECTION, 3, Enchantment.UNBREAKING, 3));
+                eq.setLeggings(enchanted(Material.DIAMOND_LEGGINGS, Enchantment.PROTECTION, 3, Enchantment.UNBREAKING, 3));
+                eq.setBoots(enchanted(Material.DIAMOND_BOOTS, Enchantment.PROTECTION, 3, Enchantment.UNBREAKING, 3));
+                eq.setItemInMainHand(enchanted(Material.DIAMOND_PICKAXE, Enchantment.SHARPNESS, 5, Enchantment.EFFICIENCY, 4));
+                clearDrops(eq);
+            }
+            boss.addPotionEffect(new PotionEffect(PotionEffectType.FIRE_RESISTANCE, Integer.MAX_VALUE, 0, false, false));
+            boss.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, Integer.MAX_VALUE, 0, false, false));
+        } else if (type == BossType.MINE_OVERSEER) {
+            // Cave-in shockwave + Cave Spider ambush
+            w.spawnParticle(Particle.CLOUD, loc.clone().add(0, 0.8, 0), 30, 2.5, 0.6, 2.5, 0.08);
+            w.playSound(loc, Sound.BLOCK_STONE_BREAK, 1.4f, 0.6f);
+            for (Player p : w.getPlayers()) {
+                if (p.getLocation().distanceSquared(loc) <= 10.0 * 10.0) {
+                    p.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, 60, 0));
+                    p.addPotionEffect(new PotionEffect(PotionEffectType.MINING_FATIGUE, 100, 1));
+                    p.damage(4.0, boss);
+                }
+            }
+            if (random.nextInt(2) == 0) {
+                w.spawnEntity(loc.clone().add(1.5, 0.2, 0), EntityType.CAVE_SPIDER);
+                w.spawnEntity(loc.clone().add(-1.5, 0.2, 0), EntityType.SILVERFISH);
+            }
         } else if (type == BossType.WEAK_NETHER || type == BossType.STRONG_NETHER) {
             w.spawnParticle(Particle.FLAME, loc.clone().add(0, 1, 0), type.strong ? 35 : 14, 2.5, 0.8, 2.5, 0.07);
             double radius = type.strong ? 10.0 : 6.0;
@@ -336,6 +400,13 @@ public class MobAndBossManager implements Listener {
                 event.getDrops().add(new ItemStack(Material.ENDER_PEARL, 5 + random.nextInt(5)));
                 event.getDrops().add(new ItemStack(Material.DIAMOND, 3 + random.nextInt(3)));
                 event.getDrops().add(new ItemStack(Material.SHULKER_SHELL, 1));
+            }
+            case MINE_OVERSEER -> {
+                event.getDrops().add(enchanted(Material.DIAMOND_PICKAXE, Enchantment.FORTUNE, 3, Enchantment.EFFICIENCY, 5));
+                event.getDrops().add(new ItemStack(Material.DIAMOND, 8 + random.nextInt(8)));
+                event.getDrops().add(new ItemStack(Material.GOLD_BLOCK, 2 + random.nextInt(3)));
+                event.getDrops().add(new ItemStack(Material.NETHERITE_SCRAP, 1 + random.nextInt(2)));
+                event.getDrops().add(new ItemStack(Material.GOLDEN_APPLE, 3 + random.nextInt(3)));
             }
             case STRONG_END -> {
                 event.getDrops().add(new ItemStack(Material.NETHERITE_INGOT, 1));

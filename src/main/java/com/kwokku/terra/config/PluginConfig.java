@@ -41,36 +41,42 @@ public class PluginConfig {
 
     public int getSeaLevel() { return plugin.getConfig().getInt("overworld.sea-level", 63); }
     public int getBaseHeight() { return plugin.getConfig().getInt("overworld.base-height", 66); }
-    public int getMountainBoost() { return plugin.getConfig().getInt("overworld.mountain-boost", 74); }
+    public int getMountainBoost() { return plugin.getConfig().getInt("overworld.mountain-boost", 140); }
     public int getDeepOceanDepth() { return Math.max(18, Math.min(46, plugin.getConfig().getInt("overworld.deep-ocean-depth", 34))); }
     public boolean isRiversEnabled() { return plugin.getConfig().getBoolean("overworld.rivers", true); }
     public boolean isLuminousOceansEnabled() { return plugin.getConfig().getBoolean("overworld.luminous-oceans", true); }
+    public boolean isMountainOverhangsEnabled() { return plugin.getConfig().getBoolean("overworld.mountain-overhangs", true); }
+    public boolean isMountainWaterfallsEnabled() { return plugin.getConfig().getBoolean("overworld.mountain-waterfalls", true); }
     public boolean isDenseFractalTreesEnabled() { return plugin.getConfig().getBoolean("overworld.dense-fractal-trees", true); }
     public int getFractalTreeDensity() { return Math.max(1, Math.min(8, plugin.getConfig().getInt("overworld.fractal-tree-density", 4))); }
     public double getPlainsTreeChance() { return Math.max(0.0, Math.min(1.0, plugin.getConfig().getDouble("overworld.plains-tree-chance", 0.08))); }
     public double getSavannaTreeChance() { return Math.max(0.0, Math.min(1.0, plugin.getConfig().getDouble("overworld.savanna-tree-chance", 0.22))); }
     public double getSnowyTreeChance() { return Math.max(0.0, Math.min(1.0, plugin.getConfig().getDouble("overworld.snowy-tree-chance", 0.30))); }
+    public double getPalmTreeChance() { return Math.max(0.0, Math.min(1.0, plugin.getConfig().getDouble("overworld.palm-tree-chance", 0.35))); }
     public boolean isChristmasModeEnabled() { return plugin.getConfig().getBoolean("overworld.christmas-mode", true); }
     public boolean isCustomSaplingGrowthEnabled() { return plugin.getConfig().getBoolean("overworld.custom-sapling-growth", true); }
     public boolean isClassicBiomesMerged() { return plugin.getConfig().getBoolean("overworld.classic-biomes-merged", true); }
     public boolean isRichOresEnabled() { return plugin.getConfig().getBoolean("overworld.rich-ores", true); }
     public boolean isNaturalCavesEnabled() { return plugin.getConfig().getBoolean("overworld.natural-caves", true); }
     public boolean isCaveDecorationsEnabled() { return plugin.getConfig().getBoolean("overworld.cave-decorations", true); }
+    public boolean isOverhaulMineshaftsEnabled() { return plugin.getConfig().getBoolean("overworld.overhaul-mineshafts", true); }
+    public boolean isMineshaftHazardsEnabled() { return plugin.getConfig().getBoolean("overworld.mineshaft-hazards", true); }
+    public boolean isMineshaftVaultsEnabled() { return plugin.getConfig().getBoolean("overworld.mineshaft-vaults", true); }
     public boolean isOverworldStructuresEnabled() { return plugin.getConfig().getBoolean("overworld.custom-structures", true); }
-    public double getRuinSpawnChance() { return Math.max(0.002, Math.min(0.25, plugin.getConfig().getDouble("overworld.ruin-spawn-chance", 0.015))); }
-    public boolean isBiomeShiftingStructuresEnabled() { return plugin.getConfig().getBoolean("overworld.biome-shifting-structures", true); }
-    public int getBiomeShiftRadius() { return Math.max(4, Math.min(16, plugin.getConfig().getInt("overworld.biome-shift-radius", 9))); }
-    public boolean isUpgradeVanillaOverworld() { return plugin.getConfig().getBoolean("overworld.upgrade-vanilla-structures", true); }
+    public double getRuinSpawnChance() { return Math.max(0.001, Math.min(0.25, plugin.getConfig().getDouble("overworld.ruin-spawn-chance", 0.006))); }
+    public boolean isBiomeShiftingStructuresEnabled() { return plugin.getConfig().getBoolean("overworld.biome-shifting-structures", false); }
+    public int getBiomeShiftRadius() { return Math.max(4, Math.min(16, plugin.getConfig().getInt("overworld.biome-shift-radius", 7))); }
+    public boolean isUpgradeVanillaOverworld() { return plugin.getConfig().getBoolean("overworld.upgrade-vanilla-structures", false); }
     public boolean isNetherStructuresEnabled() { return plugin.getConfig().getBoolean("nether.custom-structures", true); }
-    public double getNetherRuinSpawnChance() { return Math.max(0.002, Math.min(0.25, plugin.getConfig().getDouble("nether.ruin-spawn-chance", 0.014))); }
-    public boolean isUpgradeVanillaNether() { return plugin.getConfig().getBoolean("nether.upgrade-vanilla-structures", true); }
+    public double getNetherRuinSpawnChance() { return Math.max(0.001, Math.min(0.25, plugin.getConfig().getDouble("nether.ruin-spawn-chance", 0.008))); }
+    public boolean isUpgradeVanillaNether() { return plugin.getConfig().getBoolean("nether.upgrade-vanilla-structures", false); }
     public boolean isEndArenaOverhaul() { return plugin.getConfig().getBoolean("end.arena-overhaul", true); }
     public boolean isEndFortifiedCrystals() { return plugin.getConfig().getBoolean("end.fortified-crystals", true); }
     public boolean isEndDragonSupplyChests() { return plugin.getConfig().getBoolean("end.dragon-supply-chests", true); }
     public boolean isBetterEndIslands() { return plugin.getConfig().getBoolean("end.better-end-islands", true); }
     public boolean isEndStructuresEnabled() { return plugin.getConfig().getBoolean("end.custom-structures", true); }
-    public double getEndRuinSpawnChance() { return Math.max(0.002, Math.min(0.25, plugin.getConfig().getDouble("end.ruin-spawn-chance", 0.015))); }
-    public boolean isUpgradeVanillaEnd() { return plugin.getConfig().getBoolean("end.upgrade-vanilla-structures", true); }
+    public double getEndRuinSpawnChance() { return Math.max(0.001, Math.min(0.25, plugin.getConfig().getDouble("end.ruin-spawn-chance", 0.009))); }
+    public boolean isUpgradeVanillaEnd() { return plugin.getConfig().getBoolean("end.upgrade-vanilla-structures", false); }
     public boolean isStrengthenMobs() { return plugin.getConfig().getBoolean("mobs.strengthen-mobs", true); }
     public double getOverworldHpMult() { return plugin.getConfig().getDouble("mobs.overworld-hp-multiplier", 1.35); }
     public double getNetherHpMult() { return plugin.getConfig().getDouble("mobs.nether-hp-multiplier", 1.65); }

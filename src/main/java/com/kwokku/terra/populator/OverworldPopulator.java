@@ -48,6 +48,9 @@ public class OverworldPopulator extends BlockPopulator {
         if (plugin.getPluginConfig().isCaveDecorationsEnabled()) {
             populateTerraCaveBiomes(worldInfo, region, baseX, baseZ, random);
         }
+        if (plugin.getPluginConfig().isMountainWaterfallsEnabled()) {
+            tryPlaceMountainWaterfall(worldInfo, region, baseX, baseZ, random);
+        }
 
         for (int i = 0; i < 8; i++) {
             int wx = baseX + 1 + random.nextInt(14);
@@ -88,12 +91,13 @@ public class OverworldPopulator extends BlockPopulator {
             double plainsChance = plugin.getPluginConfig().getPlainsTreeChance();
             double savannaChance = plugin.getPluginConfig().getSavannaTreeChance();
             double snowyChance = plugin.getPluginConfig().getSnowyTreeChance();
+            double palmChance = plugin.getPluginConfig().getPalmTreeChance();
 
             for (int t = 0; t < density; t++) {
                 int wx = baseX + 3 + random.nextInt(10);
                 int wz = baseZ + 3 + random.nextInt(10);
                 int surfY = findSurfaceY(region, worldInfo.getMaxHeight(), seaLevel, wx, wz);
-                if (surfY <= seaLevel + 1 || surfY > 134) continue;
+                if (surfY <= seaLevel + 1 || surfY > 152) continue;
 
                 Biome biome = region.getBiome(wx, surfY, wz);
                 String bKey = CompatUtils.biomeKey(biome);
@@ -103,13 +107,17 @@ public class OverworldPopulator extends BlockPopulator {
                     region.setType(wx, surfY + 1, wz, Material.AIR);
                 }
 
-                if (bKey.contains("SNOWY_TAIGA")) {
+                if (bKey.equals("BEACH") || bKey.contains("WARM_OCEAN")) {
+                    if (t == 0 && random.nextDouble() < palmChance && surfY <= seaLevel + 4) {
+                        FractalTreeBuilder.buildPalmTree(region, wx, surfY + 1, wz, random);
+                    }
+                } else if (bKey.contains("SNOWY_TAIGA")) {
                     if (christmas && t == 0 && random.nextInt(3) == 0) {
                         FractalTreeBuilder.buildChristmasSpruce(region, wx, surfY + 1, wz, random);
                     } else {
                         FractalTreeBuilder.buildGiantSpruce(region, wx, surfY + 1, wz, random);
                     }
-                } else if (bKey.contains("SNOWY_PLAINS") || bKey.contains("SNOWY_SLOPES")) {
+                } else if (bKey.contains("SNOWY_PLAINS") || bKey.contains("SNOWY_SLOPES") || bKey.contains("GROVE")) {
                     // Fixed snowy biome tree spawning + optional Christmas spruce trees
                     if (t == 0 && random.nextDouble() < snowyChance) {
                         if (christmas && random.nextInt(10) < 7) {
@@ -366,6 +374,39 @@ public class OverworldPopulator extends BlockPopulator {
         }
     }
 
+
+    /**
+     * Spawns dramatic high-altitude mountain waterfalls pouring out of steep cliff faces.
+     */
+    private void tryPlaceMountainWaterfall(WorldInfo info, LimitedRegion region, int baseX, int baseZ, Random random) {
+        if (random.nextInt(5) != 0) return;
+        int wx = baseX + 4 + random.nextInt(8);
+        int wz = baseZ + 4 + random.nextInt(8);
+        int maxScan = Math.min(info.getMaxHeight() - 16, 175);
+
+        for (int y = maxScan; y >= 104; y--) {
+            if (!region.isInRegion(wx, y, wz) || !region.isInRegion(wx, y - 6, wz)) continue;
+            Material cur = region.getType(wx, y, wz);
+            if (!isNaturalRock(cur) && cur != Material.ANDESITE && cur != Material.CALCITE) continue;
+
+            int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+            for (int[] d : dirs) {
+                int ax = wx + d[0];
+                int az = wz + d[1];
+                if (!region.isInRegion(ax, y, az) || !region.isInRegion(ax, y - 6, az)) continue;
+                if (region.getType(ax, y, az).isAir()
+                        && region.getType(ax, y - 2, az).isAir()
+                        && region.getType(ax, y - 5, az).isAir()) {
+                    // Solid back and bottom niche so water cascades cleanly over the cliff
+                    if (region.isInRegion(wx, y - 1, wz) && region.getType(wx, y - 1, wz).isSolid()) {
+                        region.setType(wx, y, wz, Material.WATER);
+                        return;
+                    }
+                }
+            }
+        }
+    }
+
     private boolean isNaturalRock(Material m) {
         return m == Material.STONE || m == Material.DEEPSLATE || m == Material.TUFF;
     }
@@ -424,11 +465,11 @@ public class OverworldPopulator extends BlockPopulator {
     }
 
     private int findSurfaceY(LimitedRegion region, int maxH, int seaLevel, int x, int z) {
-        for (int y = Math.min(maxH - 12, 136); y > seaLevel; y--) {
+        for (int y = Math.min(maxH - 14, 225); y > seaLevel; y--) {
             if (!region.isInRegion(x, y, z) || !region.isInRegion(x, y + 1, z)) continue;
             Material m = region.getType(x, y, z);
             Material above = region.getType(x, y + 1, z);
-            if ((m == Material.GRASS_BLOCK || m == Material.PODZOL || m == Material.MUD || m == Material.SNOW_BLOCK)
+            if ((m == Material.GRASS_BLOCK || m == Material.PODZOL || m == Material.MUD || m == Material.SNOW_BLOCK || m == Material.SAND)
                     && (above.isAir() || above == Material.SNOW)) {
                 return y;
             }

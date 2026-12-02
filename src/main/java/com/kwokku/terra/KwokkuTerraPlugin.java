@@ -12,6 +12,7 @@ import com.kwokku.terra.hud.BiomeHudManager;
 import com.kwokku.terra.structure.BlueprintLoader;
 import com.kwokku.terra.structure.ChunkStructureListener;
 import com.kwokku.terra.structure.LootHelper;
+import com.kwokku.terra.structure.MineshaftOverhaulManager;
 import com.kwokku.terra.tree.SaplingGrowthListener;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
@@ -33,6 +34,7 @@ public class KwokkuTerraPlugin extends JavaPlugin {
     private BiomeHudManager biomeHudManager;
     private ChunkStructureListener structureListener;
     private SaplingGrowthListener saplingGrowthListener;
+    private MineshaftOverhaulManager mineshaftOverhaulManager;
 
     @Override
     public void onEnable() {
@@ -51,7 +53,8 @@ public class KwokkuTerraPlugin extends JavaPlugin {
         this.mobAndBossManager = new MobAndBossManager(this);
         this.endArenaUpgrader = new EndArenaUpgrader(this, lootHelper);
         this.biomeHudManager = new BiomeHudManager(this);
-        this.structureListener = new ChunkStructureListener(this, blueprintLoader, lootHelper, mobAndBossManager, endArenaUpgrader);
+        this.mineshaftOverhaulManager = new MineshaftOverhaulManager(this, blueprintLoader, lootHelper, mobAndBossManager);
+        this.structureListener = new ChunkStructureListener(this, blueprintLoader, lootHelper, mobAndBossManager, endArenaUpgrader, mineshaftOverhaulManager);
         this.saplingGrowthListener = new SaplingGrowthListener(this);
 
         Bukkit.getPluginManager().registerEvents(structureListener, this);
@@ -59,6 +62,7 @@ public class KwokkuTerraPlugin extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(endArenaUpgrader, this);
         Bukkit.getPluginManager().registerEvents(biomeHudManager, this);
         Bukkit.getPluginManager().registerEvents(saplingGrowthListener, this);
+        Bukkit.getPluginManager().registerEvents(mineshaftOverhaulManager, this);
 
         this.mobAndBossManager.startTask();
         this.biomeHudManager.startTask();
@@ -76,7 +80,7 @@ public class KwokkuTerraPlugin extends JavaPlugin {
             cmd.setTabCompleter(executor);
         }
 
-        getLogger().info("kwokkuTerra v5.6.3 enabled - Custom sapling & bonemeal growth matches world trees, plus v5.6.0 cave & snowy/Christmas upgrades.");
+        getLogger().info("kwokkuTerra v5.6.9 enabled - Majestic Terralith-style 3D mountains & high-risk rich abandoned mineshaft overhaul.");
     }
 
     @Override

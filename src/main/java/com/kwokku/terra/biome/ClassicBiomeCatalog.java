@@ -8,28 +8,34 @@ public final class ClassicBiomeCatalog {
     public String describeExoticTag(Biome biome, double temp, double humid, double height) {
         String key = CompatUtils.biomeKey(biome);
         if (key.contains("WARM_OCEAN") || key.equals("OCEAN")) {
-            return "Luminous Coral Sea (5.6.0)";
+            return "Luminous Coral Sea (5.6.9)";
         }
         if (key.contains("DEEP_OCEAN")) {
-            return "Abyssal Biolume Trench (5.6.0)";
+            return "Abyssal Biolume Trench (5.6.9)";
+        }
+        if (key.contains("BEACH")) {
+            return "Tropical Palm Shoreline (5.6.9)";
+        }
+        if (key.contains("FROZEN_PEAKS") || key.contains("JAGGED_PEAKS") || key.contains("STONY_PEAKS")) {
+            return "Alpine Sky Spire (5.6.9)";
+        }
+        if (key.contains("GROVE") || key.contains("SNOWY_SLOPES") || key.contains("MEADOW")) {
+            return height > 125 ? "Misty Alpine Highlands (5.6.9)" : "Highland Terrace";
         }
         if (key.contains("FOREST")) {
-            return humid > 0.25 ? "Emerald Ancient Grove (1.0.0)" : "Dense Fractal Forest (5.6.0)";
+            return humid > 0.25 ? "Emerald Ancient Grove" : "Dense Fractal Forest";
         }
         if (key.contains("JUNGLE")) {
-            return "Primeval Canopy Jungle (1.0.0)";
+            return "Primeval Canopy Jungle";
         }
         if (key.contains("SAVANNA")) {
-            return "Golden Acacia Steppe (1.0.0)";
+            return "Golden Acacia Steppe";
         }
         if (key.contains("SNOWY")) {
-            return "Winter Solstice Pine Realm (5.6.0)";
-        }
-        if (key.contains("MEADOW") || key.contains("PEAKS")) {
-            return height > 110 ? "Misty Sky Highlands (1.0.0)" : "Alpine Ridge";
+            return "Winter Solstice Pine Realm";
         }
         if (key.contains("TAIGA")) {
-            return temp < -0.2 ? "Glacial Pine Fjord (1.0.0)" : "Deep Timber Taiga";
+            return temp < -0.2 ? "Glacial Pine Fjord" : "Deep Timber Taiga";
         }
         if (key.contains("END")) {
             return "BetterEnd Crystal Sanctum";

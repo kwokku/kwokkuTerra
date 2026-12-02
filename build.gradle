@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'com.kwokku.terra'
-version = '5.6.3'
+version = '5.6.9'
 
 java {
     toolchain {
@@ -30,5 +30,5 @@ tasks.withType(JavaCompile).configureEach {
 
 jar {
     archiveBaseName.set('kwokkuTerra')
-    archiveVersion.set('5.6.3')
+    archiveVersion.set('5.6.9')
 }

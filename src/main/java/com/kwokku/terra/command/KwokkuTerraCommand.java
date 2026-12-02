@@ -234,6 +234,7 @@ public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
                 case "overworld", "earth" -> weak ? MobAndBossManager.BossType.WEAK_OVERWORLD : MobAndBossManager.BossType.STRONG_OVERWORLD;
                 case "nether", "hell" -> weak ? MobAndBossManager.BossType.WEAK_NETHER : MobAndBossManager.BossType.STRONG_NETHER;
                 case "end", "void" -> weak ? MobAndBossManager.BossType.WEAK_END : MobAndBossManager.BossType.STRONG_END;
+                case "mine", "mineshaft" -> MobAndBossManager.BossType.MINE_OVERSEER;
                 default -> null;
             };
             if (type == null) {
@@ -308,13 +309,13 @@ public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
             return Bukkit.getWorlds().stream().map(World::getName).toList();
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("create")) {
-            return List.of("earth_v560");
+            return List.of("earth_v569");
         }
         if (args.length == 3 && args[0].equalsIgnoreCase("create")) {
             return List.of("overworld", "nether", "end");
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("spawnboss")) {
-            return List.of("overworld", "nether", "end");
+            return List.of("overworld", "nether", "end", "mine");
         }
         if (args.length == 3 && args[0].equalsIgnoreCase("spawnboss")) {
             return List.of("weak", "strong");

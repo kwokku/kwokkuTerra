@@ -316,6 +316,54 @@ public final class FractalTreeBuilder {
         }
     }
 
+
+    public static void buildPalmTree(LimitedRegion region, int x, int y, int z, Random random) {
+        buildPalmTree(fromRegion(region), x, y, z, random);
+    }
+
+    public static void buildPalmTree(World world, int x, int y, int z, Random random) {
+        buildPalmTree(fromWorld(world), x, y, z, random);
+    }
+
+    private static void buildPalmTree(BlockSetter setter, int x, int y, int z, Random random) {
+        int height = 7 + random.nextInt(4);
+        double dirX = (random.nextDouble() - 0.5) * 0.9;
+        double dirZ = (random.nextDouble() - 0.5) * 0.9;
+        int tx = x, tz = z;
+
+        for (int dy = 0; dy < height; dy++) {
+            double curve = (double) dy / height;
+            tx = (int) Math.round(x + dirX * curve * 3.2);
+            tz = (int) Math.round(z + dirZ * curve * 3.2);
+            setter.set(tx, y + dy, tz, Material.JUNGLE_LOG, false);
+        }
+
+        int topY = y + height;
+        setter.set(tx, topY, tz, Material.JUNGLE_LEAVES, false);
+
+        // 4 main drooping palm fronds + 4 diagonal fronds
+        int[][] cardinal = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        for (int[] d : cardinal) {
+            for (int step = 1; step <= 4; step++) {
+                int fy = (step <= 2) ? topY + 1 : (step == 3 ? topY : topY - 1);
+                setter.set(tx + d[0] * step, fy, tz + d[1] * step, Material.JUNGLE_LEAVES, true);
+            }
+        }
+        int[][] diag = {{1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
+        for (int[] d : diag) {
+            setter.set(tx + d[0], topY + 1, tz + d[1], Material.JUNGLE_LEAVES, true);
+            setter.set(tx + d[0] * 2, topY, tz + d[1] * 2, Material.JUNGLE_LEAVES, true);
+            setter.set(tx + d[0] * 3, topY - 1, tz + d[1] * 3, Material.JUNGLE_LEAVES, true);
+        }
+
+        // Coconuts (mangrove propagules / honeycombs / shroomlight accents) under crown
+        for (int[] d : cardinal) {
+            if (random.nextBoolean()) {
+                setter.set(tx + d[0], topY - 1, tz + d[1], Material.BEE_NEST, true);
+            }
+        }
+    }
+
     private static void placeRoots(BlockSetter setter, int x, int y, int z, Material log, Random random) {
         int[][] roots = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
         for (int[] r : roots) {

@@ -32,9 +32,11 @@ public class EarthBiomeProvider extends BiomeProvider {
             Biome.SNOWY_TAIGA,
             Biome.SNOWY_PLAINS,
             Biome.MEADOW,
+            Biome.GROVE,
             Biome.SNOWY_SLOPES,
             Biome.STONY_PEAKS,
-            Biome.JAGGED_PEAKS
+            Biome.JAGGED_PEAKS,
+            Biome.FROZEN_PEAKS
     );
 
     private final KwokkuTerraPlugin plugin;

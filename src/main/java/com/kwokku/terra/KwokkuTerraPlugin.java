@@ -72,7 +72,7 @@ public class KwokkuTerraPlugin extends JavaPlugin {
             cmd.setTabCompleter(executor);
         }
 
-        getLogger().info("kwokkuTerra v5.2.1 enabled - Merged 1.0.0 + 5.0.0 terrain & biomes, luminous oceans, dense fractal forests & full /kt commands.");
+        getLogger().info("kwokkuTerra v5.5.0 enabled - Lower ruin spawn rates, 50-item 1%-70% loot table, biome-shifting structures & balanced tree density.");
     }
 
     @Override
@@ -87,33 +87,13 @@ public class KwokkuTerraPlugin extends JavaPlugin {
         }
     }
 
-    public PluginConfig getPluginConfig() {
-        return pluginConfig;
-    }
-
-    public ClassicBiomeCatalog getClassicBiomeCatalog() {
-        return classicBiomeCatalog;
-    }
-
-    public BlueprintLoader getBlueprintLoader() {
-        return blueprintLoader;
-    }
-
-    public LootHelper getLootHelper() {
-        return lootHelper;
-    }
-
-    public MobAndBossManager getMobAndBossManager() {
-        return mobAndBossManager;
-    }
-
-    public EndArenaUpgrader getEndArenaUpgrader() {
-        return endArenaUpgrader;
-    }
-
-    public BiomeHudManager getBiomeHudManager() {
-        return biomeHudManager;
-    }
+    public PluginConfig getPluginConfig() { return pluginConfig; }
+    public ClassicBiomeCatalog getClassicBiomeCatalog() { return classicBiomeCatalog; }
+    public BlueprintLoader getBlueprintLoader() { return blueprintLoader; }
+    public LootHelper getLootHelper() { return lootHelper; }
+    public MobAndBossManager getMobAndBossManager() { return mobAndBossManager; }
+    public EndArenaUpgrader getEndArenaUpgrader() { return endArenaUpgrader; }
+    public BiomeHudManager getBiomeHudManager() { return biomeHudManager; }
 
     @Override
     public ChunkGenerator getDefaultWorldGenerator(String worldName, String id) {

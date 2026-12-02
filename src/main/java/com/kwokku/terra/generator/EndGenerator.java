@@ -151,23 +151,12 @@ public class EndGenerator extends ChunkGenerator {
         }
     }
 
-    @Override
-    public boolean shouldGenerateNoise() { return false; }
-
-    @Override
-    public boolean shouldGenerateSurface() { return false; }
-
-    @Override
-    public boolean shouldGenerateCaves() { return false; }
-
-    @Override
-    public boolean shouldGenerateDecorations() { return true; }
-
-    @Override
-    public boolean shouldGenerateMobs() { return true; }
-
-    @Override
-    public boolean shouldGenerateStructures() { return true; }
+    @Override public boolean shouldGenerateNoise() { return false; }
+    @Override public boolean shouldGenerateSurface() { return false; }
+    @Override public boolean shouldGenerateCaves() { return false; }
+    @Override public boolean shouldGenerateDecorations() { return true; }
+    @Override public boolean shouldGenerateMobs() { return true; }
+    @Override public boolean shouldGenerateStructures() { return true; }
 
     @Override
     public List<BlockPopulator> getDefaultPopulators(org.bukkit.World world) {

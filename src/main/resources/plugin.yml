@@ -1,13 +1,13 @@
 name: kwokkuTerra
-version: 5.2.1
+version: 5.5.0
 main: com.kwokku.terra.KwokkuTerraPlugin
 api-version: '1.20'
 load: STARTUP
 author: kwokku
-description: kwokkuTerra v5.2.1 - Merged 1.0.0 + 5.0.0 terrain & biomes, luminous oceans, dense fractal forests, .terra structures, BetterEnd, fortified crystals, weak/strong bosses & full /kt commands.
+description: kwokkuTerra v5.5.0 - Lower ruin spawn rates, 50-item 1%-70% loot table, biome-altering structures, balanced plains/savanna trees, village/ruin .terra blueprints, BetterEnd, bosses & /kt commands.
 commands:
   kwokkuterra:
-    description: kwokkuTerra v5.2.1 world generation, biomes, teleport, End arena & boss commands
+    description: kwokkuTerra v5.5.0 world generation, biomes, teleport, End arena & boss commands
     aliases: [kt, terra]
     usage: /<command> <info|biome|locate|hud|create|tp|lang|reload|rebuildend|spawnboss>
 permissions:

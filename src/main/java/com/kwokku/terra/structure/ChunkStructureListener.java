@@ -52,29 +52,37 @@ public class ChunkStructureListener implements Listener {
         boolean allowBoss = plugin.getPluginConfig().isBossesEnabled() && plugin.getPluginConfig().isBossNaturalSpawn();
 
         if (env == World.Environment.NORMAL && plugin.getPluginConfig().isOverworldStructuresEnabled()) {
-            if (random.nextInt(26) == 0) {
+            double chance = plugin.getPluginConfig().getRuinSpawnChance();
+            if (random.nextDouble() < chance) {
                 int y = findOverworldSurface(world, cx, cz);
                 if (y > plugin.getPluginConfig().getSeaLevel() + 1 && y < 120) {
                     List<BlueprintLoader.Blueprint> list = blueprintLoader.getOverworldBlueprints();
                     if (!list.isEmpty()) {
                         BlueprintLoader.Blueprint chosen = list.get(random.nextInt(list.size()));
+                        boolean shiftBiome = plugin.getPluginConfig().isBiomeShiftingStructuresEnabled()
+                                && (chosen.name().startsWith("biome_") || random.nextInt(4) == 0);
                         BlueprintStructurePlacer.placeBlueprint(
                                 world, cx, y, cz, chosen, random,
                                 lootHelper, LootHelper.LootTier.OVERWORLD_RUIN,
-                                bossManager, allowBoss
+                                bossManager, allowBoss,
+                                shiftBiome, plugin.getPluginConfig().getBiomeShiftRadius()
                         );
                     }
                 }
             }
         } else if (env == World.Environment.NETHER && plugin.getPluginConfig().isNetherStructuresEnabled()) {
-            if (random.nextInt(28) == 0) {
+            if (random.nextDouble() < plugin.getPluginConfig().getNetherRuinSpawnChance()) {
                 int y = findNetherFloor(world, cx, cz);
                 if (y > 33 && y < 98) {
-                    BlueprintLoader.Blueprint bp = blueprintLoader.get("ne_obsidian_fort");
+                    boolean altar = plugin.getPluginConfig().isBiomeShiftingStructuresEnabled() && random.nextInt(3) == 0;
+                    BlueprintLoader.Blueprint bp = altar
+                            ? blueprintLoader.get("biome_crimson_altar")
+                            : blueprintLoader.get("ne_obsidian_fort");
                     BlueprintStructurePlacer.placeBlueprint(
                             world, cx, y, cz, bp, random,
                             lootHelper, LootHelper.LootTier.NETHER_RUIN,
-                            bossManager, allowBoss
+                            bossManager, allowBoss,
+                            altar, plugin.getPluginConfig().getBiomeShiftRadius()
                     );
                 }
             }
@@ -84,14 +92,15 @@ public class ChunkStructureListener implements Listener {
             }
             if (plugin.getPluginConfig().isEndStructuresEnabled()) {
                 double dist = Math.hypot(cx, cz);
-                if (dist > 340.0 && random.nextInt(26) == 0) {
+                if (dist > 340.0 && random.nextDouble() < plugin.getPluginConfig().getEndRuinSpawnChance()) {
                     int y = findEndSurface(world, cx, cz);
                     if (y > 26) {
                         BlueprintLoader.Blueprint bp = blueprintLoader.get("end_crystal_observatory");
                         BlueprintStructurePlacer.placeBlueprint(
                                 world, cx, y, cz, bp, random,
                                 lootHelper, LootHelper.LootTier.END_RUIN,
-                                bossManager, allowBoss
+                                bossManager, allowBoss,
+                                false, 0
                         );
                     }
                 }

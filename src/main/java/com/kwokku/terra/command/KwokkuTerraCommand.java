@@ -5,6 +5,7 @@ import com.kwokku.terra.boss.MobAndBossManager;
 import com.kwokku.terra.generator.EndGenerator;
 import com.kwokku.terra.generator.NetherGenerator;
 import com.kwokku.terra.generator.OverworldGenerator;
+import com.kwokku.terra.util.CompatUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -32,7 +33,6 @@ public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         String sub = args.length == 0 ? "info" : args[0].toLowerCase(Locale.ROOT);
 
-        // Player commands (kwokkuterra.use)
         if (sub.equals("info") || sub.equals("biome") || sub.equals("locate") || sub.equals("hud")) {
             if (!sender.hasPermission("kwokkuterra.use") && !sender.hasPermission("kwokkuterra.admin")) {
                 sender.sendMessage(plugin.getPluginConfig().msg("no-permission"));
@@ -45,6 +45,7 @@ public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
             Location loc = player.getLocation();
             World w = player.getWorld();
             Biome biome = w.getBiome(loc.getBlockX(), loc.getBlockY(), loc.getBlockZ());
+            String biomeName = CompatUtils.biomeKey(biome);
             String exotic = plugin.getClassicBiomeCatalog().describeExoticTag(biome, 0.0, 0.0, loc.getY());
 
             if (sub.equals("info")) {
@@ -53,12 +54,12 @@ public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
                         .replace("%x%", String.valueOf(loc.getBlockX()))
                         .replace("%y%", String.valueOf(loc.getBlockY()))
                         .replace("%z%", String.valueOf(loc.getBlockZ()))
-                        .replace("%biome%", biome.name()));
+                        .replace("%biome%", biomeName));
                 return true;
             }
             if (sub.equals("biome")) {
                 sender.sendMessage(plugin.getPluginConfig().msg("biome-desc")
-                        .replace("%biome%", biome.name())
+                        .replace("%biome%", biomeName)
                         .replace("%exotic%", exotic));
                 return true;
             }
@@ -91,7 +92,7 @@ public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
                     int tx = found.getBlockX(), ty = found.getBlockY(), tz = found.getBlockZ();
                     int dist = (int) Math.round(loc.distance(found));
                     sender.sendMessage(plugin.getPluginConfig().msg("locate-found")
-                            .replace("%target%", w.getBiome(tx, ty, tz).name())
+                            .replace("%target%", CompatUtils.biomeKey(w.getBiome(tx, ty, tz)))
                             .replace("%x%", String.valueOf(tx))
                             .replace("%y%", String.valueOf(ty))
                             .replace("%z%", String.valueOf(tz))
@@ -103,7 +104,6 @@ public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
             }
         }
 
-        // Admin commands (kwokkuterra.admin)
         if (!sender.hasPermission("kwokkuterra.admin")) {
             sender.sendMessage(plugin.getPluginConfig().msg("no-permission"));
             return true;
@@ -111,6 +111,7 @@ public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
 
         if (sub.equals("reload")) {
             plugin.getPluginConfig().reload();
+            plugin.getBlueprintLoader().loadAll();
             sender.sendMessage(plugin.getPluginConfig().msg("reloaded"));
             return true;
         }
@@ -252,7 +253,7 @@ public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
                     .replace("%x%", String.valueOf(loc.getBlockX()))
                     .replace("%y%", String.valueOf(loc.getBlockY()))
                     .replace("%z%", String.valueOf(loc.getBlockZ()))
-                    .replace("%biome%", biome.name()));
+                    .replace("%biome%", CompatUtils.biomeKey(biome)));
         } else {
             sender.sendMessage(plugin.getPluginConfig().msg("reloaded"));
         }
@@ -283,11 +284,10 @@ public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
         if (y <= world.getMinHeight() + 2) {
             y = 65;
         }
-        BlockFloorEnsure:
         for (int dy = -1; dy <= 1; dy++) {
             if (world.getBlockAt(x, y + dy, z).getType() == Material.WATER || world.getBlockAt(x, y + dy, z).getType() == Material.LAVA) {
                 world.getBlockAt(x, y + dy, z).setType(Material.COBBLESTONE, false);
-                break BlockFloorEnsure;
+                break;
             }
         }
         return new Location(world, x + 0.5, y + 1.0, z + 0.5);
@@ -308,7 +308,7 @@ public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
             return Bukkit.getWorlds().stream().map(World::getName).toList();
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("create")) {
-            return List.of("earth_v521");
+            return List.of("earth_v550");
         }
         if (args.length == 3 && args[0].equalsIgnoreCase("create")) {
             return List.of("overworld", "nether", "end");

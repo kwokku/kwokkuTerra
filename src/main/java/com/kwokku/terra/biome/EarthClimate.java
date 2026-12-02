@@ -3,12 +3,6 @@ package com.kwokku.terra.biome;
 import com.kwokku.terra.noise.FastNoise;
 import org.bukkit.block.Biome;
 
-/**
- * He thong khi hau & dia hinh gop 1.0.0 + 5.0.0 (ban 5.2.1):
- * - Tron vung mem mai giua bien sau, ran san ho lung linh, thung lung song,
- *   dat lien nhieu cay va vung nui cao.
- * - Vung dong bang co do doc thap giup Lang & cong trinh vanilla nam phang phiu, khong bi chim chon song.
- */
 public final class EarthClimate {
 
     private final FastNoise warpA;

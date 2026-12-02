@@ -4,6 +4,7 @@ import com.kwokku.terra.boss.MobAndBossManager;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.block.Biome;
 import org.bukkit.block.Block;
 import org.bukkit.entity.EntityType;
 
@@ -17,13 +18,55 @@ public final class BlueprintStructurePlacer {
     public static void placeBlueprint(World world, int centerX, int baseY, int centerZ,
                                       BlueprintLoader.Blueprint bp, Random random,
                                       LootHelper lootHelper, LootHelper.LootTier lootTier,
-                                      MobAndBossManager bossManager, boolean allowBoss) {
+                                      MobAndBossManager bossManager, boolean allowBoss,
+                                      boolean shiftBiome, int shiftRadius) {
         if (bp == null) return;
         if (baseY < world.getMinHeight() + 8 || baseY > world.getMaxHeight() - bp.layers().size() - 6) return;
 
         int rot = random.nextInt(4);
         int halfX = bp.sizeX() / 2;
         int halfZ = bp.sizeZ() / 2;
+
+        // Optional biome shift around special sanctuary/altar structures
+        if (shiftBiome && shiftRadius > 0) {
+            Biome targetBiome = switch (world.getEnvironment()) {
+                case NETHER -> Biome.CRIMSON_FOREST;
+                case THE_END -> Biome.END_HIGHLANDS;
+                default -> switch (bp.name()) {
+                    case "village_cherry_pagoda" -> Biome.CHERRY_GROVE;
+                    case "village_swamp_stilt_house" -> Biome.SWAMP;
+                    case "village_desert_market" -> Biome.DESERT;
+                    default -> Biome.LUSH_CAVES;
+                };
+            };
+            Material groundSwap = switch (world.getEnvironment()) {
+                case NETHER -> Material.CRIMSON_NYLIUM;
+                case THE_END -> Material.END_STONE;
+                default -> switch (bp.name()) {
+                    case "village_cherry_pagoda" -> Material.GRASS_BLOCK;
+                    case "village_swamp_stilt_house" -> Material.MUD;
+                    case "village_desert_market" -> Material.SAND;
+                    default -> Material.MOSS_BLOCK;
+                };
+            };
+
+            for (int dx = -shiftRadius; dx <= shiftRadius; dx++) {
+                for (int dz = -shiftRadius; dz <= shiftRadius; dz++) {
+                    if (dx * dx + dz * dz > shiftRadius * shiftRadius) continue;
+                    int bx = centerX + dx;
+                    int bz = centerZ + dz;
+                    world.setBiome(bx, baseY, bz, targetBiome);
+                    for (int dy = -2; dy <= 2; dy++) {
+                        Block b = world.getBlockAt(bx, baseY + dy, bz);
+                        Block up = world.getBlockAt(bx, baseY + dy + 1, bz);
+                        if (b.getType().isSolid() && b.getType() != Material.CHEST && b.getType() != Material.BARREL && up.getType().isAir()) {
+                            b.setType(groundSwap, false);
+                            break;
+                        }
+                    }
+                }
+            }
+        }
 
         for (int lx = 0; lx < bp.sizeX(); lx++) {
             for (int lz = 0; lz < bp.sizeZ(); lz++) {
@@ -76,7 +119,7 @@ public final class BlueprintStructurePlacer {
             world.spawnEntity(new Location(world, centerX + 1.5, baseY + 1.2, centerZ + 1.5), EntityType.SHULKER);
         }
 
-        if (allowBoss && random.nextInt(4) == 0) {
+        if (allowBoss && random.nextInt(5) == 0) {
             boolean strong = random.nextInt(3) == 0;
             MobAndBossManager.BossType bossType = switch (world.getEnvironment()) {
                 case NETHER -> strong ? MobAndBossManager.BossType.STRONG_NETHER : MobAndBossManager.BossType.WEAK_NETHER;

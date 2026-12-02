@@ -5,6 +5,7 @@ import com.kwokku.terra.biome.EarthBiomeProvider;
 import com.kwokku.terra.biome.EarthClimate;
 import com.kwokku.terra.noise.FastNoise;
 import com.kwokku.terra.populator.OverworldPopulator;
+import com.kwokku.terra.util.CompatUtils;
 import org.bukkit.HeightMap;
 import org.bukkit.Material;
 import org.bukkit.block.Biome;
@@ -129,6 +130,7 @@ public class OverworldGenerator extends ChunkGenerator {
                 }
 
                 Biome b = s.biome();
+                String bKey = CompatUtils.biomeKey(b);
                 Material subBlock = Material.DIRT;
                 Material topBlock = Material.GRASS_BLOCK;
 
@@ -140,28 +142,28 @@ public class OverworldGenerator extends ChunkGenerator {
                     };
                     subBlock = Material.CLAY;
                 } else if (surfaceY < seaLevel) {
-                    if (b == Biome.WARM_OCEAN && random.nextInt(6) == 0) {
+                    if (bKey.contains("WARM_OCEAN") && random.nextInt(6) == 0) {
                         topBlock = Material.CALCITE;
                         subBlock = Material.SANDSTONE;
                     } else {
                         topBlock = (surfaceY >= seaLevel - 4) ? Material.SAND : (random.nextInt(5) == 0 ? Material.CLAY : Material.GRAVEL);
                         subBlock = (surfaceY >= seaLevel - 5) ? Material.SANDSTONE : Material.STONE;
                     }
-                } else if (b == Biome.DESERT || b == Biome.BEACH || b == Biome.SNOWY_BEACH) {
+                } else if (bKey.contains("DESERT") || bKey.contains("BEACH")) {
                     topBlock = Material.SAND;
                     subBlock = Material.SANDSTONE;
-                } else if (b == Biome.BADLANDS) {
+                } else if (bKey.contains("BADLANDS")) {
                     topBlock = Material.RED_SAND;
                     subBlock = Material.TERRACOTTA;
                 } else if (slope >= 4 && surfaceY > seaLevel + 6) {
                     topBlock = (surfaceY > 118) ? Material.CALCITE : Material.STONE;
                     subBlock = Material.STONE;
-                } else if (surfaceY >= 130 || b == Biome.JAGGED_PEAKS) {
+                } else if (surfaceY >= 130 || bKey.contains("JAGGED_PEAKS")) {
                     topBlock = Material.SNOW_BLOCK;
                     subBlock = Material.PACKED_ICE;
-                } else if ((b == Biome.TAIGA || b == Biome.SNOWY_TAIGA) && s.detail() > 0.14) {
+                } else if (bKey.contains("TAIGA") && s.detail() > 0.14) {
                     topBlock = Material.PODZOL;
-                } else if (b == Biome.SWAMP && surfaceY <= seaLevel + 2 && s.detail() > 0.08) {
+                } else if (bKey.contains("SWAMP") && surfaceY <= seaLevel + 2 && s.detail() > 0.08) {
                     topBlock = Material.MUD;
                 }
 
@@ -172,49 +174,25 @@ public class OverworldGenerator extends ChunkGenerator {
 
                 if (surfaceY < seaLevel) {
                     for (int y = surfaceY + 1; y <= seaLevel; y++) {
-                        if (y == seaLevel && (b == Biome.FROZEN_OCEAN || b == Biome.FROZEN_RIVER)) {
+                        if (y == seaLevel && bKey.contains("FROZEN")) {
                             chunkData.setBlock(lx, y, lz, Material.ICE);
                         } else {
                             chunkData.setBlock(lx, y, lz, Material.WATER);
                         }
                     }
-                } else if ((b == Biome.SNOWY_PLAINS || b == Biome.SNOWY_TAIGA || b == Biome.SNOWY_SLOPES || b == Biome.SNOWY_BEACH || surfaceY >= 120)
-                        && surfaceY > seaLevel + 1 && surfaceY + 1 < maxY) {
+                } else if ((bKey.contains("SNOW") || surfaceY >= 120) && surfaceY > seaLevel + 1 && surfaceY + 1 < maxY) {
                     chunkData.setBlock(lx, surfaceY + 1, lz, Material.SNOW);
                 }
             }
         }
     }
 
-    @Override
-    public boolean shouldGenerateNoise() {
-        return false;
-    }
-
-    @Override
-    public boolean shouldGenerateSurface() {
-        return false;
-    }
-
-    @Override
-    public boolean shouldGenerateCaves() {
-        return true;
-    }
-
-    @Override
-    public boolean shouldGenerateDecorations() {
-        return true;
-    }
-
-    @Override
-    public boolean shouldGenerateMobs() {
-        return true;
-    }
-
-    @Override
-    public boolean shouldGenerateStructures() {
-        return true;
-    }
+    @Override public boolean shouldGenerateNoise() { return false; }
+    @Override public boolean shouldGenerateSurface() { return false; }
+    @Override public boolean shouldGenerateCaves() { return true; }
+    @Override public boolean shouldGenerateDecorations() { return true; }
+    @Override public boolean shouldGenerateMobs() { return true; }
+    @Override public boolean shouldGenerateStructures() { return true; }
 
     @Override
     public List<BlockPopulator> getDefaultPopulators(org.bukkit.World world) {

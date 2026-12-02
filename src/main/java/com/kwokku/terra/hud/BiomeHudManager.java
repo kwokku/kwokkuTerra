@@ -1,6 +1,7 @@
 package com.kwokku.terra.hud;
 
 import com.kwokku.terra.KwokkuTerraPlugin;
+import com.kwokku.terra.util.CompatUtils;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
@@ -54,10 +55,6 @@ public class BiomeHudManager implements Listener {
         }
     }
 
-    public boolean isEnabled(Player player) {
-        return hudEnabled.contains(player.getUniqueId());
-    }
-
     private void tickHud() {
         for (UUID id : hudEnabled) {
             Player p = Bukkit.getPlayer(id);
@@ -65,9 +62,10 @@ public class BiomeHudManager implements Listener {
             Location loc = p.getLocation();
             World w = p.getWorld();
             Biome biome = w.getBiome(loc.getBlockX(), loc.getBlockY(), loc.getBlockZ());
+            String biomeName = CompatUtils.biomeKey(biome);
             String exotic = plugin.getClassicBiomeCatalog().describeExoticTag(biome, 0.0, 0.0, loc.getY());
 
-            String actionText = ChatColor.AQUA + biome.name()
+            String actionText = ChatColor.AQUA + biomeName
                     + ChatColor.DARK_GRAY + " | "
                     + ChatColor.GOLD + exotic
                     + ChatColor.DARK_GRAY + " | "
@@ -77,9 +75,7 @@ public class BiomeHudManager implements Listener {
             Particle particle = switch (w.getEnvironment()) {
                 case NETHER -> Particle.FLAME;
                 case THE_END -> Particle.PORTAL;
-                default -> (biome == Biome.WARM_OCEAN || biome == Biome.OCEAN || biome == Biome.DEEP_OCEAN)
-                        ? Particle.BUBBLE
-                        : Particle.HAPPY_VILLAGER;
+                default -> (biomeName.contains("OCEAN")) ? Particle.BUBBLE : Particle.HAPPY_VILLAGER;
             };
             w.spawnParticle(particle, loc.clone().add(0, 1.3, 0), 4, 1.8, 0.8, 1.8, 0.02);
         }

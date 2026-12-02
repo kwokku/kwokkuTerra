@@ -4,11 +4,18 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.block.Biome;
 import org.bukkit.entity.LivingEntity;
+
+import java.util.Locale;
 
 public final class CompatUtils {
 
     private CompatUtils() {
+    }
+
+    public static String biomeKey(Biome biome) {
+        return biome.getKey().getKey().toUpperCase(Locale.ROOT);
     }
 
     public static Attribute resolveAttribute(String modernKey, String legacyKey) {

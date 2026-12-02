@@ -9,14 +9,20 @@ overworld:
   luminous-oceans: true
   dense-fractal-trees: true
   fractal-tree-density: 4
+  plains-tree-chance: 0.08
+  savanna-tree-chance: 0.22
   classic-biomes-merged: true
   rich-ores: true
   natural-caves: true
   custom-structures: true
+  ruin-spawn-chance: 0.015
+  biome-shifting-structures: true
+  biome-shift-radius: 9
   upgrade-vanilla-structures: true
 nether:
   enabled: true
   custom-structures: true
+  ruin-spawn-chance: 0.014
   upgrade-vanilla-structures: true
 end:
   enabled: true
@@ -25,6 +31,7 @@ end:
   dragon-supply-chests: true
   better-end-islands: true
   custom-structures: true
+  ruin-spawn-chance: 0.015
   upgrade-vanilla-structures: true
 mobs:
   strengthen-mobs: true

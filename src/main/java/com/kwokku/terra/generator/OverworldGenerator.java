@@ -2,6 +2,7 @@ package com.kwokku.terra.generator;
 
 import com.kwokku.terra.KwokkuTerraPlugin;
 import com.kwokku.terra.biome.EarthBiomeProvider;
+import com.kwokku.terra.biome.CustomBiome;
 import com.kwokku.terra.biome.EarthClimate;
 import com.kwokku.terra.noise.FastNoise;
 import com.kwokku.terra.populator.OverworldPopulator;
@@ -64,7 +65,9 @@ public class OverworldGenerator extends ChunkGenerator {
                 plugin.getPluginConfig().getMountainBoost(),
                 plugin.getPluginConfig().getDeepOceanDepth(),
                 plugin.getPluginConfig().isRiversEnabled(),
-                plugin.getPluginConfig().isClassicBiomesMerged()
+                plugin.getPluginConfig().isClassicBiomesMerged(),
+                plugin.getPluginConfig().isExoticBiomesEnabled(),
+                plugin.getPluginConfig().getExoticBiomeRarity()
         );
         int surfaceY = (int) Math.round(Math.max(worldInfo.getMinHeight() + 12, Math.min(worldInfo.getMaxHeight() - 20, s.height())));
         if (heightMap == HeightMap.WORLD_SURFACE || heightMap == HeightMap.WORLD_SURFACE_WG) {
@@ -87,6 +90,8 @@ public class OverworldGenerator extends ChunkGenerator {
         boolean mergeClassic100 = plugin.getPluginConfig().isClassicBiomesMerged();
         boolean naturalCaves = plugin.getPluginConfig().isNaturalCavesEnabled();
         boolean overhangs = plugin.getPluginConfig().isMountainOverhangsEnabled();
+        boolean exoticEnabled = plugin.getPluginConfig().isExoticBiomesEnabled();
+        double exoticRarity = plugin.getPluginConfig().getExoticBiomeRarity();
 
         EarthClimate.Sample[][] grid = new EarthClimate.Sample[16][16];
         int[][] heights = new int[16][16];
@@ -95,7 +100,7 @@ public class OverworldGenerator extends ChunkGenerator {
             int wx = (chunkX << 4) + lx;
             for (int lz = 0; lz < 16; lz++) {
                 int wz = (chunkZ << 4) + lz;
-                EarthClimate.Sample s = climate.sample(wx, wz, seaLevel, baseHeight, mountainBoost, deepOceanDepth, rivers, mergeClassic100);
+                EarthClimate.Sample s = climate.sample(wx, wz, seaLevel, baseHeight, mountainBoost, deepOceanDepth, rivers, mergeClassic100, exoticEnabled, exoticRarity);
                 grid[lx][lz] = s;
                 heights[lx][lz] = (int) Math.round(Math.max(minY + 12, Math.min(maxY - 20, s.height())));
             }
@@ -160,13 +165,45 @@ public class OverworldGenerator extends ChunkGenerator {
                 Material subBlock = Material.DIRT;
                 Material topBlock = Material.GRASS_BLOCK;
 
-                if (s.riverFactor() > 0.25 && surfaceY <= seaLevel) {
+                CustomBiome exotic = s.exoticBiome();
+                if (exotic != null && surfaceY >= seaLevel) {
+                    if (exotic == CustomBiome.CRIMSON_CANYONLANDS) {
+                        int band = Math.floorMod(surfaceY + (int) Math.round(strataShift), 7);
+                        topBlock = switch (band) {
+                            case 0 -> Material.RED_TERRACOTTA;
+                            case 1 -> Material.ORANGE_TERRACOTTA;
+                            case 2 -> Material.YELLOW_TERRACOTTA;
+                            case 3 -> Material.WHITE_TERRACOTTA;
+                            case 4 -> Material.RED_SAND;
+                            default -> Material.TERRACOTTA;
+                        };
+                        subBlock = Material.RED_SANDSTONE;
+                    } else if (exotic == CustomBiome.ASHEN_CALDERA) {
+                        topBlock = (random.nextInt(14) == 0 && slope <= 2) ? Material.MAGMA_BLOCK : exotic.getTopBlock();
+                        subBlock = (slope >= 3) ? exotic.getAccentBlock() : exotic.getSubBlock();
+                    } else if (exotic == CustomBiome.OBSIDIAN_RIFT) {
+                        topBlock = (random.nextInt(9) == 0) ? Material.CRYING_OBSIDIAN : (random.nextInt(5) == 0 ? exotic.getAccentBlock() : exotic.getTopBlock());
+                        subBlock = exotic.getSubBlock();
+                    } else if (exotic == CustomBiome.SALTFLAT_MIRAGE) {
+                        topBlock = (random.nextInt(5) == 0) ? Material.SMOOTH_QUARTZ : Material.CALCITE;
+                        subBlock = Material.SANDSTONE;
+                    } else if (exotic == CustomBiome.AETHER_SPIRES || exotic == CustomBiome.EMERALD_KARST) {
+                        topBlock = (slope >= 3) ? exotic.getAccentBlock() : exotic.getTopBlock();
+                        subBlock = exotic.getSubBlock();
+                    } else {
+                        topBlock = (slope >= 4) ? exotic.getAccentBlock() : exotic.getTopBlock();
+                        subBlock = exotic.getSubBlock();
+                    }
+                } else if (s.riverFactor() > 0.25 && surfaceY <= seaLevel) {
                     topBlock = switch (random.nextInt(4)) {
                         case 0 -> Material.CLAY;
                         case 1 -> Material.SAND;
                         default -> Material.GRAVEL;
                     };
                     subBlock = Material.CLAY;
+                } else if (surfaceY < seaLevel && exotic == CustomBiome.SALTFLAT_MIRAGE) {
+                    topBlock = Material.PRISMARINE;
+                    subBlock = Material.CALCITE;
                 } else if (surfaceY < seaLevel) {
                     if (bKey.contains("WARM_OCEAN") && random.nextInt(6) == 0) {
                         topBlock = Material.CALCITE;

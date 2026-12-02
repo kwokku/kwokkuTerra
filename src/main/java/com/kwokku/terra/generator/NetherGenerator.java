@@ -2,7 +2,10 @@ package com.kwokku.terra.generator;
 
 import com.kwokku.terra.KwokkuTerraPlugin;
 import com.kwokku.terra.noise.FastNoise;
+import com.kwokku.terra.biome.CustomBiome;
+import com.kwokku.terra.biome.KwokkuBiomeProvider;
 import com.kwokku.terra.populator.NetherPopulator;
+import org.bukkit.generator.BiomeProvider;
 import org.bukkit.Material;
 import org.bukkit.generator.BlockPopulator;
 import org.bukkit.generator.ChunkGenerator;
@@ -32,6 +35,11 @@ public class NetherGenerator extends ChunkGenerator {
             this.detailNoise = new FastNoise(seed + 2909L);
             this.cachedSeed = seed;
         }
+    }
+
+    @Override
+    public BiomeProvider getDefaultBiomeProvider(WorldInfo worldInfo) {
+        return new KwokkuBiomeProvider(CustomBiome.DimensionType.NETHER);
     }
 
     @Override

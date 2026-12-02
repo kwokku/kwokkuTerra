@@ -18,6 +18,8 @@ overworld:
   christmas-mode: true
   custom-sapling-growth: true
   classic-biomes-merged: true
+  exotic-biomes-enabled: true
+  exotic-biome-rarity: 0.30
   rich-ores: true
   natural-caves: true
   cave-decorations: true

@@ -2,6 +2,8 @@ package com.kwokku.terra.populator;
 
 import com.kwokku.terra.KwokkuTerraPlugin;
 import com.kwokku.terra.noise.FastNoise;
+import com.kwokku.terra.biome.BiomeSampler;
+import com.kwokku.terra.biome.CustomBiome;
 import com.kwokku.terra.tree.FractalTreeBuilder;
 import com.kwokku.terra.util.CompatUtils;
 import org.bukkit.Material;
@@ -50,6 +52,9 @@ public class OverworldPopulator extends BlockPopulator {
         }
         if (plugin.getPluginConfig().isMountainWaterfallsEnabled()) {
             tryPlaceMountainWaterfall(worldInfo, region, baseX, baseZ, random);
+        }
+        if (plugin.getPluginConfig().isExoticBiomesEnabled()) {
+            populateExoticBiomeFeatures(worldInfo, region, seaLevel, baseX, baseZ, random);
         }
 
         for (int i = 0; i < 8; i++) {
@@ -111,6 +116,10 @@ public class OverworldPopulator extends BlockPopulator {
                     if (t == 0 && random.nextDouble() < palmChance && surfY <= seaLevel + 4) {
                         FractalTreeBuilder.buildPalmTree(region, wx, surfY + 1, wz, random);
                     }
+                } else if (bKey.contains("CHERRY")) {
+                    if (t < 2) FractalTreeBuilder.buildGiantSakura(region, wx, surfY + 1, wz, random);
+                } else if (bKey.contains("WARPED")) {
+                    if (t < 2) FractalTreeBuilder.buildCrystalTree(region, wx, surfY + 1, wz, random);
                 } else if (bKey.contains("SNOWY_TAIGA")) {
                     if (christmas && t == 0 && random.nextInt(3) == 0) {
                         FractalTreeBuilder.buildChristmasSpruce(region, wx, surfY + 1, wz, random);
@@ -407,6 +416,113 @@ public class OverworldPopulator extends BlockPopulator {
         }
     }
 
+
+    private void populateExoticBiomeFeatures(WorldInfo info, LimitedRegion region, int seaLevel, int baseX, int baseZ, Random random) {
+        int cx = baseX + 8;
+        int cz = baseZ + 8;
+        if (!BiomeSampler.isExoticZone(info.getSeed(), cx, cz, plugin.getPluginConfig().getExoticBiomeRarity())) {
+            return;
+        }
+        CustomBiome cb = BiomeSampler.sampleOverworld(info.getSeed(), cx, cz);
+
+        for (int i = 0; i < 3; i++) {
+            int wx = baseX + 3 + random.nextInt(10);
+            int wz = baseZ + 3 + random.nextInt(10);
+            int surfY = findSurfaceY(region, info.getMaxHeight(), seaLevel, wx, wz);
+            if (surfY <= seaLevel + 1 || surfY > 175) continue;
+
+            switch (cb) {
+                case FROSTSPIRE_GLACIER -> {
+                    if (random.nextInt(2) == 0) {
+                        int h = 6 + random.nextInt(11);
+                        for (int dy = 1; dy <= h; dy++) {
+                            if (!region.isInRegion(wx, surfY + dy, wz)) break;
+                            Material ice = (dy > h - 3) ? Material.BLUE_ICE : Material.PACKED_ICE;
+                            region.setType(wx, surfY + dy, wz, ice);
+                            if (dy <= h / 2) {
+                                int[][] side = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+                                for (int[] s : side) {
+                                    if (region.isInRegion(wx + s[0], surfY + dy, wz + s[1]) && random.nextBoolean()) {
+                                        region.setType(wx + s[0], surfY + dy, wz + s[1], Material.PACKED_ICE);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                case LUMINOUS_CRYSTALWOOD -> {
+                    if (random.nextInt(2) == 0) {
+                        int h = 4 + random.nextInt(7);
+                        for (int dy = 1; dy <= h; dy++) {
+                            if (!region.isInRegion(wx, surfY + dy, wz)) break;
+                            region.setType(wx, surfY + dy, wz, dy == h ? Material.AMETHYST_CLUSTER : Material.AMETHYST_BLOCK);
+                        }
+                    } else if (i == 0) {
+                        FractalTreeBuilder.buildCrystalTree(region, wx, surfY + 1, wz, random);
+                    }
+                }
+                case SAKURA_HIGHLANDS -> {
+                    if (i == 0 && random.nextInt(2) == 0) {
+                        FractalTreeBuilder.buildGiantSakura(region, wx, surfY + 1, wz, random);
+                    } else if (region.isInRegion(wx, surfY + 1, wz) && region.getType(wx, surfY + 1, wz).isAir()
+                            && region.getType(wx, surfY, wz) == Material.GRASS_BLOCK) {
+                        region.setType(wx, surfY + 1, wz, Material.PINK_PETALS);
+                    }
+                }
+                case SALTFLAT_MIRAGE -> {
+                    // Ancient bleached bone-block ribs sticking out of the white salt flat
+                    if (i == 0 && random.nextInt(4) == 0) {
+                        for (int dy = 1; dy <= 5; dy++) {
+                            if (region.isInRegion(wx, surfY + dy, wz)) {
+                                region.setType(wx, surfY + dy, wz, Material.BONE_BLOCK);
+                            }
+                        }
+                        if (region.isInRegion(wx + 1, surfY + 5, wz)) region.setType(wx + 1, surfY + 5, wz, Material.BONE_BLOCK);
+                        if (region.isInRegion(wx + 2, surfY + 4, wz)) region.setType(wx + 2, surfY + 4, wz, Material.BONE_BLOCK);
+                    }
+                }
+                case OBSIDIAN_RIFT -> {
+                    if (random.nextInt(2) == 0) {
+                        int h = 3 + random.nextInt(6);
+                        for (int dy = 1; dy <= h; dy++) {
+                            if (region.isInRegion(wx, surfY + dy, wz)) {
+                                region.setType(wx, surfY + dy, wz, dy == h ? Material.CRYING_OBSIDIAN : Material.OBSIDIAN);
+                            }
+                        }
+                    } else if (region.isInRegion(wx, surfY + 1, wz) && region.getType(wx, surfY + 1, wz).isAir()) {
+                        region.setType(wx, surfY, wz, Material.SOUL_SOIL);
+                        region.setType(wx, surfY + 1, wz, Material.SOUL_FIRE);
+                    }
+                }
+                case ASHEN_CALDERA -> {
+                    if (i == 0 && random.nextInt(3) == 0) {
+                        int h = 3 + random.nextInt(5);
+                        for (int dy = 1; dy <= h; dy++) {
+                            if (region.isInRegion(wx, surfY + dy, wz)) {
+                                region.setType(wx, surfY + dy, wz, Material.POLISHED_BASALT);
+                            }
+                        }
+                        if (region.isInRegion(wx, surfY + h + 1, wz)) {
+                            region.setType(wx, surfY + h + 1, wz, Material.MAGMA_BLOCK);
+                        }
+                    }
+                }
+                case EMERALD_KARST, AETHER_SPIRES -> {
+                    if (region.isInRegion(wx, surfY + 1, wz) && region.getType(wx, surfY + 1, wz).isAir()) {
+                        region.setType(wx, surfY + 1, wz, random.nextBoolean() ? Material.FLOWERING_AZALEA : Material.AZALEA);
+                    }
+                }
+                case WHISPERING_MIRE -> {
+                    if (i == 0 && random.nextInt(2) == 0) {
+                        FractalTreeBuilder.buildSwampWillow(region, wx, surfY + 1, wz, random);
+                    }
+                }
+                default -> {
+                }
+            }
+        }
+    }
+
     private boolean isNaturalRock(Material m) {
         return m == Material.STONE || m == Material.DEEPSLATE || m == Material.TUFF;
     }
@@ -469,7 +585,7 @@ public class OverworldPopulator extends BlockPopulator {
             if (!region.isInRegion(x, y, z) || !region.isInRegion(x, y + 1, z)) continue;
             Material m = region.getType(x, y, z);
             Material above = region.getType(x, y + 1, z);
-            if ((m == Material.GRASS_BLOCK || m == Material.PODZOL || m == Material.MUD || m == Material.SNOW_BLOCK || m == Material.SAND)
+            if ((m == Material.GRASS_BLOCK || m == Material.PODZOL || m == Material.MUD || m == Material.SNOW_BLOCK || m == Material.SAND || m == Material.MOSS_BLOCK || m == Material.CALCITE || m == Material.BASALT || m == Material.DEEPSLATE)
                     && (above.isAir() || above == Material.SNOW)) {
                 return y;
             }

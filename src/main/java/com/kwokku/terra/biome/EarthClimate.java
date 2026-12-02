@@ -5,6 +5,7 @@ import org.bukkit.block.Biome;
 
 public final class EarthClimate {
 
+    private final long seed;
     private final FastNoise warpA;
     private final FastNoise warpB;
     private final FastNoise continentNoise;
@@ -21,6 +22,7 @@ public final class EarthClimate {
     private final FastNoise classic100Noise;
 
     public EarthClimate(long seed) {
+        this.seed = seed;
         this.warpA = new FastNoise(seed + 101L);
         this.warpB = new FastNoise(seed + 307L);
         this.continentNoise = new FastNoise(seed + 613L);
@@ -39,7 +41,12 @@ public final class EarthClimate {
 
     public Sample sample(double wx, double wz, int seaLevel, int baseHeight, int mountainBoost,
                          int deepOceanDepth, boolean rivers, boolean mergeClassic100) {
-        // Large-scale domain warp for sweeping tectonic mountain chains & organic valleys
+        return sample(wx, wz, seaLevel, baseHeight, mountainBoost, deepOceanDepth, rivers, mergeClassic100, true, 0.30);
+    }
+
+    public Sample sample(double wx, double wz, int seaLevel, int baseHeight, int mountainBoost,
+                         int deepOceanDepth, boolean rivers, boolean mergeClassic100,
+                         boolean exoticEnabled, double exoticRarity) {
         double wx1 = warpA.fbm2D(wx * 0.00062, wz * 0.00062, 3, 2.03, 0.5) * 165.0;
         double wz1 = warpA.fbm2D((wx + 13000.0) * 0.00062, (wz - 9000.0) * 0.00062, 3, 2.03, 0.5) * 165.0;
         double wx2 = warpB.fbm2D((wx + wx1) * 0.0021, (wz + wz1) * 0.0021, 2, 2.04, 0.5) * 32.0;
@@ -58,7 +65,6 @@ public final class EarthClimate {
         double humid = humidNoise.fbm2D(sx * 0.00056, sz * 0.00056, 3, 2.04, 0.5);
         double erosion = erosionNoise.fbm2D(sx * 0.00105, sz * 0.00105, 3, 2.05, 0.5);
 
-        // Sweeping mountain chains + sharp secondary ridges + jagged alpine spikes (Terralith style)
         double chain = mountainChainNoise.ridged2D(sx * 0.00085, sz * 0.00085, 4);
         double ridges = ridgeNoise.ridged2D(sx * 0.00195, sz * 0.00195, 4);
         double jagged = jaggedNoise.ridged2D(wx * 0.0046, wz * 0.0046, 3);
@@ -74,6 +80,7 @@ public final class EarthClimate {
         double height;
         boolean isOcean = cont < -0.12;
         boolean isBeach = cont >= -0.12 && cont < -0.095;
+        CustomBiome exoticBiome = null;
 
         if (isOcean) {
             double deepT = FastNoise.smoothstep(-0.56, -0.12, cont);
@@ -84,29 +91,23 @@ public final class EarthClimate {
             height = (seaLevel - 0.8) + beachT * 2.6 + detail * 0.45;
         } else {
             double inland = FastNoise.smoothstep(-0.095, 0.42, cont);
-
-            // Contrast factor: wide flat plains/valleys when erosion is high, towering ranges when erosion is low
             double flatFactor = FastNoise.smoothstep(0.08, 0.38, erosion);
             double rangeMask = FastNoise.smoothstep(-0.02, 0.32, cont)
                     * FastNoise.smoothstep(-0.22, 0.34, -erosion);
 
-            // Combine continental spine (chain) and sharp ridges for dramatic alpine massifs
             double rawPeak = Math.max(0.0, chain * 0.65 + ridges * 0.55 - 0.12);
             double shapedPeak = Math.pow(Math.min(1.45, rawPeak), 1.32);
             double alpineLift = shapedPeak * mountainBoost * rangeMask;
 
-            // High-altitude jaggedness kicks in only on towering peaks to carve razor crests
             double jaggedMask = FastNoise.smoothstep(45.0, 105.0, alpineLift);
             double jaggedLift = Math.pow(Math.max(0.0, jagged), 1.6) * 34.0 * jaggedMask;
 
-            // Terraced plateaus (stepped mesa/highland ledges) in mid-erosion zones
             double plateauMask = FastNoise.smoothstep(0.04, 0.34, cont)
                     * (1.0 - flatFactor * 0.7)
                     * FastNoise.smoothstep(0.18, 0.42, plateauVal);
             double plateauHeight = 0.0;
             if (plateauMask > 0.01) {
                 double rawP = plateauMask * 36.0;
-                // Smooth terracing step every ~12 blocks for realistic geological ledges
                 double step = 12.0;
                 double idx = Math.floor(rawP / step);
                 double frac = (rawP / step) - idx;
@@ -122,6 +123,12 @@ public final class EarthClimate {
                     + (mergeClassic100 ? classicWave * 3.2 * (1.0 - flatFactor * 0.6) : 0.0);
 
             height = baseHeight + inland * 9.0 + alpineLift + jaggedLift + plateauHeight + rolling + duneWave;
+
+            // Blend classic 10 Exotic Overworld Biomes cleanly on inland areas
+            if (exoticEnabled && cont >= -0.04 && BiomeSampler.isExoticZone(seed, wx, wz, exoticRarity)) {
+                exoticBiome = BiomeSampler.sampleOverworld(seed, (int) Math.floor(wx), (int) Math.floor(wz));
+                height = shapeExoticTerrain(exoticBiome, height, seaLevel, ridges, jagged, detail, sx, sz);
+            }
         }
 
         // Rivers & Deep Mountain Gorges
@@ -133,7 +140,6 @@ public final class EarthClimate {
             double channelWidth = 0.030;
             if (rVal < valleyWidth) {
                 double valleyT = 1.0 - FastNoise.smoothstep(channelWidth, valleyWidth, rVal);
-                // Steep gorge walls in mountains, gentle floodplains in lowlands
                 double gorgeCurve = inMountains ? Math.pow(valleyT, 1.85) : valleyT * 0.78;
                 height = FastNoise.lerp(height, Math.min(height, seaLevel + 2.0), gorgeCurve);
             }
@@ -141,11 +147,72 @@ public final class EarthClimate {
                 riverFactor = 1.0 - FastNoise.smoothstep(0.0, channelWidth, rVal);
                 double bed = seaLevel - 5.5 - detail * 1.0;
                 height = FastNoise.lerp(height, bed, riverFactor);
+                exoticBiome = null;
             }
         }
 
-        Biome biome = pickBiome(cont, temp, humid, height, seaLevel, riverFactor);
-        return new Sample(height, cont, temp, humid, riverFactor, detail, biome);
+        Biome biome = (exoticBiome != null && height < 155)
+                ? exoticBiome.getVanillaBiome()
+                : pickBiome(cont, temp, humid, height, seaLevel, riverFactor);
+        return new Sample(height, cont, temp, humid, riverFactor, detail, biome, exoticBiome);
+    }
+
+    private double shapeExoticTerrain(CustomBiome cb, double baseH, int seaLevel,
+                                      double ridges, double jagged, double detail, double sx, double sz) {
+        return switch (cb) {
+            case AETHER_SPIRES -> {
+                // Towering moss-capped stone pillars
+                double spire = Math.pow(Math.max(0.0, jagged), 2.1) * 58.0;
+                yield Math.max(baseH, seaLevel + 4.0 + spire + detail * 4.0);
+            }
+            case SAKURA_HIGHLANDS -> {
+                // Terraced blossom plateaus
+                double raw = Math.max(baseH, seaLevel + 14.0 + ridges * 30.0);
+                double rel = raw - seaLevel;
+                double step = 8.0;
+                double idx = Math.floor(rel / step);
+                double smooth = FastNoise.smoothstep(0.18, 0.82, (rel / step) - idx);
+                yield seaLevel + (idx + smooth) * step;
+            }
+            case SALTFLAT_MIRAGE -> {
+                // Blinding flat salt pan with shallow brine basins
+                double pan = seaLevel + 2.2 + detail * 0.7;
+                double brine = detailNoise.fbm2D(sx * 0.012, sz * 0.012, 2, 2.0, 0.5);
+                yield (brine < -0.22) ? (seaLevel - 2.0) : FastNoise.lerp(pan, baseH, 0.12);
+            }
+            case CRIMSON_CANYONLANDS -> {
+                // Multi-tiered terracotta canyons
+                double raw = Math.max(baseH + 10.0, seaLevel + 18.0 + ridges * 46.0);
+                double rel = raw - seaLevel;
+                double step = 10.0;
+                double idx = Math.floor(rel / step);
+                double smooth = FastNoise.smoothstep(0.12, 0.88, (rel / step) - idx);
+                yield seaLevel + (idx + smooth) * step;
+            }
+            case EMERALD_KARST -> {
+                // Sculpted limestone karst domes
+                double dome = Math.pow(Math.max(0.0, ridges), 1.25) * 44.0;
+                yield seaLevel + 3.0 + dome + detail * 2.5;
+            }
+            case WHISPERING_MIRE -> {
+                // Low misty marshland
+                yield FastNoise.lerp(seaLevel + 0.5 + detail * 3.2, baseH, 0.20);
+            }
+            case OBSIDIAN_RIFT -> {
+                // Tectonic scar dipping low in the middle with jagged obsidian rims
+                double riftVal = Math.abs(detailNoise.fbm2D(sx * 0.008, sz * 0.008, 2, 2.0, 0.5));
+                yield (riftVal < 0.08) ? (seaLevel - 8.0) : (baseH + Math.max(0.0, jagged) * 20.0);
+            }
+            case ASHEN_CALDERA -> {
+                // Volcanic basalt crater rim + ash basin
+                yield baseH + Math.pow(Math.max(0.0, ridges), 1.5) * 28.0;
+            }
+            case FROSTSPIRE_GLACIER -> {
+                // Glacial basin with sharp ice mountain rises
+                yield Math.max(baseH, seaLevel + 8.0 + Math.pow(Math.max(0.0, ridges), 1.4) * 42.0);
+            }
+            default -> baseH;
+        };
     }
 
     private Biome pickBiome(double cont, double temp, double humid, double height, int seaLevel, double riverFactor) {
@@ -161,7 +228,6 @@ public final class EarthClimate {
         if (cont < -0.095) {
             return temp < -0.24 ? Biome.SNOWY_BEACH : Biome.BEACH;
         }
-        // Majestic Alpine Mountain Biome Tiers
         if (height >= 165) {
             return temp < 0.08 ? Biome.FROZEN_PEAKS : Biome.JAGGED_PEAKS;
         }
@@ -210,7 +276,8 @@ public final class EarthClimate {
             double humidity,
             double riverFactor,
             double detail,
-            Biome biome
+            Biome biome,
+            CustomBiome exoticBiome
     ) {
     }
 }

@@ -364,6 +364,60 @@ public final class FractalTreeBuilder {
         }
     }
 
+
+    public static void buildGiantSakura(LimitedRegion region, int x, int y, int z, Random random) {
+        buildGiantSakura(fromRegion(region), x, y, z, random);
+    }
+
+    public static void buildGiantSakura(World world, int x, int y, int z, Random random) {
+        buildGiantSakura(fromWorld(world), x, y, z, random);
+    }
+
+    private static void buildGiantSakura(BlockSetter setter, int x, int y, int z, Random random) {
+        int height = 7 + random.nextInt(5);
+        placeRoots(setter, x, y, z, Material.CHERRY_LOG, random);
+        double leanX = (random.nextDouble() - 0.5) * 0.7;
+        double leanZ = (random.nextDouble() - 0.5) * 0.7;
+        int tx = x, tz = z;
+        for (int dy = 0; dy < height; dy++) {
+            tx = (int) Math.round(x + leanX * dy);
+            tz = (int) Math.round(z + leanZ * dy);
+            setter.set(tx, y + dy, tz, Material.CHERRY_LOG, false);
+        }
+        int[][] branches = {{2, 1}, {-2, 1}, {1, -2}, {-1, -2}};
+        for (int[] b : branches) {
+            int bx = tx + b[0];
+            int bz = tz + b[1];
+            setter.set(tx + Integer.signum(b[0]), y + height - 1, tz + Integer.signum(b[1]), Material.CHERRY_LOG, false);
+            setter.set(bx, y + height, bz, Material.CHERRY_LOG, false);
+            placeCanopyBlob(setter, bx, y + height + 1, bz, 3, 2, Material.CHERRY_LEAVES, Material.CHERRY_LEAVES, false, random);
+        }
+        placeCanopyBlob(setter, tx, y + height + 2, tz, 4, 2, Material.CHERRY_LEAVES, Material.FLOWERING_AZALEA_LEAVES, false, random);
+    }
+
+    public static void buildCrystalTree(LimitedRegion region, int x, int y, int z, Random random) {
+        buildCrystalTree(fromRegion(region), x, y, z, random);
+    }
+
+    public static void buildCrystalTree(World world, int x, int y, int z, Random random) {
+        buildCrystalTree(fromWorld(world), x, y, z, random);
+    }
+
+    private static void buildCrystalTree(BlockSetter setter, int x, int y, int z, Random random) {
+        int height = 8 + random.nextInt(5);
+        double leanX = (random.nextDouble() - 0.5) * 0.4;
+        double leanZ = (random.nextDouble() - 0.5) * 0.4;
+        int tx = x, tz = z;
+        for (int dy = 0; dy < height; dy++) {
+            tx = (int) Math.round(x + leanX * dy);
+            tz = (int) Math.round(z + leanZ * dy);
+            setter.set(tx, y + dy, tz, Material.WARPED_STEM, false);
+        }
+        placeCanopyBlob(setter, tx, y + height + 1, tz, 4, 2, Material.WARPED_WART_BLOCK, Material.AMETHYST_BLOCK, false, random);
+        setter.set(tx, y + height - 1, tz + 1, Material.SHROOMLIGHT, true);
+        setter.set(tx, y + height - 1, tz - 1, Material.PEARLESCENT_FROGLIGHT, true);
+    }
+
     private static void placeRoots(BlockSetter setter, int x, int y, int z, Material log, Random random) {
         int[][] roots = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
         for (int[] r : roots) {

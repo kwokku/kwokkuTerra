@@ -1,6 +1,8 @@
 package com.kwokku.terra.hud;
 
 import com.kwokku.terra.KwokkuTerraPlugin;
+import com.kwokku.terra.biome.BiomeSampler;
+import com.kwokku.terra.biome.CustomBiome;
 import com.kwokku.terra.util.CompatUtils;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.TextComponent;
@@ -55,7 +57,30 @@ public class BiomeHudManager implements Listener {
         }
     }
 
+    public CustomBiome resolveCustomBiomeAt(Location loc) {
+        World w = loc.getWorld();
+        if (w == null) return null;
+        int x = loc.getBlockX();
+        int z = loc.getBlockZ();
+        if (w.getEnvironment() == World.Environment.NETHER) {
+            return BiomeSampler.sampleNether(w.getSeed(), x, z);
+        }
+        if (w.getEnvironment() == World.Environment.THE_END) {
+            return BiomeSampler.sampleEnd(w.getSeed(), x, z);
+        }
+        if (plugin.getPluginConfig().isExoticBiomesEnabled()
+                && BiomeSampler.isExoticZone(w.getSeed(), x, z, plugin.getPluginConfig().getExoticBiomeRarity())) {
+            Biome b = w.getBiome(x, loc.getBlockY(), z);
+            String key = CompatUtils.biomeKey(b);
+            if (!key.contains("OCEAN") && !key.contains("BEACH") && !key.contains("RIVER")) {
+                return BiomeSampler.sampleOverworld(w.getSeed(), x, z);
+            }
+        }
+        return null;
+    }
+
     private void tickHud() {
+        boolean vi = plugin.getPluginConfig().isVietnamese();
         for (UUID id : hudEnabled) {
             Player p = Bukkit.getPlayer(id);
             if (p == null || !p.isOnline()) continue;
@@ -63,22 +88,36 @@ public class BiomeHudManager implements Listener {
             World w = p.getWorld();
             Biome biome = w.getBiome(loc.getBlockX(), loc.getBlockY(), loc.getBlockZ());
             String biomeName = CompatUtils.biomeKey(biome);
-            String exotic = plugin.getClassicBiomeCatalog().describeExoticTag(biome, 0.0, 0.0, loc.getY());
 
-            String actionText = ChatColor.AQUA + biomeName
-                    + ChatColor.DARK_GRAY + " | "
-                    + ChatColor.GOLD + exotic
-                    + ChatColor.DARK_GRAY + " | "
-                    + ChatColor.GRAY + "XYZ: " + loc.getBlockX() + ", " + loc.getBlockY() + ", " + loc.getBlockZ();
+            CustomBiome custom = resolveCustomBiomeAt(loc);
+            String actionText;
+            Particle particle;
+
+            if (custom != null) {
+                actionText = custom.getDisplayName(vi)
+                        + ChatColor.DARK_GRAY + " | "
+                        + ChatColor.GRAY + "XYZ: " + loc.getBlockX() + ", " + loc.getBlockY() + ", " + loc.getBlockZ();
+                particle = custom.getParticle();
+            } else {
+                String exotic = plugin.getClassicBiomeCatalog().describeExoticTag(biome, 0.0, 0.0, loc.getY());
+                actionText = ChatColor.AQUA + biomeName
+                        + ChatColor.DARK_GRAY + " | "
+                        + ChatColor.GOLD + exotic
+                        + ChatColor.DARK_GRAY + " | "
+                        + ChatColor.GRAY + "XYZ: " + loc.getBlockX() + ", " + loc.getBlockY() + ", " + loc.getBlockZ();
+                particle = switch (w.getEnvironment()) {
+                    case NETHER -> Particle.FLAME;
+                    case THE_END -> Particle.PORTAL;
+                    default -> (biomeName.contains("OCEAN")) ? Particle.BUBBLE
+                            : (biomeName.contains("SNOWY") ? Particle.SNOWFLAKE : Particle.HAPPY_VILLAGER);
+                };
+            }
+
             p.spigot().sendMessage(ChatMessageType.ACTION_BAR, new TextComponent(actionText));
-
-            Particle particle = switch (w.getEnvironment()) {
-                case NETHER -> Particle.FLAME;
-                case THE_END -> Particle.PORTAL;
-                default -> (biomeName.contains("OCEAN")) ? Particle.BUBBLE
-                        : (biomeName.contains("SNOWY") ? Particle.SNOWFLAKE : Particle.HAPPY_VILLAGER);
-            };
-            w.spawnParticle(particle, loc.clone().add(0, 1.3, 0), 4, 1.8, 0.8, 1.8, 0.02);
+            try {
+                w.spawnParticle(particle, loc.clone().add(0, 1.3, 0), 4, 1.8, 0.8, 1.8, 0.02);
+            } catch (Exception ignored) {
+            }
         }
     }
 }

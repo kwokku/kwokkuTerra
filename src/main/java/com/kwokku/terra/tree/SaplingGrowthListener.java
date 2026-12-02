@@ -74,6 +74,10 @@ public class SaplingGrowthListener implements Listener {
                     }
                     return;
                 }
+                if (spName.contains("CHERRY")) {
+                    FractalTreeBuilder.buildGiantSakura(world, x, y, z, rng);
+                    return;
+                }
                 if (spName.contains("BIRCH")) {
                     FractalTreeBuilder.buildTallBirch(world, x, y, z, rng);
                     return;

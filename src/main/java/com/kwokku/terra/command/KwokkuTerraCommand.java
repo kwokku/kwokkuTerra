@@ -1,7 +1,10 @@
 package com.kwokku.terra.command;
 
 import com.kwokku.terra.KwokkuTerraPlugin;
+import com.kwokku.terra.biome.BiomeSampler;
+import com.kwokku.terra.biome.CustomBiome;
 import com.kwokku.terra.boss.MobAndBossManager;
+import org.bukkit.ChatColor;
 import com.kwokku.terra.generator.EndGenerator;
 import com.kwokku.terra.generator.NetherGenerator;
 import com.kwokku.terra.generator.OverworldGenerator;
@@ -58,9 +61,15 @@ public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
                 return true;
             }
             if (sub.equals("biome")) {
-                sender.sendMessage(plugin.getPluginConfig().msg("biome-desc")
-                        .replace("%biome%", biomeName)
-                        .replace("%exotic%", exotic));
+                CustomBiome custom = plugin.getBiomeHudManager().resolveCustomBiomeAt(loc);
+                if (custom != null) {
+                    boolean vi = plugin.getPluginConfig().isVietnamese();
+                    sender.sendMessage(custom.getDisplayName(vi) + ChatColor.GRAY + " (" + custom.name() + "): " + ChatColor.WHITE + custom.getDescription(vi));
+                } else {
+                    sender.sendMessage(plugin.getPluginConfig().msg("biome-desc")
+                            .replace("%biome%", biomeName)
+                            .replace("%exotic%", exotic));
+                }
                 return true;
             }
             if (sub.equals("hud")) {
@@ -88,6 +97,24 @@ public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
                     return true;
                 }
                 if (target.equals("biome")) {
+                    if (args.length >= 3) {
+                        CustomBiome wanted = CustomBiome.matchById(args[2]);
+                        if (wanted != null) {
+                            Location found = findCustomBiome(player, wanted);
+                            if (found != null) {
+                                int tx = found.getBlockX(), ty = found.getBlockY(), tz = found.getBlockZ();
+                                int dist = (int) Math.round(Math.hypot(loc.getX() - tx, loc.getZ() - tz));
+                                boolean vi = plugin.getPluginConfig().isVietnamese();
+                                sender.sendMessage(plugin.getPluginConfig().msg("locate-found")
+                                        .replace("%target%", wanted.getDisplayName(vi))
+                                        .replace("%x%", String.valueOf(tx))
+                                        .replace("%y%", String.valueOf(ty))
+                                        .replace("%z%", String.valueOf(tz))
+                                        .replace("%dist%", String.valueOf(dist)));
+                                return true;
+                            }
+                        }
+                    }
                     Location found = findDifferentBiome(player, biome);
                     int tx = found.getBlockX(), ty = found.getBlockY(), tz = found.getBlockZ();
                     int dist = (int) Math.round(loc.distance(found));
@@ -261,6 +288,31 @@ public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
         return true;
     }
 
+    private Location findCustomBiome(Player player, CustomBiome target) {
+        World w = player.getWorld();
+        int ox = player.getLocation().getBlockX();
+        int oz = player.getLocation().getBlockZ();
+        double rarity = plugin.getPluginConfig().getExoticBiomeRarity();
+        long seed = w.getSeed();
+
+        for (int radius = 48; radius <= 4800; radius += 48) {
+            for (int angle = 0; angle < 16; angle++) {
+                double rad = (Math.PI * 2.0 * angle) / 16.0;
+                int px = ox + (int) Math.round(Math.cos(rad) * radius);
+                int pz = oz + (int) Math.round(Math.sin(rad) * radius);
+                if (target.getDimension() == CustomBiome.DimensionType.OVERWORLD) {
+                    if (!BiomeSampler.isExoticZone(seed, px, pz, rarity)) continue;
+                    if (BiomeSampler.sampleOverworld(seed, px, pz) == target) {
+                        return new Location(w, px + 0.5, 100.0, pz + 0.5);
+                    }
+                } else if (BiomeSampler.sample(target.getDimension(), seed, px, pz) == target) {
+                    return new Location(w, px + 0.5, 75.0, pz + 0.5);
+                }
+            }
+        }
+        return null;
+    }
+
     private Location findDifferentBiome(Player player, Biome current) {
         World w = player.getWorld();
         int ox = player.getLocation().getBlockX();
@@ -301,6 +353,9 @@ public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("locate")) {
             return List.of("sanctum", "biome");
+        }
+        if (args.length == 3 && args[0].equalsIgnoreCase("locate") && args[1].equalsIgnoreCase("biome")) {
+            return java.util.Arrays.stream(CustomBiome.values()).map(Enum::name).toList();
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("lang")) {
             return List.of("en", "vi");

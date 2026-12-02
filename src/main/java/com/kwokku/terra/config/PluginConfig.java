@@ -56,6 +56,9 @@ public class PluginConfig {
     public boolean isChristmasModeEnabled() { return plugin.getConfig().getBoolean("overworld.christmas-mode", true); }
     public boolean isCustomSaplingGrowthEnabled() { return plugin.getConfig().getBoolean("overworld.custom-sapling-growth", true); }
     public boolean isClassicBiomesMerged() { return plugin.getConfig().getBoolean("overworld.classic-biomes-merged", true); }
+    public boolean isExoticBiomesEnabled() { return plugin.getConfig().getBoolean("overworld.exotic-biomes-enabled", true); }
+    public double getExoticBiomeRarity() { return Math.max(0.0, Math.min(1.0, plugin.getConfig().getDouble("overworld.exotic-biome-rarity", 0.30))); }
+    public boolean isVietnamese() { return !"en".equalsIgnoreCase(plugin.getConfig().getString("language", "vi")); }
     public boolean isRichOresEnabled() { return plugin.getConfig().getBoolean("overworld.rich-ores", true); }
     public boolean isNaturalCavesEnabled() { return plugin.getConfig().getBoolean("overworld.natural-caves", true); }
     public boolean isCaveDecorationsEnabled() { return plugin.getConfig().getBoolean("overworld.cave-decorations", true); }

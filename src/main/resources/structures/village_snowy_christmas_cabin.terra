@@ -1,0 +1,71 @@
+# Cozy Snowy Christmas Cabin (7x7, 7 layers)
+LEGEND:
+.=AIR
+C=COBBLESTONE
+P=SPRUCE_PLANKS
+L=SPRUCE_LOG
+Y=YELLOW_STAINED_GLASS
+W=RED_WOOL
+G=GREEN_WOOL
+S=SNOW_BLOCK
+F=CAMPFIRE
+K=BRICKS
+T=LANTERN
+H=CHEST
+B=BARREL
+LAYER 0:
+C C C C C C C
+C P P P P P C
+C P P P P P C
+C P P P P P C
+C P P P P P C
+C P P P P P C
+C C C C C C C
+LAYER 1:
+L P Y . Y P L
+P W . . . K P
+Y . . . . B Y
+. . . . . H .
+Y . . . . K Y
+P G . . . P P
+L P Y P Y P L
+LAYER 2:
+L P Y . Y P L
+P . . . . K P
+Y . . . . . Y
+P . . . . . P
+Y . . . . K Y
+P . . . . . P
+L P Y P Y P L
+LAYER 3:
+L P P P P P L
+P . . T . K P
+P . . . . . P
+P . . . . . P
+P . . . . K P
+P . . . . . P
+L P P P P P L
+LAYER 4:
+S S S S S S S
+S P P P P K S
+S P P P P P S
+S P P P P P S
+S P P P P K S
+S P P P P P S
+S S S S S S S
+LAYER 5:
+. S S S S S .
+. S P P P K .
+. S P P P S .
+. S P P P S .
+. S P P P K .
+. S S S S S .
+. . . . . . .
+LAYER 6:
+. . S S S . .
+. . S S F . .
+. . S S S . .
+. . S S S . .
+. . S S K . .
+. . . . . . .
+. . . . . . .

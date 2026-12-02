@@ -313,19 +313,6 @@ public class MobAndBossManager implements Listener {
                 }
             }
         } else if (type == BossType.MINE_OVERSEER) {
-            boss = (LivingEntity) world.spawnEntity(loc, EntityType.WITHER_SKELETON);
-            EntityEquipment eq = boss.getEquipment();
-            if (eq != null) {
-                eq.setHelmet(enchanted(Material.GOLDEN_HELMET, Enchantment.PROTECTION, 4, Enchantment.UNBREAKING, 3));
-                eq.setChestplate(enchanted(Material.NETHERITE_CHESTPLATE, Enchantment.PROTECTION, 3, Enchantment.UNBREAKING, 3));
-                eq.setLeggings(enchanted(Material.DIAMOND_LEGGINGS, Enchantment.PROTECTION, 3, Enchantment.UNBREAKING, 3));
-                eq.setBoots(enchanted(Material.DIAMOND_BOOTS, Enchantment.PROTECTION, 3, Enchantment.UNBREAKING, 3));
-                eq.setItemInMainHand(enchanted(Material.DIAMOND_PICKAXE, Enchantment.SHARPNESS, 5, Enchantment.EFFICIENCY, 4));
-                clearDrops(eq);
-            }
-            boss.addPotionEffect(new PotionEffect(PotionEffectType.FIRE_RESISTANCE, Integer.MAX_VALUE, 0, false, false));
-            boss.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, Integer.MAX_VALUE, 0, false, false));
-        } else if (type == BossType.MINE_OVERSEER) {
             // Cave-in shockwave + Cave Spider ambush
             w.spawnParticle(Particle.CLOUD, loc.clone().add(0, 0.8, 0), 30, 2.5, 0.6, 2.5, 0.08);
             w.playSound(loc, Sound.BLOCK_STONE_BREAK, 1.4f, 0.6f);

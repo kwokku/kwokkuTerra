@@ -1,0 +1,41 @@
+# Biome-Shifting Lush Grove Sanctuary (7x7, 4 layers)
+LEGEND:
+.=AIR
+M=MOSS_BLOCK
+L=OAK_LOG
+A=FLOWERING_AZALEA_LEAVES
+G=GLOWSTONE
+T=LANTERN
+H=CHEST
+LAYER 0:
+M M M M M M M
+M M M M M M M
+M M M M M M M
+M M M G M M M
+M M M M M M M
+M M M M M M M
+M M M M M M M
+LAYER 1:
+L . . . . . L
+. . . . . . .
+. . . H . . .
+. . . . . . .
+. . . . . . .
+. . . . . . .
+L . . . . . L
+LAYER 2:
+A . . . . . A
+. . . . . . .
+. . . T . . .
+. . . . . . .
+. . . . . . .
+. . . . . . .
+A . . . . . A
+LAYER 3:
+. . . . . . .
+. . . . . . .
+. . . A . . .
+. . . . . . .
+. . . . . . .
+. . . . . . .
+. . . . . . .

@@ -1,0 +1,46 @@
+# Crumbling Mossy Aqueduct Arch (9x5, 6 layers)
+LEGEND:
+.=AIR
+M=MOSSY_STONE_BRICKS
+S=STONE_BRICKS
+C=CRACKED_STONE_BRICKS
+W=MOSSY_STONE_BRICK_WALL
+U=WATER
+H=CHEST
+T=LANTERN
+LAYER 0:
+M S M . . . M S M
+S M S . . . S M S
+M S M . H . M S M
+S M S . . . S M S
+M S M . . . M S M
+LAYER 1:
+M C M . . . M C M
+S . S . . . S . S
+M . M . . . M . M
+S . S . . . S . S
+M C M . . . M C M
+LAYER 2:
+M S M . . . M S M
+S . S . . . S . S
+M . M . . . M . M
+S . S . . . S . S
+M S M . . . M S M
+LAYER 3:
+M S M S . S M S M
+S . . . . . . . S
+M . . . T . . . M
+S . . . . . . . S
+M S M S . S M S M
+LAYER 4:
+M S M S C S M S M
+S M S M S M S M S
+M S M S M S M S M
+S M S M S M S M S
+M S M S C S M S M
+LAYER 5:
+W W W W W W W W W
+. U U U U U U U .
+. U U U U U U U .
+. U U U U U U U .
+W W W W W W W W W

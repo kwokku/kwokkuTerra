@@ -66,6 +66,9 @@ public class PluginConfig {
     public boolean isMineshaftHazardsEnabled() { return plugin.getConfig().getBoolean("overworld.mineshaft-hazards", true); }
     public boolean isMineshaftVaultsEnabled() { return plugin.getConfig().getBoolean("overworld.mineshaft-vaults", true); }
     public boolean isOverhaulRuinedPortalsEnabled() { return plugin.getConfig().getBoolean("overworld.overhaul-ruined-portals", true); }
+    public boolean isOverhaulDesertTemplesEnabled() { return plugin.getConfig().getBoolean("overworld.overhaul-desert-temples", true); }
+    public double getDesertTempleChance() { return Math.max(0.0, Math.min(0.05, plugin.getConfig().getDouble("overworld.desert-temple-chance", 0.0014))); }
+    public double getOceanRuinChance() { return Math.max(0.0, Math.min(0.05, plugin.getConfig().getDouble("overworld.ocean-ruin-chance", 0.0045))); }
     public double getVillageClusterChance() { return Math.max(0.0, Math.min(0.10, plugin.getConfig().getDouble("overworld.village-cluster-chance", 0.0032))); }
     public double getOutpostComplexChance() { return Math.max(0.0, Math.min(0.10, plugin.getConfig().getDouble("overworld.outpost-complex-chance", 0.0022))); }
     public boolean isOverworldStructuresEnabled() { return plugin.getConfig().getBoolean("overworld.custom-structures", true); }

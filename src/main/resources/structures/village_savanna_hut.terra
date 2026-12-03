@@ -1,52 +1,109 @@
-# Savanna Acacia & Terracotta Hut (7x7, 5 layers)
+# Pro-Builder Savanna Terracotta & Acacia Lodge (9x9, 8 layers - Protruding Pillars & Gable Roof)
 LEGEND:
 .=AIR
 T=ORANGE_TERRACOTTA
 Y=YELLOW_TERRACOTTA
+K=TERRACOTTA
 L=ACACIA_LOG
 P=ACACIA_PLANKS
-S=ACACIA_SLAB
-F=ACACIA_FENCE
+V=ACACIA_LEAVES[persistent=true]
+G=GLASS_PANE
 H=CHEST
 R=BARREL
-N=LANTERN
+N=LANTERN[hanging=true]
+D=ACACIA_DOOR[facing=south,half=lower]
+U=ACACIA_DOOR[facing=south,half=upper]
+2=ACACIA_STAIRS[facing=north,half=top]
+3=ACACIA_STAIRS[facing=east,half=top]
+4=ACACIA_STAIRS[facing=west,half=top]
+6=ACACIA_TRAPDOOR[facing=south,open=true]
+7=ACACIA_TRAPDOOR[facing=west,open=true]
+8=ACACIA_TRAPDOOR[facing=east,open=true]
+E=ACACIA_STAIRS[facing=east]
+W=ACACIA_STAIRS[facing=west]
+e=COBBLESTONE_STAIRS[facing=east]
+w=COBBLESTONE_STAIRS[facing=west]
+q=COBBLESTONE_STAIRS[facing=east,half=top]
+p=COBBLESTONE_STAIRS[facing=west,half=top]
+M=ACACIA_SLAB[type=bottom]
+Z=COBBLESTONE_SLAB[type=bottom]
 LAYER 0:
-L T T T T T L
-T P P P P P T
-T P P P P P T
-T P P P P P T
-T P P P P P T
-T P P P P P T
-L T T T T T L
+. . . . . . . . .
+. L . . . . . L .
+. . K T K T K . .
+. . T P P P T . .
+. . K P P P K . .
+. . T P P P T . .
+. . K T K T K . .
+. L . . . . . L .
+. . . . . . . . .
 LAYER 1:
-L T F . F T L
-T R . . . . T
-F . . . . . F
-. . . . . H T
-F . . . . . F
-T . . . . . T
-L T F T F T L
+. . . . . . . . .
+. L V . . . V L .
+. V K T D T K V .
+. . T R . . T . .
+. 3 K . . H K 4 .
+. . T . . . T . .
+. V K T K T K V .
+. L V . 2 . V L .
+. . . . . . . . .
 LAYER 2:
-L Y F . F Y L
-Y . . . . . Y
-F . . . . . F
-Y . . . . . Y
-F . . . . . F
-Y . . . . . Y
-L Y F Y F Y L
+. . . . . . . . .
+. L . . . . . L .
+. . Y T U T Y . .
+. 7 T . . . T 8 .
+. . G . . . G . .
+. 7 T . . . T 8 .
+. . Y T G T Y . .
+. L . 6 . 6 . L .
+. . . . . . . . .
 LAYER 3:
-S S S S S S S
-S P P P P P S
-S P . N . P S
-S P . . . P S
-S P . . . P S
-S P P P P P S
-S S S S S S S
+. . . . . . . . .
+. L . . N . . L .
+. . T Y T Y T . .
+. . Y . . . Y . .
+. . T . . . T . .
+. . Y . . . Y . .
+. . T Y T Y T . .
+. L . . . . . L .
+. . . . . . . . .
 LAYER 4:
-. . S S S . .
-. S P P P S .
-. S P P P S .
-. S P P P S .
-. S P P P S .
-. . S S S . .
-. . . . . . .
+e q . . . . . p w
+E L P P P P P L W
+E . T Y Y Y T . W
+E . Y . . . Y . W
+E . Y . N . Y . W
+E . Y . . . Y . W
+E . T Y Y Y T . W
+E L P P P P P L W
+e q . . . . . p w
+LAYER 5:
+. e q . . . p w .
+. E . . . . . W .
+. E Y T G T Y W .
+. E . . . . . W .
+. E . . . . . W .
+. E . . . . . W .
+. E Y T G T Y W .
+. E . . . . . W .
+. e q . . . p w .
+LAYER 6:
+. . e q . p w . .
+. . E . . . W . .
+. . E Y T Y W . .
+. . E . . . W . .
+. . E . . . W . .
+. . E . . . W . .
+. . E Y T Y W . .
+. . E . . . W . .
+. . e q . p w . .
+LAYER 7:
+. . . e L w . . .
+. . . E M W . . .
+. . . E M W . . .
+. . . E M W . . .
+. . . E M W . . .
+. . . E M W . . .
+. . . E M W . . .
+. . . E M W . . .
+. . . e Z w . . .

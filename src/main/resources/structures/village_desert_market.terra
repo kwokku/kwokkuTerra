@@ -1,43 +1,93 @@
-# Desert Village Sandstone Market (7x7, 4 layers)
+# Pro-Builder Desert Sandstone Pavilion & Market (9x9, 7 layers - Recessed Alcoves & Pitched Roof)
 LEGEND:
 .=AIR
 S=SMOOTH_SANDSTONE
 C=CUT_SANDSTONE
+A=SANDSTONE
 D=SANDSTONE_WALL
-T=LANTERN
+T=LANTERN[hanging=true]
 H=CHEST
 B=BARREL
 O=ORANGE_WOOL
 W=WHITE_WOOL
+2=SANDSTONE_STAIRS[facing=north,half=top]
+3=SANDSTONE_STAIRS[facing=east,half=top]
+4=SANDSTONE_STAIRS[facing=west,half=top]
+6=OAK_TRAPDOOR[facing=south,open=true]
+7=OAK_TRAPDOOR[facing=west,open=true]
+8=OAK_TRAPDOOR[facing=east,open=true]
+E=SANDSTONE_STAIRS[facing=east]
+X=SANDSTONE_STAIRS[facing=west]
+q=SANDSTONE_STAIRS[facing=east,half=top]
+p=SANDSTONE_STAIRS[facing=west,half=top]
+M=SMOOTH_SANDSTONE_SLAB[type=bottom]
 LAYER 0:
-C S C S C S C
-S S S S S S S
-C S S S S S C
-S S S S S S S
-C S S S S S C
-S S S S S S S
-C S C S C S C
+. . . . . . . . .
+. C . . . . . C .
+. . A S C S A . .
+. . S S S S S . .
+. . C S S S C . .
+. . S S S S S . .
+. . A S C S A . .
+. C . . . . . C .
+. . . . . . . . .
 LAYER 1:
-D . . . . . D
-. B . . . H .
-. . . . . . .
-. . . . . . .
-. . . . . . .
-. S . . . S .
-D . . . . . D
+. . . . . . . . .
+. C . . . . . C .
+. . S . . . S . .
+. . B . . . H . .
+. 3 A . . . A 4 .
+. . . . . . . . .
+. . S A C A S . .
+. C . . 2 . . C .
+. . . . . . . . .
 LAYER 2:
-D . . . . . D
-. . . . . . .
-. . . . . . .
-. . . . . . .
-. . . . . . .
-. . . . . . .
-D . . . . . D
+. . . . . . . . .
+. D . . . . . D .
+. . C . . . C . .
+. 7 . . . . . 8 .
+. . . . . . . . .
+. 7 . . . . . 8 .
+. . C S . S C . .
+. D . 6 . 6 . D .
+. . . . . . . . .
 LAYER 3:
-O W O W O W O
-W O W O W O W
-O W O W O W O
-W O T O W O W
-O W O W O W O
-W O W O W O W
-O W O W O W O
+. . . . . . . . .
+. D . . T . . D .
+. . C S C S C . .
+. . S . . . S . .
+. . C . . . C . .
+. . S . . . S . .
+. . C S C S C . .
+. D . . . . . D .
+. . . . . . . . .
+LAYER 4:
+E q . . . . . p X
+E C O W O W O C X
+E . W O W O W . X
+E . O . . . O . X
+E . W . T . W . X
+E . O . . . O . X
+E . W O W O W . X
+E C O W O W O C X
+E q . . . . . p X
+LAYER 5:
+. E q . . . p X .
+. E W O W O W X .
+. E O W O W O X .
+. E W O W O W X .
+. E O W O W O X .
+. E W O W O W X .
+. E O W O W O X .
+. E W O W O W X .
+. E q . . . p X .
+LAYER 6:
+. . E M M M X . .
+. . E M M M X . .
+. . E M M M X . .
+. . E M M M X . .
+. . E M M M X . .
+. . E M M M X . .
+. . E M M M X . .
+. . E M M M X . .
+. . E M M M X . .

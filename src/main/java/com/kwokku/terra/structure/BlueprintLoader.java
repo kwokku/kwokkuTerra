@@ -15,7 +15,15 @@ import java.util.Map;
 
 public class BlueprintLoader {
 
-    public record Blueprint(String name, int sizeX, int sizeZ, List<Material[][]> layers) {
+    public record BlockSpec(Material material, String blockDataString) {
+        public static final BlockSpec AIR = new BlockSpec(Material.AIR, null);
+
+        public boolean isAir() {
+            return material == null || material == Material.AIR;
+        }
+    }
+
+    public record Blueprint(String name, int sizeX, int sizeZ, List<BlockSpec[][]> layers) {
     }
 
     private final KwokkuTerraPlugin plugin;
@@ -68,7 +76,7 @@ public class BlueprintLoader {
     public List<Blueprint> getOverworldBlueprints() {
         List<Blueprint> list = new ArrayList<>();
         for (String key : List.of(
-                "ow_watchtower", "ow_sunken_chapel", "ow_ranger_camp", "ow_aqueduct_arch",
+                "ow_watchtower", "ow_sunken_chapel", "ow_ranger_camp",
                 "detail_road_shrine", "village_cherry_pagoda", "village_swamp_stilt_house",
                 "village_plains_library", "village_desert_market", "biome_lush_sanctuary"
         )) {
@@ -78,12 +86,28 @@ public class BlueprintLoader {
         return list;
     }
 
+    private BlockSpec parseSpec(String rawValue) {
+        String val = rawValue.trim();
+        int bracket = val.indexOf('[');
+        if (bracket > 0 && val.endsWith("]")) {
+            String matPart = val.substring(0, bracket).trim();
+            String propsPart = val.substring(bracket).trim().toLowerCase(Locale.ROOT);
+            Material mat = Material.matchMaterial(matPart.toUpperCase(Locale.ROOT));
+            if (mat == null) return null;
+            String dataStr = "minecraft:" + mat.getKey().getKey() + propsPart;
+            return new BlockSpec(mat, dataStr);
+        }
+        Material mat = Material.matchMaterial(val.toUpperCase(Locale.ROOT));
+        if (mat == null) return null;
+        return new BlockSpec(mat, null);
+    }
+
     private Blueprint parseResource(String resourcePath) {
         try (InputStream in = plugin.getResource(resourcePath)) {
             if (in == null) return null;
             BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
-            Map<Character, Material> legend = new HashMap<>();
-            legend.put('.', Material.AIR);
+            Map<Character, BlockSpec> legend = new HashMap<>();
+            legend.put('.', BlockSpec.AIR);
 
             List<List<String>> rawLayers = new ArrayList<>();
             List<String> currentLayer = null;
@@ -107,8 +131,8 @@ public class BlueprintLoader {
                 }
                 if (readingLegend && trimmed.length() >= 3 && trimmed.charAt(1) == '=') {
                     char sym = trimmed.charAt(0);
-                    Material mat = Material.matchMaterial(trimmed.substring(2).trim().toUpperCase(Locale.ROOT));
-                    if (mat != null) legend.put(sym, mat);
+                    BlockSpec spec = parseSpec(trimmed.substring(2));
+                    if (spec != null) legend.put(sym, spec);
                 } else if (currentLayer != null) {
                     currentLayer.add(trimmed.replace(" ", ""));
                 }
@@ -117,15 +141,15 @@ public class BlueprintLoader {
             if (rawLayers.isEmpty() || rawLayers.get(0).isEmpty()) return null;
             int sizeZ = rawLayers.get(0).size();
             int sizeX = rawLayers.get(0).get(0).length();
-            List<Material[][]> parsedLayers = new ArrayList<>();
+            List<BlockSpec[][]> parsedLayers = new ArrayList<>();
 
             for (List<String> layerRows : rawLayers) {
-                Material[][] grid = new Material[sizeX][sizeZ];
+                BlockSpec[][] grid = new BlockSpec[sizeX][sizeZ];
                 for (int z = 0; z < sizeZ; z++) {
                     String row = z < layerRows.size() ? layerRows.get(z) : "";
                     for (int x = 0; x < sizeX; x++) {
                         char ch = x < row.length() ? row.charAt(x) : '.';
-                        grid[x][z] = legend.getOrDefault(ch, Material.AIR);
+                        grid[x][z] = legend.getOrDefault(ch, BlockSpec.AIR);
                     }
                 }
                 parsedLayers.add(grid);

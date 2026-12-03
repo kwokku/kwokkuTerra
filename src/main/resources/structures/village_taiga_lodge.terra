@@ -1,61 +1,153 @@
-# Taiga Spruce Timber Lodge (9x7, 6 layers)
+# Pro-Builder Taiga Spruce Timber Lodge (11x11, 10 layers - Gable Roof, Stone Chimney & Protruding Pillars)
 LEGEND:
 .=AIR
 C=COBBLESTONE
 M=MOSSY_COBBLESTONE
+B=STONE_BRICKS
+A=ANDESITE
 P=SPRUCE_PLANKS
+S=STRIPPED_SPRUCE_LOG
 L=SPRUCE_LOG
-S=SPRUCE_SLAB
+V=SPRUCE_LEAVES[persistent=true]
 G=GLASS_PANE
 F=CAMPFIRE
 H=CHEST
 R=BARREL
-T=LANTERN
+T=LANTERN[hanging=true]
+W=COBBLESTONE_WALL
+D=SPRUCE_DOOR[facing=south,half=lower]
+U=SPRUCE_DOOR[facing=south,half=upper]
+2=SPRUCE_STAIRS[facing=north,half=top]
+3=SPRUCE_STAIRS[facing=east,half=top]
+4=SPRUCE_STAIRS[facing=west,half=top]
+6=DARK_OAK_TRAPDOOR[facing=south,open=true]
+7=DARK_OAK_TRAPDOOR[facing=west,open=true]
+8=DARK_OAK_TRAPDOOR[facing=east,open=true]
+E=DARK_OAK_STAIRS[facing=east]
+X=DARK_OAK_STAIRS[facing=west]
+e=COBBLESTONE_STAIRS[facing=east]
+w=COBBLESTONE_STAIRS[facing=west]
+q=COBBLESTONE_STAIRS[facing=east,half=top]
+p=COBBLESTONE_STAIRS[facing=west,half=top]
+K=DARK_OAK_SLAB[type=bottom]
+Z=COBBLESTONE_SLAB[type=bottom]
 LAYER 0:
-M C C C C C C C M
-C P P P P P P P C
-C P P P P P P P C
-C P P P P P P P C
-C P P P P P P P C
-C P P P P P P P C
-M C C C C C C C M
+. . . . . . . . . . .
+. L . . . . . . . L .
+. . M C B A C B M . .
+. . C P P P P P C . .
+. . B P P P P P B . .
+. . A P P P P P A . .
+. . C P P P P P C . .
+. . B P P P P P B . .
+. . M C B A C B M . .
+. L . . . . . . . L .
+. . . . . . . . . . .
 LAYER 1:
-L P G P P P G P L
-P R . . . . . C P
-G . . . . . . F G
-. . . . . . . C P
-G . . . . . . H G
-P . . . . . . R P
-L P G P P P G P L
+. . . . . . . . . . .
+. L V . . . . . V L .
+. V M C P D P C M V .
+. . C R . . C B C . .
+. . B . . . B F A . .
+. 3 A . . . C B B 4 .
+. . C . . . . H C . .
+. . B . . . . R A . .
+. V M C P P P C M V .
+. L V . . 2 . . V L .
+. . . . . . . . . . .
 LAYER 2:
-L P G P P P G P L
-P . . . . . . C P
-G . . . . . . . G
-. . . . . . . C P
-G . . . . . . . G
-P . . . . . . . P
-L P G P P P G P L
+. . . . . . . . . . .
+. L . . . . . . . L .
+. . P S P U P S P . .
+. . S . . . B C S . .
+. 7 P . . . C . P 8 .
+. . G . . . B C G . .
+. 7 P . . . . . P 8 .
+. . S . . . . . S . .
+. . P S P G P S P . .
+. L . . 6 . 6 . . L .
+. . . . . . . . . . .
 LAYER 3:
-L P P P P P P P L
-P . . T . . . C P
-P . . . . . . . P
-P . . . . . . C P
-P . . . . . . . P
-P . . . . . . . P
-L P P P P P P P L
+. . . . . . . . . . .
+. L . . . T . . . L .
+. . P P S P S P P . .
+. . P . . . C B P . .
+. . S . . . B C S . .
+. . P . . . . . P . .
+. . S . . . . . S . .
+. . P . . . . . P . .
+. . P P S P S P P . .
+. L . . . . . . . L .
+. . . . . . . . . . .
 LAYER 4:
-S S S S S S S S S
-S P P P P P P C S
-S P P P P P P P S
-S P P P P P P C S
-S P P P P P P P S
-S P P P P P P P S
-S S S S S S S S S
+e q . . . . . . . p w
+E L P P P P P P P L X
+E . P P P P P P P . X
+E . P . . . C B P . X
+E . P . . . B C P . X
+E . P . . T . . P . X
+E . P . . . . . P . X
+E . P . . . . . P . X
+E . P P P P P P P . X
+E L P P P P P P P L X
+e q . . . . . . . p w
 LAYER 5:
-. S S S S S S S .
-. S P P P P P C .
-. S P P P P P S .
-. S P P P P P C .
-. S P P P P P S .
-. S S S S S S S .
-. . . . . . . . .
+. e q . . . . . p w .
+. E . . . . . . . X .
+. E P S P P P S P X .
+. E . . . . C B . X .
+. E . . . . B C . X .
+. E . . . . . . . X .
+. E . . . . . . . X .
+. E . . . . . . . X .
+. E P S P P P S P X .
+. E . . . . . . . X .
+. e q . . . . . p w .
+LAYER 6:
+. . e q . . . p w . .
+. . E . . . . . X . .
+. . E P S G S P X . .
+. . E . . . C B X . .
+. . E . . . B C X . .
+. . E . . . . . X . .
+. . E . . . . . X . .
+. . E . . . . . X . .
+. . E P S G S P X . .
+. . E . . . . . X . .
+. . e q . . . p w . .
+LAYER 7:
+. . . e q . p w . . .
+. . . E . . . X . . .
+. . . E P S P X . . .
+. . . E . . C X . . .
+. . . E . . B X . . .
+. . . E . . . X . . .
+. . . E . . . X . . .
+. . . E . . . X . . .
+. . . E P S P X . . .
+. . . E . . . X . . .
+. . . e q . p w . . .
+LAYER 8:
+. . . . e C w . . . .
+. . . . E P X . . . .
+. . . . E P X . . . .
+. . . . E P B . . . .
+. . . . E P F . . . .
+. . . . E P X . . . .
+. . . . E P X . . . .
+. . . . E P X . . . .
+. . . . E P X . . . .
+. . . . E P X . . . .
+. . . . e C w . . . .
+LAYER 9:
+. . . . . Z . . . . .
+. . . . . K . . . . .
+. . . . . K . . . . .
+. . . . . K W . . . .
+. . . . . K . . . . .
+. . . . . K . . . . .
+. . . . . K . . . . .
+. . . . . K . . . . .
+. . . . . K . . . . .
+. . . . . K . . . . .
+. . . . . Z . . . . .

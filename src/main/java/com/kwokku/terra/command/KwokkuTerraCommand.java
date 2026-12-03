@@ -3,6 +3,7 @@ package com.kwokku.terra.command;
 import com.kwokku.terra.KwokkuTerraPlugin;
 import com.kwokku.terra.biome.BiomeSampler;
 import com.kwokku.terra.biome.CustomBiome;
+import com.kwokku.terra.biome.EarthClimate;
 import com.kwokku.terra.boss.MobAndBossManager;
 import com.kwokku.terra.generator.EndGenerator;
 import com.kwokku.terra.generator.NetherGenerator;
@@ -16,6 +17,8 @@ import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
 import org.bukkit.block.Biome;
@@ -25,11 +28,19 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
 public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
+
+    private static final List<String> COMMON_VANILLA_LAND_BIOMES = List.of(
+            "BADLANDS", "JAGGED_PEAKS", "STONY_PEAKS", "FROZEN_PEAKS",
+            "SNOWY_SLOPES", "GROVE", "MEADOW", "CHERRY_GROVE",
+            "DESERT", "SAVANNA", "JUNGLE", "SNOWY_TAIGA",
+            "SNOWY_PLAINS", "TAIGA", "SWAMP", "FOREST", "BIRCH_FOREST", "PLAINS"
+    );
 
     private final KwokkuTerraPlugin plugin;
 
@@ -89,31 +100,58 @@ public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
                     return true;
                 }
                 String target = args[1].toLowerCase(Locale.ROOT);
+                boolean vi = plugin.getPluginConfig().isVietnamese();
+
                 if (target.equals("sanctum")) {
                     int tx = 0, tz = 0;
-                    int ty = w.getHighestBlockYAt(tx, tz) + 1;
-                    int dist = (int) Math.round(Math.hypot(loc.getX() - tx, loc.getZ() - tz));
-                    sendClickableLocateMessage(player, "Sanctum", tx, ty, tz, dist);
+                    Location safe = findSafeLocation(w, tx, tz);
+                    int dist = (int) Math.round(Math.hypot(loc.getX() - safe.getX(), loc.getZ() - safe.getZ()));
+                    sendClickableLocateMessage(player, "Sanctum", safe.getBlockX(), safe.getBlockY(), safe.getBlockZ(), dist);
                     return true;
                 }
                 if (target.equals("biome")) {
                     if (args.length >= 3) {
-                        CustomBiome wanted = CustomBiome.matchById(args[2]);
-                        if (wanted != null) {
-                            Location found = findCustomBiome(player, wanted);
+                        String query = args[2];
+                        CustomBiome wantedCustom = CustomBiome.matchById(query);
+                        if (wantedCustom != null) {
+                            Location found = findCustomBiome(player, wantedCustom);
                             if (found != null) {
                                 int tx = found.getBlockX(), ty = found.getBlockY(), tz = found.getBlockZ();
                                 int dist = (int) Math.round(Math.hypot(loc.getX() - tx, loc.getZ() - tz));
-                                boolean vi = plugin.getPluginConfig().isVietnamese();
-                                sendClickableLocateMessage(player, wanted.getDisplayName(vi), tx, ty, tz, dist);
-                                return true;
+                                sendClickableLocateMessage(player, wantedCustom.getDisplayName(vi), tx, ty, tz, dist);
+                            } else {
+                                sender.sendMessage(ChatColor.RED + (vi
+                                        ? "Không tìm thấy biome " + wantedCustom.getDisplayName(true) + ChatColor.RED + " trên đất liền trong bán kính 12,000 block."
+                                        : "Could not find dry land for " + wantedCustom.getDisplayName(false) + ChatColor.RED + " within 12,000 blocks."));
                             }
+                            return true;
                         }
+
+                        Biome wantedVanilla = matchVanillaBiome(query);
+                        if (wantedVanilla != null) {
+                            Location found = findVanillaBiome(player, wantedVanilla);
+                            if (found != null) {
+                                int tx = found.getBlockX(), ty = found.getBlockY(), tz = found.getBlockZ();
+                                int dist = (int) Math.round(Math.hypot(loc.getX() - tx, loc.getZ() - tz));
+                                sendClickableLocateMessage(player, CompatUtils.biomeKey(wantedVanilla), tx, ty, tz, dist);
+                            } else {
+                                sender.sendMessage(ChatColor.RED + (vi
+                                        ? "Không tìm thấy biome " + CompatUtils.biomeKey(wantedVanilla) + " trên đất liền trong bán kính 12,000 block."
+                                        : "Could not find dry land for " + CompatUtils.biomeKey(wantedVanilla) + " within 12,000 blocks."));
+                            }
+                            return true;
+                        }
+
+                        sender.sendMessage(ChatColor.RED + (vi
+                                ? "Không nhận diện được tên biome: " + query
+                                : "Unknown biome name: " + query));
+                        return true;
                     }
+
                     Location found = findDifferentBiome(player, biome);
                     int tx = found.getBlockX(), ty = found.getBlockY(), tz = found.getBlockZ();
-                    int dist = (int) Math.round(loc.distance(found));
-                    sendClickableLocateMessage(player, CompatUtils.biomeKey(w.getBiome(tx, ty, tz)), tx, ty, tz, dist);
+                    int dist = (int) Math.round(Math.hypot(loc.getX() - tx, loc.getZ() - tz));
+                    sendClickableLocateMessage(player, CompatUtils.biomeKey(w.getBiome(tx, Math.max(w.getMinHeight() + 5, ty - 1), tz)), tx, ty, tz, dist);
                     return true;
                 }
                 sender.sendMessage(plugin.getPluginConfig().msg("locate-usage"));
@@ -260,6 +298,23 @@ public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
+        if (sub.equals("spawntemple")) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage(plugin.getPluginConfig().msg("player-only"));
+                return true;
+            }
+            Location loc = player.getLocation();
+            int gx = loc.getBlockX();
+            int gz = loc.getBlockZ();
+            int gy = Math.max(plugin.getPluginConfig().getSeaLevel() + 1, player.getWorld().getHighestBlockYAt(gx, gz));
+            plugin.getDesertTempleOverhaulManager().buildGrandEgyptianTemple(player.getWorld(), gx, gy, gz, new java.util.Random());
+            boolean vi = plugin.getPluginConfig().isVietnamese();
+            sender.sendMessage(ChatColor.GOLD + (vi
+                    ? "[kwokkuTerra] Đã xây dựng Quần thể Đền Ai Cập Cổ Đại (41x41) tại vị trí của bạn!"
+                    : "[kwokkuTerra] Built Grand Egyptian Temple Complex (41x41) at your location!"));
+            return true;
+        }
+
         if (sub.equals("spawnboss")) {
             if (!(sender instanceof Player player)) {
                 sender.sendMessage(plugin.getPluginConfig().msg("player-only"));
@@ -304,8 +359,8 @@ public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
     }
 
     /**
-     * Sends a clickable chat message where clicking the green [X, ~, Z] coordinates
-     * automatically teleports the player safely to that location!
+     * Sends a clickable chat message where clicking the green [X, Y, Z] coordinates
+     * automatically teleports the player safely onto verified dry ground.
      */
     private void sendClickableLocateMessage(Player player, String targetName, int tx, int ty, int tz, int dist) {
         boolean vi = plugin.getPluginConfig().isVietnamese();
@@ -313,11 +368,11 @@ public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
 
         TextComponent root = new TextComponent(TextComponent.fromLegacyText(head));
 
-        TextComponent coordBtn = new TextComponent(ChatColor.GREEN + "" + ChatColor.BOLD + "[" + tx + ", ~, " + tz + "]");
+        TextComponent coordBtn = new TextComponent(ChatColor.GREEN + "" + ChatColor.BOLD + "[" + tx + ", " + ty + ", " + tz + "]");
         coordBtn.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/kt tppos " + tx + " " + tz));
         String hoverMsg = vi
-                ? (ChatColor.AQUA + "Bấm để tự dịch chuyển tới " + ChatColor.YELLOW + tx + ", ~, " + tz)
-                : (ChatColor.AQUA + "Click to teleport to " + ChatColor.YELLOW + tx + ", ~, " + tz);
+                ? (ChatColor.AQUA + "Bấm để tự dịch chuyển tới " + ChatColor.YELLOW + tx + ", " + ty + ", " + tz)
+                : (ChatColor.AQUA + "Click to teleport to " + ChatColor.YELLOW + tx + ", " + ty + ", " + tz);
         coordBtn.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new Text(hoverMsg)));
 
         String distSuffix = vi
@@ -330,44 +385,288 @@ public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
         player.spigot().sendMessage(root);
     }
 
+    private Biome matchVanillaBiome(String input) {
+        if (input == null || input.isBlank()) return null;
+        String key = input.trim().toLowerCase(Locale.ROOT).replace("-", "_").replace(" ", "_");
+        return Registry.BIOME.get(NamespacedKey.minecraft(key));
+    }
+
+    private EarthClimate.Sample sampleClimate(World world, double x, double z) {
+        return EarthClimate.getForSeed(world.getSeed()).sample(
+                x, z,
+                plugin.getPluginConfig().getSeaLevel(),
+                plugin.getPluginConfig().getBaseHeight(),
+                plugin.getPluginConfig().getMountainBoost(),
+                plugin.getPluginConfig().getDeepOceanDepth(),
+                plugin.getPluginConfig().isRiversEnabled(),
+                plugin.getPluginConfig().isClassicBiomesMerged(),
+                plugin.getPluginConfig().isExoticBiomesEnabled(),
+                plugin.getPluginConfig().getExoticBiomeRarity()
+        );
+    }
+
+    /**
+     * Scans deeply for an Overworld CustomBiome interior strictly on dry continental land:
+     * 1. Pre-filters with EarthClimate (continentalness >= HIGHLAND_CONTINENTALNESS, riverFactor < 0.12, height > seaLevel + 2).
+     * 2. Walks inward from edge toward biome interior center (verifying neighboring points also belong to target biome).
+     * 3. Verifies actual terrain block at (X, Z) has highestY > 64 and ground is NOT WATER and NOT ICE.
+     */
     private Location findCustomBiome(Player player, CustomBiome target) {
         World w = player.getWorld();
         int ox = player.getLocation().getBlockX();
         int oz = player.getLocation().getBlockZ();
-        double rarity = plugin.getPluginConfig().getExoticBiomeRarity();
+        int seaLevel = plugin.getPluginConfig().getSeaLevel();
+        int minDryY = Math.max(64, seaLevel + 1);
         long seed = w.getSeed();
 
-        for (int radius = 48; radius <= 6400; radius += 48) {
-            for (int angle = 0; angle < 16; angle++) {
-                double rad = (Math.PI * 2.0 * angle) / 16.0;
-                int px = ox + (int) Math.round(Math.cos(rad) * radius);
-                int pz = oz + (int) Math.round(Math.sin(rad) * radius);
-                if (target.getDimension() == CustomBiome.DimensionType.OVERWORLD) {
-                    if (!BiomeSampler.isExoticZone(seed, px, pz, rarity)) continue;
-                    if (BiomeSampler.sampleOverworld(seed, px, pz) == target) {
-                        return new Location(w, px + 0.5, 100.0, pz + 0.5);
+        if (target.getDimension() != CustomBiome.DimensionType.OVERWORLD) {
+            for (int radius = 48; radius <= 6400; radius += 48) {
+                for (int angle = 0; angle < 20; angle++) {
+                    double rad = (Math.PI * 2.0 * angle) / 20.0;
+                    int px = ox + (int) Math.round(Math.cos(rad) * radius);
+                    int pz = oz + (int) Math.round(Math.sin(rad) * radius);
+                    if (BiomeSampler.sample(target.getDimension(), seed, px, pz) == target) {
+                        return findSafeLocation(w, px, pz);
                     }
-                } else if (BiomeSampler.sample(target.getDimension(), seed, px, pz) == target) {
-                    return new Location(w, px + 0.5, 75.0, pz + 0.5);
                 }
             }
+            return null;
+        }
+
+        if (!plugin.getPluginConfig().isExoticBiomesEnabled()) {
+            return null;
+        }
+
+        Location fallbackEdge = null;
+        int realChecks = 0;
+
+        for (int radius = 64; radius <= 12000; radius += 64) {
+            for (int angle = 0; angle < 24; angle++) {
+                double rad = (Math.PI * 2.0 * angle) / 24.0;
+                int px = ox + (int) Math.round(Math.cos(rad) * radius);
+                int pz = oz + (int) Math.round(Math.sin(rad) * radius);
+
+                EarthClimate.Sample s = sampleClimate(w, px, pz);
+                if (s.exoticBiome() != target) continue;
+                if (s.continentalness() < EarthClimate.HIGHLAND_CONTINENTALNESS) continue;
+                if (s.riverFactor() > 0.12) continue;
+                if (s.height() <= minDryY + 1) continue;
+
+                // Push scan deeper toward the interior center of the biome (away from shoreline edges)
+                int[] centered = nudgeIntoCustomBiomeCenter(w, target, px, pz, minDryY);
+                int cx = centered[0];
+                int cz = centered[1];
+                int interiorScore = centered[2];
+
+                // Guard chunk-load cost during deep scan
+                if (realChecks >= 45) continue;
+                realChecks++;
+
+                Location verified = verifyRealDrySurface(w, cx, cz, minDryY);
+                if (verified == null) continue;
+
+                if (interiorScore >= 3) {
+                    return verified;
+                }
+                if (fallbackEdge == null) {
+                    fallbackEdge = verified;
+                }
+            }
+            if (fallbackEdge != null && radius >= 2400) {
+                return fallbackEdge;
+            }
+        }
+        return fallbackEdge;
+    }
+
+    /**
+     * Scans for a vanilla biome (e.g., BADLANDS, JAGGED_PEAKS, STONY_PEAKS, DESERT) strictly
+     * inside dry interior land (unless the requested biome itself is an ocean/river/beach).
+     */
+    private Location findVanillaBiome(Player player, Biome target) {
+        World w = player.getWorld();
+        int ox = player.getLocation().getBlockX();
+        int oz = player.getLocation().getBlockZ();
+        int seaLevel = plugin.getPluginConfig().getSeaLevel();
+        int minDryY = Math.max(64, seaLevel + 1);
+
+        String targetKey = CompatUtils.biomeKey(target);
+        boolean isWaterBiome = targetKey.contains("OCEAN") || targetKey.contains("RIVER") || targetKey.contains("BEACH");
+        boolean isElevated = EarthClimate.isElevatedLandBiome(target, null);
+
+        Location fallbackEdge = null;
+        int realChecks = 0;
+
+        for (int radius = 64; radius <= 12000; radius += 64) {
+            for (int angle = 0; angle < 24; angle++) {
+                double rad = (Math.PI * 2.0 * angle) / 24.0;
+                int px = ox + (int) Math.round(Math.cos(rad) * radius);
+                int pz = oz + (int) Math.round(Math.sin(rad) * radius);
+
+                EarthClimate.Sample s = sampleClimate(w, px, pz);
+                if (s.biome() != target) continue;
+
+                if (!isWaterBiome) {
+                    double reqCont = isElevated ? EarthClimate.HIGHLAND_CONTINENTALNESS : EarthClimate.BEACH_CONTINENTALNESS;
+                    if (s.continentalness() < reqCont) continue;
+                    if (s.riverFactor() > 0.12) continue;
+                    if (s.height() <= (isElevated ? seaLevel + 10 : minDryY + 1)) continue;
+
+                    int[] centered = nudgeIntoVanillaBiomeCenter(w, target, px, pz, minDryY);
+                    int cx = centered[0];
+                    int cz = centered[1];
+                    int interiorScore = centered[2];
+
+                    if (realChecks >= 45) continue;
+                    realChecks++;
+
+                    Location verified = verifyRealDrySurface(w, cx, cz, minDryY);
+                    if (verified == null) continue;
+
+                    if (interiorScore >= 3) {
+                        return verified;
+                    }
+                    if (fallbackEdge == null) {
+                        fallbackEdge = verified;
+                    }
+                } else {
+                    return findSafeLocation(w, px, pz);
+                }
+            }
+            if (fallbackEdge != null && radius >= 2400) {
+                return fallbackEdge;
+            }
+        }
+        return fallbackEdge;
+    }
+
+    /**
+     * Checks 4 surrounding offsets (+/- 32 blocks) to push the coordinate from a biome border
+     * deeper into the heart of the biome, returning {bestX, bestZ, interiorMatchScore (0..4)}.
+     */
+    private int[] nudgeIntoCustomBiomeCenter(World w, CustomBiome target, int startX, int startZ, int minDryY) {
+        int cx = startX, cz = startZ;
+        int[][] dirs = {{32, 0}, {-32, 0}, {0, 32}, {0, -32}};
+        int score = 0;
+
+        for (int step = 0; step < 3; step++) {
+            score = 0;
+            int sumDx = 0, sumDz = 0;
+            for (int[] d : dirs) {
+                EarthClimate.Sample ns = sampleClimate(w, cx + d[0], cz + d[1]);
+                if (ns.exoticBiome() == target
+                        && ns.continentalness() >= EarthClimate.HIGHLAND_CONTINENTALNESS
+                        && ns.riverFactor() <= 0.12
+                        && ns.height() > minDryY + 1) {
+                    score++;
+                    sumDx += d[0];
+                    sumDz += d[1];
+                }
+            }
+            if (score >= 4 || (sumDx == 0 && sumDz == 0)) break;
+            int nextX = cx + Integer.signum(sumDx) * 24;
+            int nextZ = cz + Integer.signum(sumDz) * 24;
+            EarthClimate.Sample test = sampleClimate(w, nextX, nextZ);
+            if (test.exoticBiome() == target && test.continentalness() >= EarthClimate.HIGHLAND_CONTINENTALNESS && test.height() > minDryY + 1) {
+                cx = nextX;
+                cz = nextZ;
+            } else {
+                break;
+            }
+        }
+        return new int[]{cx, cz, score};
+    }
+
+    private int[] nudgeIntoVanillaBiomeCenter(World w, Biome target, int startX, int startZ, int minDryY) {
+        int cx = startX, cz = startZ;
+        int[][] dirs = {{32, 0}, {-32, 0}, {0, 32}, {0, -32}};
+        int score = 0;
+
+        for (int step = 0; step < 3; step++) {
+            score = 0;
+            int sumDx = 0, sumDz = 0;
+            for (int[] d : dirs) {
+                EarthClimate.Sample ns = sampleClimate(w, cx + d[0], cz + d[1]);
+                if (ns.biome() == target
+                        && ns.continentalness() >= EarthClimate.BEACH_CONTINENTALNESS
+                        && ns.riverFactor() <= 0.12
+                        && ns.height() > minDryY + 1) {
+                    score++;
+                    sumDx += d[0];
+                    sumDz += d[1];
+                }
+            }
+            if (score >= 4 || (sumDx == 0 && sumDz == 0)) break;
+            int nextX = cx + Integer.signum(sumDx) * 24;
+            int nextZ = cz + Integer.signum(sumDz) * 24;
+            EarthClimate.Sample test = sampleClimate(w, nextX, nextZ);
+            if (test.biome() == target && test.continentalness() >= EarthClimate.BEACH_CONTINENTALNESS && test.height() > minDryY + 1) {
+                cx = nextX;
+                cz = nextZ;
+            } else {
+                break;
+            }
+        }
+        return new int[]{cx, cz, score};
+    }
+
+    /**
+     * Real-world check at (x, z): loads the chunk and confirms that surface height > 64 (above sea level)
+     * and the standing block is solid dry ground (NOT WATER, NOT ICE, NOT LAVA).
+     */
+    private Location verifyRealDrySurface(World world, int x, int z, int minDryY) {
+        world.getChunkAt(x >> 4, z >> 4);
+        int[][] localOffsets = {{0, 0}, {4, 0}, {-4, 0}, {0, 4}, {0, -4}, {6, 6}, {-6, -6}};
+        for (int[] off : localOffsets) {
+            int cx = x + off[0];
+            int cz = z + off[1];
+            if ((cx >> 4) != (x >> 4) || (cz >> 4) != (z >> 4)) {
+                world.getChunkAt(cx >> 4, cz >> 4);
+            }
+            int highestY = world.getHighestBlockYAt(cx, cz);
+            if (highestY <= minDryY) continue;
+
+            Material ground = world.getBlockAt(cx, highestY, cz).getType();
+            if (!isDryStandingBlock(ground)) continue;
+
+            Material head1 = world.getBlockAt(cx, highestY + 1, cz).getType();
+            Material head2 = world.getBlockAt(cx, highestY + 2, cz).getType();
+            if (head1 == Material.WATER || head1 == Material.LAVA || head2 == Material.WATER || head2 == Material.LAVA) {
+                continue;
+            }
+            return new Location(world, cx + 0.5, highestY + 1.0, cz + 0.5);
         }
         return null;
+    }
+
+    private boolean isDryStandingBlock(Material mat) {
+        if (mat == null || !mat.isSolid()) return false;
+        return mat != Material.WATER
+                && mat != Material.ICE
+                && mat != Material.LAVA
+                && mat != Material.MAGMA_BLOCK
+                && mat != Material.POWDER_SNOW;
     }
 
     private Location findDifferentBiome(Player player, Biome current) {
         World w = player.getWorld();
         int ox = player.getLocation().getBlockX();
         int oz = player.getLocation().getBlockZ();
-        for (int radius = 48; radius <= 1800; radius += 48) {
+        int minDryY = Math.max(64, plugin.getPluginConfig().getSeaLevel() + 1);
+
+        for (int radius = 64; radius <= 2400; radius += 64) {
             int[][] probes = {
                     {ox + radius, oz}, {ox - radius, oz}, {ox, oz + radius}, {ox, oz - radius},
                     {ox + radius, oz + radius}, {ox - radius, oz - radius}, {ox + radius, oz - radius}, {ox - radius, oz + radius}
             };
             for (int[] p : probes) {
-                int y = Math.max(w.getMinHeight() + 5, w.getHighestBlockYAt(p[0], p[1]));
-                if (w.getBiome(p[0], y, p[1]) != current) {
-                    return new Location(w, p[0] + 0.5, y + 1.0, p[1] + 0.5);
+                EarthClimate.Sample s = sampleClimate(w, p[0], p[1]);
+                if (s.biome() == current) continue;
+                String bKey = CompatUtils.biomeKey(s.biome());
+                if (bKey.contains("OCEAN") || bKey.contains("RIVER")) continue;
+                Location dry = verifyRealDrySurface(w, p[0], p[1], minDryY);
+                if (dry != null) {
+                    return dry;
                 }
             }
         }
@@ -375,7 +674,6 @@ public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
     }
 
     private Location findSafeLocation(World world, int x, int z) {
-        // Ensure chunk is loaded before sampling exact surface Y
         world.getChunkAt(x >> 4, z >> 4);
         int y;
         if (world.getEnvironment() == World.Environment.NETHER) {
@@ -388,30 +686,53 @@ public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
                     break;
                 }
             }
-        } else {
-            y = world.getHighestBlockYAt(x, z);
-            if (y <= world.getMinHeight() + 2) {
-                y = 70;
+            return new Location(world, x + 0.5, y + 1.0, z + 0.5);
+        }
+
+        // First try to land on real dry ground (Y > 64, not WATER/ICE) at or near (x, z)
+        int minDryY = Math.max(64, plugin.getPluginConfig().getSeaLevel() + 1);
+        Location verified = verifyRealDrySurface(world, x, z, minDryY);
+        if (verified != null) {
+            return verified;
+        }
+
+        // Expand slightly in case player clicked right next to a pond/cliff edge
+        for (int r = 8; r <= 24; r += 8) {
+            int[][] ring = {{r, 0}, {-r, 0}, {0, r}, {0, -r}, {r, r}, {-r, -r}, {r, -r}, {-r, r}};
+            for (int[] d : ring) {
+                Location near = verifyRealDrySurface(world, x + d[0], z + d[1], minDryY);
+                if (near != null) {
+                    return near;
+                }
             }
         }
 
+        // Fallback only if player explicitly ran /kt tppos into open ocean or void
+        y = world.getHighestBlockYAt(x, z);
+        if (y <= world.getMinHeight() + 2) {
+            y = 70;
+        }
         Material feet = world.getBlockAt(x, y, z).getType();
         if (feet == Material.WATER || feet == Material.LAVA || feet.isAir()) {
             world.getBlockAt(x, y, z).setType(Material.COBBLESTONE, false);
         }
-        return new Location(world, x + 0.5, y + 1.1, z + 0.5);
+        return new Location(world, x + 0.5, y + 1.0, z + 0.5);
     }
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length == 1) {
-            return List.of("info", "biome", "locate", "hud", "create", "tp", "tppos", "lang", "reload", "rebuildend", "spawnboss");
+            return List.of("info", "biome", "locate", "hud", "create", "tp", "tppos", "lang", "reload", "rebuildend", "spawnboss", "spawntemple");
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("locate")) {
             return List.of("sanctum", "biome");
         }
         if (args.length == 3 && args[0].equalsIgnoreCase("locate") && args[1].equalsIgnoreCase("biome")) {
-            return Arrays.stream(CustomBiome.values()).map(Enum::name).toList();
+            List<String> suggestions = new ArrayList<>();
+            Arrays.stream(CustomBiome.values()).map(Enum::name).forEach(suggestions::add);
+            suggestions.addAll(COMMON_VANILLA_LAND_BIOMES);
+            String prefix = args[2].toUpperCase(Locale.ROOT);
+            return suggestions.stream().filter(s -> s.startsWith(prefix)).toList();
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("lang")) {
             return List.of("en", "vi");
@@ -420,7 +741,7 @@ public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
             return Bukkit.getWorlds().stream().map(World::getName).toList();
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("create")) {
-            return List.of("earth_v570");
+            return List.of("earth_v571");
         }
         if (args.length == 3 && args[0].equalsIgnoreCase("create")) {
             return List.of("overworld", "nether", "end");

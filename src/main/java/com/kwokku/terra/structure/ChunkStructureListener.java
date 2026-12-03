@@ -31,12 +31,14 @@ public class ChunkStructureListener implements Listener {
     private final EndArenaUpgrader endArenaUpgrader;
     private final MineshaftOverhaulManager mineshaftOverhaulManager;
     private final RuinedPortalOverhaulManager ruinedPortalOverhaulManager;
+    private final DesertTempleOverhaulManager desertTempleOverhaulManager;
 
     public ChunkStructureListener(KwokkuTerraPlugin plugin, BlueprintLoader blueprintLoader,
                                   LootHelper lootHelper, MobAndBossManager bossManager,
                                   EndArenaUpgrader endArenaUpgrader,
                                   MineshaftOverhaulManager mineshaftOverhaulManager,
-                                  RuinedPortalOverhaulManager ruinedPortalOverhaulManager) {
+                                  RuinedPortalOverhaulManager ruinedPortalOverhaulManager,
+                                  DesertTempleOverhaulManager desertTempleOverhaulManager) {
         this.plugin = plugin;
         this.blueprintLoader = blueprintLoader;
         this.lootHelper = lootHelper;
@@ -44,6 +46,7 @@ public class ChunkStructureListener implements Listener {
         this.endArenaUpgrader = endArenaUpgrader;
         this.mineshaftOverhaulManager = mineshaftOverhaulManager;
         this.ruinedPortalOverhaulManager = ruinedPortalOverhaulManager;
+        this.desertTempleOverhaulManager = desertTempleOverhaulManager;
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -53,25 +56,61 @@ public class ChunkStructureListener implements Listener {
         World.Environment env = world.getEnvironment();
         Random random = new Random(world.getSeed() ^ ((long) chunk.getX() * 341873128712L) ^ ((long) chunk.getZ() * 132897987541L));
 
+        int cx = (chunk.getX() << 4) + 8;
+        int cz = (chunk.getZ() << 4) + 8;
+        boolean replacedVanillaPyramid = false;
+
         if (env == World.Environment.NORMAL) {
             // 1. Overhaul & beautify Ruined Nether Portals first (marks their vanilla chests as protected!)
             ruinedPortalOverhaulManager.overhaulChunk(chunk, random);
-            // 2. Overhaul abandoned mineshafts (stealth traps + balanced scrap-heavy loot)
+            // 2. Overhaul abandoned mineshafts (stealth traps + balanced v5.7.1 loot)
             mineshaftOverhaulManager.overhaulChunk(chunk, random);
+            // 3. Detect & upgrade small vanilla Desert Pyramids into the Grand Egyptian Temple complex!
+            String centerBiomeKey = CompatUtils.biomeKey(world.getBiome(cx, plugin.getPluginConfig().getSeaLevel() + 4, cz));
+            if (centerBiomeKey.contains("DESERT")) {
+                replacedVanillaPyramid = desertTempleOverhaulManager.tryOverhaulVanillaPyramidInChunk(chunk, random);
+            }
         }
 
         // Only populate non-vanilla/empty custom containers; vanilla LootTables stay untouched
         populateAllContainersInChunk(chunk, env, random);
 
-        int cx = (chunk.getX() << 4) + 8;
-        int cz = (chunk.getZ() << 4) + 8;
         boolean allowBoss = plugin.getPluginConfig().isBossesEnabled() && plugin.getPluginConfig().isBossNaturalSpawn();
 
-        if (env == World.Environment.NORMAL && plugin.getPluginConfig().isOverworldStructuresEnabled()) {
+        if (env == World.Environment.NORMAL && plugin.getPluginConfig().isOverworldStructuresEnabled() && !replacedVanillaPyramid) {
+            int seaLevel = plugin.getPluginConfig().getSeaLevel();
+            String oceanCheckKey = CompatUtils.biomeKey(world.getBiome(cx, seaLevel - 4, cz));
+
+            // UNDERWATER SUNKEN OCEAN RUIN (ow_aqueduct_arch moved strictly underwater in OCEAN / DEEP_OCEAN at Y < 55!)
+            if (oceanCheckKey.equals("OCEAN") || oceanCheckKey.contains("DEEP_OCEAN")) {
+                if (random.nextDouble() < plugin.getPluginConfig().getOceanRuinChance()) {
+                    int floorY = findOceanFloor(world, cx, cz);
+                    if (floorY > world.getMinHeight() + 12 && floorY < 55) {
+                        BlueprintLoader.Blueprint sunken = blueprintLoader.get("ow_aqueduct_arch");
+                        if (sunken != null) {
+                            BlueprintStructurePlacer.placeBlueprint(
+                                    world, cx, floorY, cz, sunken, random,
+                                    lootHelper, LootHelper.LootTier.OVERWORLD_RUIN,
+                                    bossManager, false, false, 0
+                            );
+                        }
+                    }
+                }
+                return;
+            }
+
+            // SURFACE LAND STRUCTURES
             int y = findOverworldSurface(world, cx, cz);
-            if (y > plugin.getPluginConfig().getSeaLevel() + 1 && y < 145) {
+            if (y > seaLevel + 1 && y < 145) {
                 String bKey = CompatUtils.biomeKey(world.getBiome(cx, y, cz));
                 if (!bKey.contains("OCEAN") && !bKey.contains("RIVER")) {
+                    // Standalone Grand Egyptian Temple spawn in open Deserts
+                    if (bKey.contains("DESERT") && random.nextDouble() < plugin.getPluginConfig().getDesertTempleChance()) {
+                        if (desertTempleOverhaulManager.trySpawnStandaloneInDesert(world, cx, y - 1, cz, random)) {
+                            return;
+                        }
+                    }
+
                     double roll = random.nextDouble();
                     double villageCutoff = plugin.getPluginConfig().getVillageClusterChance();
                     double outpostCutoff = villageCutoff + plugin.getPluginConfig().getOutpostComplexChance();
@@ -168,7 +207,8 @@ public class ChunkStructureListener implements Listener {
             List<String> pool = List.of("ow_sunken_chapel", "ow_watchtower", "detail_road_shrine");
             return blueprintLoader.get(pool.get(random.nextInt(pool.size())));
         }
-        List<String> plainsPool = new ArrayList<>(List.of("village_plains_library", "ow_ranger_camp", "ow_aqueduct_arch", "detail_road_shrine"));
+        // NOTE: ow_aqueduct_arch has been permanently moved out of Plains and strictly placed underwater in Oceans (Y < 55)!
+        List<String> plainsPool = new ArrayList<>(List.of("village_plains_library", "ow_ranger_camp", "detail_road_shrine"));
         return blueprintLoader.get(plainsPool.get(random.nextInt(plainsPool.size())));
     }
 
@@ -194,7 +234,6 @@ public class ChunkStructureListener implements Listener {
     private void populateAllContainersInChunk(Chunk chunk, World.Environment env, Random random) {
         for (BlockState tile : chunk.getTileEntities()) {
             if (tile instanceof Chest chest) {
-                // Keep ALL vanilla structure chests (Ruined Portal, Buried Treasure, Village, Dungeon) untouched!
                 if (chest.getLootTable() != null) continue;
                 Block b = tile.getBlock();
                 LootHelper.LootTier tier = switch (env) {
@@ -205,6 +244,19 @@ public class ChunkStructureListener implements Listener {
                 lootHelper.populateContainerBlock(b, random, tier, true);
             }
         }
+    }
+
+    private int findOceanFloor(World world, int x, int z) {
+        int seaLevel = plugin.getPluginConfig().getSeaLevel();
+        for (int y = Math.min(54, seaLevel - 4); y > world.getMinHeight() + 10; y--) {
+            Material m = world.getBlockAt(x, y, z).getType();
+            Material above = world.getBlockAt(x, y + 1, z).getType();
+            if ((m == Material.SAND || m == Material.GRAVEL || m == Material.CLAY || m == Material.STONE || m == Material.SANDSTONE || m == Material.CALCITE)
+                    && above == Material.WATER) {
+                return y;
+            }
+        }
+        return -1;
     }
 
     private int findOverworldSurface(World world, int x, int z) {

@@ -27,6 +27,9 @@ overworld:
   mineshaft-hazards: true
   mineshaft-vaults: true
   overhaul-ruined-portals: true
+  overhaul-desert-temples: true
+  desert-temple-chance: 0.0014
+  ocean-ruin-chance: 0.0045
   custom-structures: true
   ruin-spawn-chance: 0.005
   village-cluster-chance: 0.0032

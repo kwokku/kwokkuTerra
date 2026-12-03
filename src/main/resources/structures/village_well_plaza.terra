@@ -1,39 +1,57 @@
-# Village Central Well & Cobble Plaza (7x7, 5 layers)
+# Pro-Builder Village Pointed-Roof Well Plaza (7x7, 7 layers - Cobble Walls, Fences & Spire Stairs Roof)
 LEGEND:
 .=AIR
 C=COBBLESTONE
+B=STONE_BRICKS
 M=MOSSY_COBBLESTONE
-G=GRAVEL
+A=ANDESITE
+P=DIRT_PATH
+D=COARSE_DIRT
 W=WATER
+K=COBBLESTONE_WALL
 F=OAK_FENCE
-S=OAK_SLAB
-T=LANTERN
-B=BELL
+V=OAK_LEAVES[persistent=true]
+T=LANTERN[hanging=true]
+Z=BELL
+N=SPRUCE_STAIRS[facing=south]
+S=SPRUCE_STAIRS[facing=north]
+E=SPRUCE_STAIRS[facing=east]
+X=SPRUCE_STAIRS[facing=west]
+R=SPRUCE_SLAB[type=bottom]
+Q=SPRUCE_PLANKS
 LAYER 0:
-G M G G G M G
-M C C C C C M
-G C W W W C G
-G C W W W C G
-G C W W W C G
-M C C C C C M
-G M G G G M G
+. P D C D P .
+P C B M B C P
+D B W W W B D
+C M W W W A C
+D B W W W B D
+P C A B C M P
+. P D C D P .
 LAYER 1:
 . . . . . . .
-. C C C C C .
-. C . . . C .
-. C . . . C .
-. C . . . C .
-. C C C C C .
+. C B A M C .
+. B . . . B .
+. A . . . M .
+. B . . . B .
+. M C B C A .
 . . . . . . .
 LAYER 2:
+. . . . . . .
+. K . . . K .
+. . . . . . .
+. . . . . . .
+. . . . . . .
+. K . Z . K .
+. . . . . . .
+LAYER 3:
 . . . . . . .
 . F . . . F .
 . . . . . . .
 . . . . . . .
 . . . . . . .
-. F . B . F .
+. F . . . F .
 . . . . . . .
-LAYER 3:
+LAYER 4:
 . . . . . . .
 . F . . . F .
 . . . . . . .
@@ -41,11 +59,19 @@ LAYER 3:
 . . . . . . .
 . F . . . F .
 . . . . . . .
-LAYER 4:
+LAYER 5:
+. N N N N N .
+E Q Q Q Q Q X
+E Q Q Q Q Q X
+E Q Q Q Q Q X
+E Q Q Q Q Q X
+E Q Q Q Q Q X
+. S S S S S .
+LAYER 6:
 . . . . . . .
-. S S S S S .
-. S S S S S .
-. S S S S S .
-. S S S S S .
-. S S S S S .
+. . N N N . .
+. . E R X . .
+. . E R X . .
+. . E R X . .
+. . S S S . .
 . . . . . . .

@@ -1,46 +1,89 @@
-# Crumbling Mossy Aqueduct Arch (9x5, 6 layers)
+# Sunken Ancient Ocean Temple Ruin (11x9, 7 layers - Underwater Only Y < 55)
 LEGEND:
 .=AIR
 M=MOSSY_STONE_BRICKS
-S=STONE_BRICKS
 C=CRACKED_STONE_BRICKS
+S=STONE_BRICKS
+P=PRISMARINE_BRICKS
+D=DARK_PRISMARINE
 W=MOSSY_STONE_BRICK_WALL
-U=WATER
+L=SEA_LANTERN
+G=MAGMA_BLOCK
 H=CHEST
-T=LANTERN
+K=KELP_PLANT
+k=KELP
+A=PRISMARINE_BRICK_STAIRS[facing=east]
+B=PRISMARINE_BRICK_STAIRS[facing=west]
+E=MOSSY_STONE_BRICK_STAIRS[facing=east,half=top]
+F=MOSSY_STONE_BRICK_STAIRS[facing=west,half=top]
+Q=MOSSY_STONE_BRICK_SLAB[type=bottom]
 LAYER 0:
-M S M . . . M S M
-S M S . . . S M S
-M S M . H . M S M
-S M S . . . S M S
-M S M . . . M S M
+. M C S P D P S C M .
+M P M C M G M C M P M
+C M S P G M G P S M C
+S C P M M P M M P C S
+P M G M P L P M G M P
+S C P M M P M M P C S
+C M S P G M G P S M C
+M P M C M G M C M P M
+. M C S P D P S C M .
 LAYER 1:
-M C M . . . M C M
-S . S . . . S . S
-M . M . . . M . M
-S . S . . . S . S
-M C M . . . M C M
+. M C . . . . . C M .
+M P W . . K . . W P M
+C . . . K . K . . . C
+. . . . . G . . . . .
+. K . G . H . G . K .
+. . . . . G . . . . .
+C . . . K . K . . . C
+M P W . . K . . W P M
+. M C . . . . . C M .
 LAYER 2:
-M S M . . . M S M
-S . S . . . S . S
-M . M . . . M . M
-S . S . . . S . S
-M S M . . . M S M
+. C M . . . . . M C .
+M D . . . K . . . D M
+. . . . k . k . . . .
+. . . . . . . . . . .
+. k . . . . . . . k .
+. . . . . . . . . . .
+. . . . k . k . . . .
+M D . . . K . . . D M
+. C M . . . . . M C .
 LAYER 3:
-M S M S . S M S M
-S . . . . . . . S
-M . . . T . . . M
-S . . . . . . . S
-M S M S . S M S M
+. M P . . . . . P M .
+C M . . . k . . . M C
+. . . . . . . . . . .
+. . . . . . . . . . .
+. . . . . . . . . . .
+. . . . . . . . . . .
+. . . . . . . . . . .
+C M . . . k . . . M C
+. M P . . . . . P M .
 LAYER 4:
-M S M S C S M S M
-S M S M S M S M S
-M S M S M S M S M
-S M S M S M S M S
-M S M S C S M S M
+. C M E . . . F M C .
+M P M . . . . . M P M
+. W . . . . . . . W .
+. . . . . . . . . . .
+. . . . . . . . . . .
+. . . . . . . . . . .
+. W . . . . . . . W .
+M P M . . . . . M P M
+. C M E . . . F M C .
 LAYER 5:
-W W W W W W W W W
-. U U U U U U U .
-. U U U U U U U .
-. U U U U U U U .
-W W W W W W W W W
+. M P C M L M C P M .
+. A C M P D P M C B .
+. . . . . . . . . . .
+. . . . . . . . . . .
+. . . . . . . . . . .
+. . . . . . . . . . .
+. . . . . . . . . . .
+. A C M P D P M C B .
+. M P C M L M C P M .
+LAYER 6:
+. . W . Q . Q . W . .
+. . . Q . . . Q . . .
+. . . . . . . . . . .
+. . . . . . . . . . .
+. . . . . . . . . . .
+. . . . . . . . . . .
+. . . . . . . . . . .
+. . . Q . . . Q . . .
+. . W . Q . Q . W . .

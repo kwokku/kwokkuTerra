@@ -1,29 +1,57 @@
-# Village Irrigated Crop Farm & Composter (7x5, 3 layers)
+# Pro-Builder Natural Village Farm Plot (9x9, 4 layers - Rounded Fence/Bush Border, Scarecrow & Barrels)
 LEGEND:
 .=AIR
-L=OAK_LOG
+G=GRASS_BLOCK
+D=COARSE_DIRT
+P=DIRT_PATH
 F=FARMLAND
 W=WATER
-C=WHEAT
-K=COMPOSTER
-P=OAK_FENCE
-Y=CARVED_PUMPKIN
+S=OAK_SLAB[type=top]
+C=WHEAT[age=7]
+V=OAK_LEAVES[persistent=true]
+N=OAK_FENCE
 H=HAY_BLOCK
+Y=CARVED_PUMPKIN[facing=south]
+R=BARREL
+K=COMPOSTER
+T=LANTERN
 LAYER 0:
-L L L L L L L
-L F F W F F L
-L F F W F F L
-L F F W F F L
-L L L L L L L
+. . G D G D G . .
+. G D F F F D G .
+G D F F W F F D G
+G F F F S F F F G
+P P F F W F F D G
+G F F F F F F F G
+G D F F W F F D G
+. G D F F F D G .
+. . G D G G . . .
 LAYER 1:
-K . . . . . H
-. C C . C C .
-. C C . C C P
-. C C . C C .
-. . . . . . H
+. . V N . N V . .
+. V R C C C K N .
+V . C C . C C . N
+N . C C . C C . V
+. . C C . C C . N
+N . C C . C C . V
+V . C C N C C . N
+. N H C C C R V .
+. . V N V N . . .
 LAYER 2:
-. . . . . . .
-. . . . . . .
-. . . . . . Y
-. . . . . . .
-. . . . . . .
+. . . . . . . . .
+. . . . . . . . .
+. . . . . . . . .
+. . . . . . . . .
+. . . . . . . . .
+. . . . . . . . .
+. . . N H N . . .
+. . . . . . . T .
+. . . . . . . . .
+LAYER 3:
+. . . . . . . . .
+. . . . . . . . .
+. . . . . . . . .
+. . . . . . . . .
+. . . . . . . . .
+. . . . . . . . .
+. . . . Y . . . .
+. . . . . . . . .
+. . . . . . . . .

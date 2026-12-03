@@ -1,50 +1,119 @@
-# Swamp Village Stilt House (7x7, 5 layers)
+# Pro-Builder Swamp Stilt House (9x9, 9 layers - Mangrove Stilts, Protruding Frame & Gable Roof)
 LEGEND:
 .=AIR
 M=MUD_BRICKS
+K=PACKED_MUD
 W=MANGROVE_PLANKS
 L=MANGROVE_LOG
 F=MANGROVE_FENCE
-T=LANTERN
+V=MANGROVE_LEAVES[persistent=true]
+G=GLASS_PANE
+T=LANTERN[hanging=true]
 H=CHEST
-B=BARREL
+R=BARREL
+D=MANGROVE_DOOR[facing=south,half=lower]
+U=MANGROVE_DOOR[facing=south,half=upper]
+2=MANGROVE_STAIRS[facing=north,half=top]
+3=MANGROVE_STAIRS[facing=east,half=top]
+4=MANGROVE_STAIRS[facing=west,half=top]
+6=MANGROVE_TRAPDOOR[facing=south,open=true]
+7=MANGROVE_TRAPDOOR[facing=west,open=true]
+8=MANGROVE_TRAPDOOR[facing=east,open=true]
+E=MANGROVE_STAIRS[facing=east]
+X=MANGROVE_STAIRS[facing=west]
+e=MUD_BRICK_STAIRS[facing=east]
+w=MUD_BRICK_STAIRS[facing=west]
+q=MUD_BRICK_STAIRS[facing=east,half=top]
+p=MUD_BRICK_STAIRS[facing=west,half=top]
+S=MANGROVE_SLAB[type=bottom]
+Z=MUD_BRICK_SLAB[type=bottom]
 LAYER 0:
-L . . . . . L
-. . . . . . .
-. . . . . . .
-. . . . . . .
-. . . . . . .
-. . . . . . .
-L . . . . . L
+. . . . . . . . .
+. L . . . . . L .
+. . L . . . L . .
+. . . . . . . . .
+. . . . . . . . .
+. . . . . . . . .
+. . L . . . L . .
+. L . . . . . L .
+. . . . . . . . .
 LAYER 1:
-M M M M M M M
-M W W W W W M
-M W W W W W M
-M W W W W W M
-M W W W W W M
-M W W W W W M
-M M M M M M M
+. . . . . . . . .
+. L . . . . . L .
+. . M K M K M . .
+. . K W W W K . .
+. . M W W W M . .
+. . K W W W K . .
+. . M K M K M . .
+. L . . . . . L .
+. . . . . . . . .
 LAYER 2:
-L . F . F . L
-. W . . . B .
-. . . . . H .
-. . . . . . .
-. F . . . F .
-. W . . . W .
-L . F . F . L
+. . . . . . . . .
+. L V . . . V L .
+. V M W D W M V .
+. . W R . . W . .
+. 3 M . . H M 4 .
+. . W . . . W . .
+. V M W M W M V .
+. L V . 2 . V L .
+. . . . . . . . .
 LAYER 3:
-W W W W W W W
-W L L L L L W
-W L . . . L W
-W L . T . L W
-W L . . . L W
-W L L L L L W
-W W W W W W W
+. . . . . . . . .
+. L . . . . . L .
+. . K W U W K . .
+. 7 W . . . W 8 .
+. . G . . . G . .
+. 7 W . . . W 8 .
+. . K W G W K . .
+. L . 6 . 6 . L .
+. . . . . . . . .
 LAYER 4:
-. M M M M M .
-. M W W W M .
-. M W . W M .
-. M W . W M .
-. M W . W M .
-. M W W W M .
-. M M M M M .
+. . . . . . . . .
+. L . . T . . L .
+. . M W M W M . .
+. . W . . . W . .
+. . M . . . M . .
+. . W . . . W . .
+. . M W M W M . .
+. L . . . . . L .
+. . . . . . . . .
+LAYER 5:
+e q . . . . . p w
+E L W W W W W L X
+E . M K K K M . X
+E . K . . . K . X
+E . K . T . K . X
+E . K . . . K . X
+E . M K K K M . X
+E L W W W W W L X
+e q . . . . . p w
+LAYER 6:
+. e q . . . p w .
+. E . . . . . X .
+. E K W G W K X .
+. E . . . . . X .
+. E . . . . . X .
+. E . . . . . X .
+. E K W G W K X .
+. E . . . . . X .
+. e q . . . p w .
+LAYER 7:
+. . e q . p w . .
+. . E . . . X . .
+. . E K W K X . .
+. . E . . . X . .
+. . E . . . X . .
+. . E . . . X . .
+. . E K W K X . .
+. . E . . . X . .
+. . e q . p w . .
+LAYER 8:
+. . . e Z w . . .
+. . . E S X . . .
+. . . E S X . . .
+. . . E S X . . .
+. . . E S X . . .
+. . . E S X . . .
+. . . E S X . . .
+. . . E S X . . .
+. . . e Z w . . .

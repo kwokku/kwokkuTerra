@@ -116,4 +116,24 @@ public final class BiomeSampler {
             default -> sampleOverworld(seed, x, z);
         };
     }
+
+    /**
+     * Land-locked Overworld exotic sampler that respects continentalness & sea level via EarthClimate.
+     * Returns null in oceans, beaches, rivers, or low submerged areas so land biomes never appear in water.
+     */
+    public static CustomBiome sampleOverworldSafe(long seed, int x, int z,
+                                                  int seaLevel, int baseHeight, int mountainBoost,
+                                                  int deepOceanDepth, boolean rivers, boolean mergeClassic100,
+                                                  boolean exoticEnabled, double exoticRarity) {
+        if (!exoticEnabled) return null;
+        EarthClimate.Sample s = EarthClimate.getForSeed(seed).sample(
+                x, z, seaLevel, baseHeight, mountainBoost, deepOceanDepth,
+                rivers, mergeClassic100, true, exoticRarity
+        );
+        if (s.continentalness() < EarthClimate.HIGHLAND_CONTINENTALNESS || s.height() <= seaLevel + 1.0 || s.riverFactor() > 0.15) {
+            return null;
+        }
+        return s.exoticBiome();
+    }
+
 }

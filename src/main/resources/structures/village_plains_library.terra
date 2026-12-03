@@ -1,51 +1,151 @@
-# Plains Village Timber Library (9x7, 5 layers)
+# Pro-Builder Plains Village Library (11x11, 10 layers - Gable Roof, Recessed Windows & Bookshelf Interior)
 LEGEND:
 .=AIR
 C=COBBLESTONE
+B=STONE_BRICKS
+A=ANDESITE
 O=OAK_PLANKS
+S=STRIPPED_OAK_LOG
 L=OAK_LOG
-K=BOOKSHELF
+V=OAK_LEAVES[persistent=true]
 G=GLASS_PANE
-T=LANTERN
+K=BOOKSHELF
+Y=LECTERN[facing=north]
 H=CHEST
-S=SPRUCE_STAIRS
+T=LANTERN[hanging=true]
+D=OAK_DOOR[facing=south,half=lower]
+U=OAK_DOOR[facing=south,half=upper]
+2=OAK_STAIRS[facing=north,half=top]
+3=OAK_STAIRS[facing=east,half=top]
+4=OAK_STAIRS[facing=west,half=top]
+6=SPRUCE_TRAPDOOR[facing=south,open=true]
+7=SPRUCE_TRAPDOOR[facing=west,open=true]
+8=SPRUCE_TRAPDOOR[facing=east,open=true]
+E=SPRUCE_STAIRS[facing=east]
+W=SPRUCE_STAIRS[facing=west]
+e=STONE_BRICK_STAIRS[facing=east]
+w=STONE_BRICK_STAIRS[facing=west]
+q=STONE_BRICK_STAIRS[facing=east,half=top]
+p=STONE_BRICK_STAIRS[facing=west,half=top]
+M=SPRUCE_SLAB[type=bottom]
+N=STONE_BRICK_SLAB[type=bottom]
 LAYER 0:
-C C C C C C C C C
-C O O O O O O O C
-C O O O O O O O C
-C O O O O O O O C
-C O O O O O O O C
-C O O O O O O O C
-C C C C C C C C C
+. . . . . . . . . . .
+. L . . . . . . . L .
+. . B C A B C A B . .
+. . C O O O O O C . .
+. . A O O O O O A . .
+. . B O O O O O B . .
+. . C O O O O O C . .
+. . A O O O O O A . .
+. . B C A B C A B . .
+. L . . . . . . . L .
+. . . . . . . . . . .
 LAYER 1:
-L . O . O . O . L
-. K . . . . K . .
-. K . . . . K . .
-. . . . . . . . H
-. G . . . . G . .
-. O . . . . O . .
-L . O . O . O . L
+. . . . . . . . . . .
+. L V . . . . . V L .
+. V B C O D O C B V .
+. . C K . . . K C . .
+. . A K . . . K A . .
+. 3 B . . Y . . B 4 .
+. . C K . . . K C . .
+. . A K . H . K A . .
+. V B C O O O C B V .
+. L V . . 2 . . V L .
+. . . . . . . . . . .
 LAYER 2:
-L . O . O . O . L
-. K . . . . K . .
-. . . . . . . . .
-. . . . . . . . .
-. G . . . . G . .
-. O . . . . O . .
-L . O . O . O . L
+. . . . . . . . . . .
+. L . . . . . . . L .
+. . S O G U G O S . .
+. . O K . . . K O . .
+. 7 S K . . . K S 8 .
+. . G . . . . . G . .
+. 7 S K . . . K S 8 .
+. . O K . . . K O . .
+. . S O G G G O S . .
+. L . 6 . . . 6 . L .
+. . . . . . . . . . .
 LAYER 3:
-S S S S S S S S S
-S L L L L L L L S
-S L O O O O O L S
-S L O T O O O L S
-S L O O O O O L S
-S L L L L L L L S
-S S S S S S S S S
+. . . . . . . . . . .
+. L . . . T . . . L .
+. . S O O O O O S . .
+. . O . . . . . O . .
+. . S . . . . . S . .
+. . O . . . . . O . .
+. . S . . . . . S . .
+. . O . . . . . O . .
+. . S O O O O O S . .
+. L . . . . . . . L .
+. . . . . . . . . . .
 LAYER 4:
-. S S S S S S S .
-. S L L L L L S .
-. S L . . . L S .
-. S L . . . L S .
-. S L . . . L S .
-. S L L L L L S .
-. S S S S S S S .
+e q . . . . . . . p w
+E L O O O O O O O L W
+E . S O O O O O S . W
+E . O . . . . . O . W
+E . O . . . . . O . W
+E . O . . T . . O . W
+E . O . . . . . O . W
+E . O . . . . . O . W
+E . S O O O O O S . W
+E L O O O O O O O L W
+e q . . . . . . . p w
+LAYER 5:
+. e q . . . . . p w .
+. E . . . . . . . W .
+. E O S O O O S O W .
+. E . . . . . . . W .
+. E . . . . . . . W .
+. E . . . . . . . W .
+. E . . . . . . . W .
+. E . . . . . . . W .
+. E O S O O O S O W .
+. E . . . . . . . W .
+. e q . . . . . p w .
+LAYER 6:
+. . e q . . . p w . .
+. . E . . . . . W . .
+. . E S O G O S W . .
+. . E . . . . . W . .
+. . E . . . . . W . .
+. . E . . . . . W . .
+. . E . . . . . W . .
+. . E . . . . . W . .
+. . E S O G O S W . .
+. . E . . . . . W . .
+. . e q . . . p w . .
+LAYER 7:
+. . . e q . p w . . .
+. . . E . . . W . . .
+. . . E O S O W . . .
+. . . E . . . W . . .
+. . . E . . . W . . .
+. . . E . . . W . . .
+. . . E . . . W . . .
+. . . E . . . W . . .
+. . . E O S O W . . .
+. . . E . . . W . . .
+. . . e q . p w . . .
+LAYER 8:
+. . . . e B w . . . .
+. . . . E O W . . . .
+. . . . E O W . . . .
+. . . . E O W . . . .
+. . . . E O W . . . .
+. . . . E O W . . . .
+. . . . E O W . . . .
+. . . . E O W . . . .
+. . . . E O W . . . .
+. . . . E O W . . . .
+. . . . e B w . . . .
+LAYER 9:
+. . . . . N . . . . .
+. . . . . M . . . . .
+. . . . . M . . . . .
+. . . . . M . . . . .
+. . . . . M . . . . .
+. . . . . M . . . . .
+. . . . . M . . . . .
+. . . . . M . . . . .
+. . . . . M . . . . .
+. . . . . M . . . . .
+. . . . . N . . . . .

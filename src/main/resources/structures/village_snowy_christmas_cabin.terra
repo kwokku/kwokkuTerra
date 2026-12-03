@@ -1,71 +1,153 @@
-# Cozy Snowy Christmas Cabin (7x7, 7 layers)
+# Pro-Builder Snowy Christmas Cabin (11x11, 10 layers - Steep Gable Roof, Brick Chimney & Festive Warmth)
 LEGEND:
 .=AIR
 C=COBBLESTONE
+B=STONE_BRICKS
 P=SPRUCE_PLANKS
 L=SPRUCE_LOG
-Y=YELLOW_STAINED_GLASS
+V=SPRUCE_LEAVES[persistent=true]
+Y=YELLOW_STAINED_GLASS_PANE
 W=RED_WOOL
 G=GREEN_WOOL
-S=SNOW_BLOCK
-F=CAMPFIRE
 K=BRICKS
-T=LANTERN
+F=CAMPFIRE
+T=LANTERN[hanging=true]
 H=CHEST
-B=BARREL
+R=BARREL
+S=SNOW
+D=SPRUCE_DOOR[facing=south,half=lower]
+U=SPRUCE_DOOR[facing=south,half=upper]
+2=SPRUCE_STAIRS[facing=north,half=top]
+3=SPRUCE_STAIRS[facing=east,half=top]
+4=SPRUCE_STAIRS[facing=west,half=top]
+6=SPRUCE_TRAPDOOR[facing=south,open=true]
+7=SPRUCE_TRAPDOOR[facing=west,open=true]
+8=SPRUCE_TRAPDOOR[facing=east,open=true]
+E=SPRUCE_STAIRS[facing=east]
+X=SPRUCE_STAIRS[facing=west]
+e=STONE_BRICK_STAIRS[facing=east]
+w=STONE_BRICK_STAIRS[facing=west]
+q=STONE_BRICK_STAIRS[facing=east,half=top]
+p=STONE_BRICK_STAIRS[facing=west,half=top]
+M=SPRUCE_SLAB[type=bottom]
+N=STONE_BRICK_SLAB[type=bottom]
 LAYER 0:
-C C C C C C C
-C P P P P P C
-C P P P P P C
-C P P P P P C
-C P P P P P C
-C P P P P P C
-C C C C C C C
+. . . . . . . . . . .
+. L . . . . . . . L .
+. . C B C B C B C . .
+. . B P P P P P B . .
+. . C P P P P P C . .
+. . B P P P P P B . .
+. . C P P P P P C . .
+. . B P P P P P B . .
+. . C B C B C B C . .
+. L . . . . . . . L .
+. . . . . . . . . . .
 LAYER 1:
-L P Y . Y P L
-P W . . . K P
-Y . . . . B Y
-. . . . . H .
-Y . . . . K Y
-P G . . . P P
-L P Y P Y P L
+. . . . . . . . . . .
+. L V . . . . . V L .
+. V C B P D P B C V .
+. . B W . . . K B . .
+. . C . . . . R C . .
+. 3 B . . . . H B 4 .
+. . C . . . . K C . .
+. . B G . . . . B . .
+. V C B P P P B C V .
+. L V . . 2 . . V L .
+. . . . . . . . . . .
 LAYER 2:
-L P Y . Y P L
-P . . . . K P
-Y . . . . . Y
-P . . . . . P
-Y . . . . K Y
-P . . . . . P
-L P Y P Y P L
+. . . . . . . . . . .
+. L . . . . . . . L .
+. . P P Y U Y P P . .
+. . P . . . . K P . .
+. 7 P . . . . . P 8 .
+. . Y . . . . . Y . .
+. 7 P . . . . K P 8 .
+. . P . . . . . P . .
+. . P P Y Y Y P P . .
+. L . 6 . . . 6 . L .
+. . . . . . . . . . .
 LAYER 3:
-L P P P P P L
-P . . T . K P
-P . . . . . P
-P . . . . . P
-P . . . . K P
-P . . . . . P
-L P P P P P L
+. . . . . . . . . . .
+. L . . . T . . . L .
+. . P P P P P P P . .
+. . P . . . . K P . .
+. . P . . . . . P . .
+. . P . . . . . P . .
+. . P . . . . K P . .
+. . P . . . . . P . .
+. . P P P P P P P . .
+. L . . . . . . . L .
+. . . . . . . . . . .
 LAYER 4:
-S S S S S S S
-S P P P P K S
-S P P P P P S
-S P P P P P S
-S P P P P K S
-S P P P P P S
-S S S S S S S
+e q . . . . . . . p w
+E L P P P P P P P L X
+E . P P P P P P P . X
+E . P . . . . K P . X
+E . P . . . . . P . X
+E . P . . T . . P . X
+E . P . . . . K P . X
+E . P . . . . . P . X
+E . P P P P P P P . X
+E L P P P P P P P L X
+e q . . . . . . . p w
 LAYER 5:
-. S S S S S .
-. S P P P K .
-. S P P P S .
-. S P P P S .
-. S P P P K .
-. S S S S S .
-. . . . . . .
+. e q . . . . . p w .
+. E . . . . . . . X .
+. E P P P P P P P X .
+. E . . . . . K . X .
+. E . . . . . . . X .
+. E . . . . . . . X .
+. E . . . . . K . X .
+. E . . . . . . . X .
+. E P P P P P P P X .
+. E . . . . . . . X .
+. e q . . . . . p w .
 LAYER 6:
-. . S S S . .
-. . S S F . .
-. . S S S . .
-. . S S S . .
-. . S S K . .
-. . . . . . .
-. . . . . . .
+. . e q . . . p w . .
+. . E . . . . . X . .
+. . E P P Y P P X . .
+. . E . . . . K X . .
+. . E . . . . . X . .
+. . E . . . . . X . .
+. . E . . . . K X . .
+. . E . . . . . X . .
+. . E P P Y P P X . .
+. . E . . . . . X . .
+. . e q . . . p w . .
+LAYER 7:
+. . . e q . p w . . .
+. . . E . . . X . . .
+. . . E P P P X . . .
+. . . E . . K X . . .
+. . . E . . . X . . .
+. . . E . . . X . . .
+. . . E . . K X . . .
+. . . E . . . X . . .
+. . . E P P P X . . .
+. . . E . . . X . . .
+. . . e q . p w . . .
+LAYER 8:
+. . . . e B w . . . .
+. . . . E P X . . . .
+. . . . E P X . . . .
+. . . . E P K . . . .
+. . . . E P F . . . .
+. . . . E P X . . . .
+. . . . E P K . . . .
+. . . . E P X . . . .
+. . . . E P X . . . .
+. . . . E P X . . . .
+. . . . e B w . . . .
+LAYER 9:
+. . . . . N . . . . .
+. . . . . M . . . . .
+. . . . . M . . . . .
+. . . . . M K . . . .
+. . . . . M . . . . .
+. . . . . M . . . . .
+. . . . . M . . . . .
+. . . . . M . . . . .
+. . . . . M . . . . .
+. . . . . M . . . . .
+. . . . . N . . . . .

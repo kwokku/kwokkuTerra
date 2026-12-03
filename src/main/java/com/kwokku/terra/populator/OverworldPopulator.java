@@ -420,10 +420,20 @@ public class OverworldPopulator extends BlockPopulator {
     private void populateExoticBiomeFeatures(WorldInfo info, LimitedRegion region, int seaLevel, int baseX, int baseZ, Random random) {
         int cx = baseX + 8;
         int cz = baseZ + 8;
-        if (!BiomeSampler.isExoticZone(info.getSeed(), cx, cz, plugin.getPluginConfig().getExoticBiomeRarity())) {
+        CustomBiome cb = BiomeSampler.sampleOverworldSafe(
+                info.getSeed(), cx, cz,
+                seaLevel,
+                plugin.getPluginConfig().getBaseHeight(),
+                plugin.getPluginConfig().getMountainBoost(),
+                plugin.getPluginConfig().getDeepOceanDepth(),
+                plugin.getPluginConfig().isRiversEnabled(),
+                plugin.getPluginConfig().isClassicBiomesMerged(),
+                plugin.getPluginConfig().isExoticBiomesEnabled(),
+                plugin.getPluginConfig().getExoticBiomeRarity()
+        );
+        if (cb == null) {
             return;
         }
-        CustomBiome cb = BiomeSampler.sampleOverworld(info.getSeed(), cx, cz);
 
         for (int i = 0; i < 3; i++) {
             int wx = baseX + 3 + random.nextInt(10);

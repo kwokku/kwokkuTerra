@@ -1,60 +1,150 @@
-# Cherry Village Pagoda House (7x7, 6 layers)
+# Pro-Builder Cherry Blossom Pagoda Cottage (11x11, 10 layers - Gable Pagoda Roof & Protruding Pillars)
 LEGEND:
 .=AIR
-C=COBBLESTONE
+B=STONE_BRICKS
+A=ANDESITE
+K=CALCITE
 P=CHERRY_PLANKS
 L=CHERRY_LOG
-S=CHERRY_SLAB
-F=CHERRY_FENCE
+V=CHERRY_LEAVES[persistent=true]
 G=PINK_STAINED_GLASS_PANE
-T=LANTERN
+R=BARREL
 H=CHEST
-B=CRAFTING_TABLE
+C=CRAFTING_TABLE
+T=LANTERN[hanging=true]
+D=CHERRY_DOOR[facing=south,half=lower]
+U=CHERRY_DOOR[facing=south,half=upper]
+2=CHERRY_STAIRS[facing=north,half=top]
+3=CHERRY_STAIRS[facing=east,half=top]
+4=CHERRY_STAIRS[facing=west,half=top]
+6=CHERRY_TRAPDOOR[facing=south,open=true]
+7=CHERRY_TRAPDOOR[facing=west,open=true]
+8=CHERRY_TRAPDOOR[facing=east,open=true]
+E=CHERRY_STAIRS[facing=east]
+W=CHERRY_STAIRS[facing=west]
+e=DARK_OAK_STAIRS[facing=east]
+w=DARK_OAK_STAIRS[facing=west]
+q=DARK_OAK_STAIRS[facing=east,half=top]
+p=DARK_OAK_STAIRS[facing=west,half=top]
+M=CHERRY_SLAB[type=bottom]
+N=DARK_OAK_SLAB[type=bottom]
 LAYER 0:
-C C C C C C C
-C P P P P P C
-C P P P P P C
-C P P P P P C
-C P P P P P C
-C P P P P P C
-C C C C C C C
+. . . . . . . . . . .
+. L . . . . . . . L .
+. . B A B A B A B . .
+. . A P P P P P A . .
+. . B P P P P P B . .
+. . A P P P P P A . .
+. . B P P P P P B . .
+. . A P P P P P A . .
+. . B A B A B A B . .
+. L . . . . . . . L .
+. . . . . . . . . . .
 LAYER 1:
-L . F . F . L
-. P . . . B .
-. . . . . H .
-. . . . . . .
-. G . . . G .
-. P . . . P .
-L . F . F . L
+. . . . . . . . . . .
+. L V . . . . . V L .
+. V B K P D P K B V .
+. . K C . . . R K . .
+. . K . . . . . K . .
+. 3 K . . . . . K 4 .
+. . K . . . . H K . .
+. . K . . . . . K . .
+. V B K P P P K B V .
+. L V . . 2 . . V L .
+. . . . . . . . . . .
 LAYER 2:
-L . . . . . L
-. P . . . P .
-. . . . . . .
-. . . . . . .
-. P . . . P .
-. P . . . P .
-L . . . . . L
+. . . . . . . . . . .
+. L . . . . . . . L .
+. . K P G U G P K . .
+. . P . . . . . P . .
+. 7 K . . . . . K 8 .
+. . G . . . . . G . .
+. 7 K . . . . . K 8 .
+. . P . . . . . P . .
+. . K P G G G P K . .
+. L . 6 . . . 6 . L .
+. . . . . . . . . . .
 LAYER 3:
-S S S S S S S
-S L L L L L S
-S L P P P L S
-S L P P P L S
-S L P P P L S
-S L L L L L S
-S S S S S S S
+. . . . . . . . . . .
+. L . . . T . . . L .
+. . P K P K P K P . .
+. . K . . . . . K . .
+. . P . . . . . P . .
+. . K . . . . . K . .
+. . P . . . . . P . .
+. . K . . . . . K . .
+. . P K P K P K P . .
+. L . . . . . . . L .
+. . . . . . . . . . .
 LAYER 4:
-. S S S S S .
-. S L L L S .
-. S L . L S .
-. S L T L S .
-. S L . L S .
-. S L L L S .
-. S S S S S .
+e q . . . . . . . p w
+E L P P P P P P P L W
+E . P K K K K K P . W
+E . K . . . . . K . W
+E . K . . . . . K . W
+E . K . . T . . K . W
+E . K . . . . . K . W
+E . K . . . . . K . W
+E . P K K K K K P . W
+E L P P P P P P P L W
+e q . . . . . . . p w
 LAYER 5:
-. . S S S . .
-. . S L S . .
-. . S L S . .
-. . S T S . .
-. . S L S . .
-. . S L S . .
-. . S S S . .
+. e q . . . . . p w .
+. E . . . . . . . W .
+. E P K K K K K P W .
+. E . . . . . . . W .
+. E . . . . . . . W .
+. E . . . . . . . W .
+. E . . . . . . . W .
+. E . . . . . . . W .
+. E P K K K K K P W .
+. E . . . . . . . W .
+. e q . . . . . p w .
+LAYER 6:
+. . e q . . . p w . .
+. . E . . . . . W . .
+. . E K P G P K W . .
+. . E . . . . . W . .
+. . E . . . . . W . .
+. . E . . . . . W . .
+. . E . . . . . W . .
+. . E . . . . . W . .
+. . E K P G P K W . .
+. . E . . . . . W . .
+. . e q . . . p w . .
+LAYER 7:
+. . . e q . p w . . .
+. . . E . . . W . . .
+. . . E K P K W . . .
+. . . E . . . W . . .
+. . . E . . . W . . .
+. . . E . . . W . . .
+. . . E . . . W . . .
+. . . E . . . W . . .
+. . . E K P K W . . .
+. . . E . . . W . . .
+. . . e q . p w . . .
+LAYER 8:
+. . . . e L w . . . .
+. . . . E P W . . . .
+. . . . E P W . . . .
+. . . . E P W . . . .
+. . . . E P W . . . .
+. . . . E P W . . . .
+. . . . E P W . . . .
+. . . . E P W . . . .
+. . . . E P W . . . .
+. . . . E P W . . . .
+. . . . e L w . . . .
+LAYER 9:
+. . . . . N . . . . .
+. . . . . M . . . . .
+. . . . . M . . . . .
+. . . . . M . . . . .
+. . . . . M . . . . .
+. . . . . M . . . . .
+. . . . . M . . . . .
+. . . . . M . . . . .
+. . . . . M . . . . .
+. . . . . M . . . . .
+. . . . . N . . . . .

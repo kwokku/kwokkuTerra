@@ -59,19 +59,12 @@ public class EarthBiomeProvider extends BiomeProvider {
     }
 
     private final KwokkuTerraPlugin plugin;
-    private EarthClimate climate;
-    private long cachedSeed = Long.MIN_VALUE;
-
     public EarthBiomeProvider(KwokkuTerraPlugin plugin) {
         this.plugin = plugin;
     }
 
-    private synchronized EarthClimate getClimate(long seed) {
-        if (this.climate == null || this.cachedSeed != seed) {
-            this.climate = new EarthClimate(seed);
-            this.cachedSeed = seed;
-        }
-        return this.climate;
+    private EarthClimate getClimate(long seed) {
+        return EarthClimate.getForSeed(seed);
     }
 
     @Override

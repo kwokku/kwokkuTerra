@@ -1,13 +1,13 @@
 name: kwokkuTerra
-version: 5.7.0
+version: 5.7.1
 main: com.kwokku.terra.KwokkuTerraPlugin
 api-version: '1.20'
 load: STARTUP
 author: kwokku
-description: kwokkuTerra v5.7.0 - Vast 3D mountains & smooth exotic biomes, fixed End obsidian pillars, stealthy mineshaft traps & balanced junk-heavy loot, biome villages & pillager outposts, beautified ruined nether portals (original loot preserved), and clickable locate TP.
+description: kwokkuTerra v5.7.1 - Vast 3D mountains & smooth exotic biomes, fixed End obsidian pillars, stealthy mineshaft traps & balanced junk-heavy loot, biome villages & pillager outposts, beautified ruined nether portals (original loot preserved), and clickable locate TP.
 commands:
   kwokkuterra:
-    description: kwokkuTerra v5.7.0 world generation, biomes, clickable locate TP, End arena & boss commands
+    description: kwokkuTerra v5.7.1 world generation, biomes, clickable locate TP, End arena & boss commands
     aliases: [kt, terra]
     usage: /<command> <info|biome|locate|hud|create|tp|tppos|lang|reload|rebuildend|spawnboss>
 permissions:

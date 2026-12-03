@@ -3,6 +3,7 @@ package com.kwokku.terra.hud;
 import com.kwokku.terra.KwokkuTerraPlugin;
 import com.kwokku.terra.biome.BiomeSampler;
 import com.kwokku.terra.biome.CustomBiome;
+import com.kwokku.terra.biome.EarthClimate;
 import com.kwokku.terra.util.CompatUtils;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.TextComponent;
@@ -68,13 +69,18 @@ public class BiomeHudManager implements Listener {
         if (w.getEnvironment() == World.Environment.THE_END) {
             return BiomeSampler.sampleEnd(w.getSeed(), x, z);
         }
-        if (plugin.getPluginConfig().isExoticBiomesEnabled()
-                && BiomeSampler.isExoticZone(w.getSeed(), x, z, plugin.getPluginConfig().getExoticBiomeRarity())) {
-            Biome b = w.getBiome(x, loc.getBlockY(), z);
-            String key = CompatUtils.biomeKey(b);
-            if (!key.contains("OCEAN") && !key.contains("BEACH") && !key.contains("RIVER")) {
-                return BiomeSampler.sampleOverworld(w.getSeed(), x, z);
-            }
+        if (plugin.getPluginConfig().isExoticBiomesEnabled()) {
+            return BiomeSampler.sampleOverworldSafe(
+                    w.getSeed(), x, z,
+                    plugin.getPluginConfig().getSeaLevel(),
+                    plugin.getPluginConfig().getBaseHeight(),
+                    plugin.getPluginConfig().getMountainBoost(),
+                    plugin.getPluginConfig().getDeepOceanDepth(),
+                    plugin.getPluginConfig().isRiversEnabled(),
+                    plugin.getPluginConfig().isClassicBiomesMerged(),
+                    true,
+                    plugin.getPluginConfig().getExoticBiomeRarity()
+            );
         }
         return null;
     }

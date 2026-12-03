@@ -37,7 +37,7 @@ public class OverworldGenerator extends ChunkGenerator {
 
     private synchronized void ensureInit(long seed) {
         if (this.cachedSeed != seed || this.climate == null) {
-            this.climate = new EarthClimate(seed);
+            this.climate = EarthClimate.getForSeed(seed);
             this.caveWarpNoise = new FastNoise(seed + 19301L);
             this.caveSpaghettiA = new FastNoise(seed + 44017L);
             this.caveSpaghettiB = new FastNoise(seed + 88177L);
@@ -69,7 +69,7 @@ public class OverworldGenerator extends ChunkGenerator {
                 plugin.getPluginConfig().isExoticBiomesEnabled(),
                 plugin.getPluginConfig().getExoticBiomeRarity()
         );
-        int surfaceY = (int) Math.round(Math.max(worldInfo.getMinHeight() + 12, Math.min(worldInfo.getMaxHeight() - 20, s.height())));
+        int surfaceY = computeSurfaceY(s, worldInfo.getMinHeight(), worldInfo.getMaxHeight(), seaLevel);
         if (heightMap == HeightMap.WORLD_SURFACE || heightMap == HeightMap.WORLD_SURFACE_WG) {
             return Math.max(surfaceY, seaLevel);
         }
@@ -102,7 +102,7 @@ public class OverworldGenerator extends ChunkGenerator {
                 int wz = (chunkZ << 4) + lz;
                 EarthClimate.Sample s = climate.sample(wx, wz, seaLevel, baseHeight, mountainBoost, deepOceanDepth, rivers, mergeClassic100, exoticEnabled, exoticRarity);
                 grid[lx][lz] = s;
-                heights[lx][lz] = (int) Math.round(Math.max(minY + 12, Math.min(maxY - 20, s.height())));
+                heights[lx][lz] = computeSurfaceY(s, minY, maxY, seaLevel);
             }
         }
 
@@ -283,6 +283,32 @@ public class OverworldGenerator extends ChunkGenerator {
                 }
             }
         }
+    }
+
+
+    /**
+     * Unified height calculation enforcing strict biome-to-elevation sync:
+     * - Mountain / Canyon / Badlands / Highland biomes are always lifted at least 10-30 blocks above sea level.
+     * - Ocean biomes stay strictly below sea level.
+     */
+    public static int computeSurfaceY(EarthClimate.Sample s, int minY, int maxY, int seaLevel) {
+        double h = s.height();
+        String bKey = CompatUtils.biomeKey(s.biome());
+
+        if (bKey.contains("OCEAN")) {
+            h = Math.min(h, seaLevel - 2.0);
+        } else if (s.riverFactor() <= 0.15) {
+            double minElevation = EarthClimate.getMinimumElevationForBiome(s.biome(), s.exoticBiome(), seaLevel, s.continentalness());
+            if (minElevation > 0.0 && h < minElevation) {
+                h = minElevation;
+            } else if (!bKey.contains("BEACH") && !bKey.contains("RIVER") && !bKey.contains("SWAMP")) {
+                // Guarantee regular inland biomes remain dry above sea level
+                if (h < seaLevel + 1.0) {
+                    h = seaLevel + 1.0;
+                }
+            }
+        }
+        return (int) Math.round(Math.max(minY + 12, Math.min(maxY - 20, h)));
     }
 
     private Material pickMountainStrataBlock(int y, double shift, int peakY) {

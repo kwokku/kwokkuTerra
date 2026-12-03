@@ -13,6 +13,7 @@ import com.kwokku.terra.structure.BlueprintLoader;
 import com.kwokku.terra.structure.ChunkStructureListener;
 import com.kwokku.terra.structure.LootHelper;
 import com.kwokku.terra.structure.MineshaftOverhaulManager;
+import com.kwokku.terra.structure.DesertTempleOverhaulManager;
 import com.kwokku.terra.structure.RuinedPortalOverhaulManager;
 import com.kwokku.terra.tree.SaplingGrowthListener;
 import org.bukkit.Bukkit;
@@ -37,6 +38,7 @@ public class KwokkuTerraPlugin extends JavaPlugin {
     private SaplingGrowthListener saplingGrowthListener;
     private MineshaftOverhaulManager mineshaftOverhaulManager;
     private RuinedPortalOverhaulManager ruinedPortalOverhaulManager;
+    private DesertTempleOverhaulManager desertTempleOverhaulManager;
 
     @Override
     public void onEnable() {
@@ -57,7 +59,8 @@ public class KwokkuTerraPlugin extends JavaPlugin {
         this.biomeHudManager = new BiomeHudManager(this);
         this.mineshaftOverhaulManager = new MineshaftOverhaulManager(this, blueprintLoader, lootHelper, mobAndBossManager);
         this.ruinedPortalOverhaulManager = new RuinedPortalOverhaulManager(this, lootHelper);
-        this.structureListener = new ChunkStructureListener(this, blueprintLoader, lootHelper, mobAndBossManager, endArenaUpgrader, mineshaftOverhaulManager, ruinedPortalOverhaulManager);
+        this.desertTempleOverhaulManager = new DesertTempleOverhaulManager(this, lootHelper, mobAndBossManager);
+        this.structureListener = new ChunkStructureListener(this, blueprintLoader, lootHelper, mobAndBossManager, endArenaUpgrader, mineshaftOverhaulManager, ruinedPortalOverhaulManager, desertTempleOverhaulManager);
         this.saplingGrowthListener = new SaplingGrowthListener(this);
 
         Bukkit.getPluginManager().registerEvents(structureListener, this);
@@ -83,7 +86,7 @@ public class KwokkuTerraPlugin extends JavaPlugin {
             cmd.setTabCompleter(executor);
         }
 
-        getLogger().info("kwokkuTerra v5.7.0 enabled - Majestic Terralith-style 3D mountains & high-risk rich abandoned mineshaft overhaul.");
+        getLogger().info("kwokkuTerra v5.7.1 enabled - Majestic Terralith-style 3D mountains & high-risk rich abandoned mineshaft overhaul.");
     }
 
     @Override
@@ -105,6 +108,7 @@ public class KwokkuTerraPlugin extends JavaPlugin {
     public MobAndBossManager getMobAndBossManager() { return mobAndBossManager; }
     public EndArenaUpgrader getEndArenaUpgrader() { return endArenaUpgrader; }
     public BiomeHudManager getBiomeHudManager() { return biomeHudManager; }
+    public DesertTempleOverhaulManager getDesertTempleOverhaulManager() { return desertTempleOverhaulManager; }
 
     @Override
     public ChunkGenerator getDefaultWorldGenerator(String worldName, String id) {

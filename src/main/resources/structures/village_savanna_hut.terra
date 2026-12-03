@@ -1,0 +1,52 @@
+# Savanna Acacia & Terracotta Hut (7x7, 5 layers)
+LEGEND:
+.=AIR
+T=ORANGE_TERRACOTTA
+Y=YELLOW_TERRACOTTA
+L=ACACIA_LOG
+P=ACACIA_PLANKS
+S=ACACIA_SLAB
+F=ACACIA_FENCE
+H=CHEST
+R=BARREL
+N=LANTERN
+LAYER 0:
+L T T T T T L
+T P P P P P T
+T P P P P P T
+T P P P P P T
+T P P P P P T
+T P P P P P T
+L T T T T T L
+LAYER 1:
+L T F . F T L
+T R . . . . T
+F . . . . . F
+. . . . . H T
+F . . . . . F
+T . . . . . T
+L T F T F T L
+LAYER 2:
+L Y F . F Y L
+Y . . . . . Y
+F . . . . . F
+Y . . . . . Y
+F . . . . . F
+Y . . . . . Y
+L Y F Y F Y L
+LAYER 3:
+S S S S S S S
+S P P P P P S
+S P . N . P S
+S P . . . P S
+S P . . . P S
+S P P P P P S
+S S S S S S S
+LAYER 4:
+. . S S S . .
+. S P P P S .
+. S P P P S .
+. S P P P S .
+. S P P P S .
+. . S S S . .
+. . . . . . .

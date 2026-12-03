@@ -3,7 +3,7 @@ overworld:
   enabled: true
   sea-level: 63
   base-height: 66
-  mountain-boost: 140
+  mountain-boost: 155
   deep-ocean-depth: 34
   rivers: true
   luminous-oceans: true
@@ -19,22 +19,25 @@ overworld:
   custom-sapling-growth: true
   classic-biomes-merged: true
   exotic-biomes-enabled: true
-  exotic-biome-rarity: 0.30
+  exotic-biome-rarity: 0.26
   rich-ores: true
   natural-caves: true
   cave-decorations: true
   overhaul-mineshafts: true
   mineshaft-hazards: true
   mineshaft-vaults: true
+  overhaul-ruined-portals: true
   custom-structures: true
-  ruin-spawn-chance: 0.006
+  ruin-spawn-chance: 0.005
+  village-cluster-chance: 0.0032
+  outpost-complex-chance: 0.0022
   biome-shifting-structures: false
   biome-shift-radius: 7
   upgrade-vanilla-structures: false
 nether:
   enabled: true
   custom-structures: true
-  ruin-spawn-chance: 0.008
+  ruin-spawn-chance: 0.007
   upgrade-vanilla-structures: false
 end:
   enabled: true
@@ -43,7 +46,7 @@ end:
   dragon-supply-chests: true
   better-end-islands: true
   custom-structures: true
-  ruin-spawn-chance: 0.009
+  ruin-spawn-chance: 0.008
   upgrade-vanilla-structures: false
 mobs:
   strengthen-mobs: true

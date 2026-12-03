@@ -318,12 +318,12 @@ public class OverworldGenerator extends ChunkGenerator {
         }
 
         if (y >= minY + 11 && y <= 34) {
-            double cavern = caveCavernNoise.noise3D(sx * 0.0105, y * 0.020, sz * 0.0105);
+            double cavern = caveCavernNoise.noise3D(sx * 0.0082, y * 0.017, sz * 0.0082);
             double detail = caveSpaghettiA.noise3D(wx * 0.030, y * 0.042, wz * 0.030) * 0.13;
-            double threshold = (y < -12) ? 0.28 : 0.31;
+            double threshold = (y < -12) ? 0.25 : 0.29;
             if (cavern + detail > threshold) {
                 double pillar = Math.abs(cavePillarNoise.noise2D(wx * 0.042, wz * 0.042));
-                if (pillar < 0.068) {
+                if (pillar < 0.130) {
                     return false;
                 }
                 return true;

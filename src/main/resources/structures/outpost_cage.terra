@@ -1,0 +1,37 @@
+# Pillager Iron & Dark Oak Prisoner Cage (5x5, 5 layers)
+LEGEND:
+.=AIR
+L=DARK_OAK_LOG
+P=DARK_OAK_PLANKS
+B=IRON_BARS
+S=DARK_OAK_SLAB
+LAYER 0:
+L P P P L
+P P P P P
+P P P P P
+P P P P P
+L P P P L
+LAYER 1:
+L B B B L
+B . . . B
+B . . . B
+B . . . B
+L B B B L
+LAYER 2:
+L B B B L
+B . . . B
+B . . . B
+B . . . B
+L B B B L
+LAYER 3:
+L B B B L
+B . . . B
+B . . . B
+B . . . B
+L B B B L
+LAYER 4:
+S S S S S
+S P P P S
+S P P P S
+S P P P S
+S S S S S

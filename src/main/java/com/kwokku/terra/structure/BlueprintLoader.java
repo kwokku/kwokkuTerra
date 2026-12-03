@@ -32,11 +32,23 @@ public class BlueprintLoader {
                 "structures/ow_sunken_chapel.terra",
                 "structures/ow_ranger_camp.terra",
                 "structures/ow_aqueduct_arch.terra",
+                "structures/detail_road_shrine.terra",
+                "structures/outpost_watchtower.terra",
+                "structures/outpost_tent.terra",
+                "structures/outpost_cage.terra",
+                "structures/outpost_wagon.terra",
+                "structures/outpost_targets.terra",
+                "structures/village_well_plaza.terra",
+                "structures/village_plains_blacksmith.terra",
+                "structures/village_plains_cottage.terra",
+                "structures/village_plains_library.terra",
+                "structures/village_taiga_lodge.terra",
+                "structures/village_savanna_hut.terra",
                 "structures/village_cherry_pagoda.terra",
                 "structures/village_swamp_stilt_house.terra",
-                "structures/village_plains_library.terra",
                 "structures/village_desert_market.terra",
                 "structures/village_snowy_christmas_cabin.terra",
+                "structures/village_farm_plot.terra",
                 "structures/biome_lush_sanctuary.terra",
                 "structures/biome_crimson_altar.terra",
                 "structures/ne_obsidian_fort.terra",
@@ -57,8 +69,8 @@ public class BlueprintLoader {
         List<Blueprint> list = new ArrayList<>();
         for (String key : List.of(
                 "ow_watchtower", "ow_sunken_chapel", "ow_ranger_camp", "ow_aqueduct_arch",
-                "village_cherry_pagoda", "village_swamp_stilt_house", "village_plains_library",
-                "village_desert_market", "biome_lush_sanctuary"
+                "detail_road_shrine", "village_cherry_pagoda", "village_swamp_stilt_house",
+                "village_plains_library", "village_desert_market", "biome_lush_sanctuary"
         )) {
             Blueprint bp = blueprints.get(key);
             if (bp != null) list.add(bp);

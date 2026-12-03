@@ -30,31 +30,36 @@ public final class BiomeSampler {
     }
 
     /**
-     * Checks if (x, z) falls inside a large cohesive Exotic Biome zone in Overworld.
-     * rarity in [0.0, 1.0]: 0.0 = off, 0.30 = ~30% of inland regions, 1.0 = pure exotic Overworld.
+     * Smooth 0.0 -> 1.0 exotic blend weight over wide macro regions (~2x wider than v5.6.9)
+     * so exotic biomes never create vertical chunk-like shear walls against normal terrain.
      */
-    public static boolean isExoticZone(long seed, double x, double z, double rarity) {
-        if (rarity <= 0.0) return false;
-        if (rarity >= 0.99) return true;
+    public static double exoticBlend(long seed, double x, double z, double rarity) {
+        if (rarity <= 0.0) return 0.0;
+        if (rarity >= 0.99) return 1.0;
         ensureInit(seed);
-        double wx = warpNoise.fbm2D(x * 0.0012, z * 0.0012, 2, 2.0, 0.5) * 90.0;
-        double wz = warpNoise.fbm2D((x + 7400.0) * 0.0012, (z - 3100.0) * 0.0012, 2, 2.0, 0.5) * 90.0;
-        double v = exoticRegionNoise.fbm2D((x + wx) * 0.00072, (z + wz) * 0.00072, 3, 2.0, 0.5);
-        // FastNoise fbm2D roughly sits in [-0.45, +0.45]
-        double threshold = 0.40 - rarity * 0.78;
-        return v > threshold;
+        double wx = warpNoise.fbm2D(x * 0.00068, z * 0.00068, 2, 2.0, 0.5) * 140.0;
+        double wz = warpNoise.fbm2D((x + 7400.0) * 0.00068, (z - 3100.0) * 0.00068, 2, 2.0, 0.5) * 140.0;
+        double v = exoticRegionNoise.fbm2D((x + wx) * 0.00040, (z + wz) * 0.00040, 3, 2.0, 0.5);
+        double edge0 = 0.36 - rarity * 0.72;
+        double edge1 = edge0 + 0.14;
+        return FastNoise.smoothstep(edge0, edge1, v);
+    }
+
+    public static boolean isExoticZone(long seed, double x, double z, double rarity) {
+        return exoticBlend(seed, x, z, rarity) > 0.35;
     }
 
     public static CustomBiome sampleOverworld(long seed, int x, int z) {
         ensureInit(seed);
-        double wx = warpNoise.fbm2D(x * 0.0022, z * 0.0022, 2, 2.0, 0.5) * 95.0;
-        double wz = warpNoise.fbm2D((x + 7400.0) * 0.0022, (z + 3100.0) * 0.0022, 2, 2.0, 0.5) * 95.0;
+        double wx = warpNoise.fbm2D(x * 0.0012, z * 0.0012, 2, 2.0, 0.5) * 145.0;
+        double wz = warpNoise.fbm2D((x + 7400.0) * 0.0012, (z - 3100.0) * 0.0012, 2, 2.0, 0.5) * 145.0;
         double sx = x + wx;
         double sz = z + wz;
 
-        double temp = tempNoise.fbm2D(sx * 0.00145, sz * 0.00145, 3, 2.0, 0.5);
-        double humid = humidNoise.fbm2D((sx + 19300.0) * 0.00145, (sz - 11700.0) * 0.00145, 3, 2.0, 0.5);
-        double weird = weirdNoise.fbm2D((sx - 8200.0) * 0.0018, (sz + 14600.0) * 0.0018, 3, 2.0, 0.5);
+        // Much lower frequency = huge, sweeping exotic regions (hundreds of blocks across)
+        double temp = tempNoise.fbm2D(sx * 0.00080, sz * 0.00080, 3, 2.0, 0.5);
+        double humid = humidNoise.fbm2D((sx + 19300.0) * 0.00080, (sz - 11700.0) * 0.00080, 3, 2.0, 0.5);
+        double weird = weirdNoise.fbm2D((sx - 8200.0) * 0.00095, (sz + 14600.0) * 0.00095, 3, 2.0, 0.5);
 
         if (weird > 0.24) {
             return (temp > 0.06) ? CustomBiome.ASHEN_CALDERA : CustomBiome.OBSIDIAN_RIFT;
@@ -76,13 +81,13 @@ public final class BiomeSampler {
 
     public static CustomBiome sampleNether(long seed, int x, int z) {
         ensureInit(seed);
-        double wx = warpNoise.fbm2D(x * 0.004, z * 0.004, 2, 2.0, 0.5) * 55.0;
-        double wz = warpNoise.fbm2D((x + 4100.0) * 0.004, (z + 9200.0) * 0.004, 2, 2.0, 0.5) * 55.0;
+        double wx = warpNoise.fbm2D(x * 0.0028, z * 0.0028, 2, 2.0, 0.5) * 75.0;
+        double wz = warpNoise.fbm2D((x + 4100.0) * 0.0028, (z + 9200.0) * 0.0028, 2, 2.0, 0.5) * 75.0;
         double sx = x + wx;
         double sz = z + wz;
 
-        double a = tempNoise.fbm2D(sx * 0.0018, sz * 0.0018, 3, 2.0, 0.5);
-        double b = humidNoise.fbm2D(sx * 0.0018, sz * 0.0018, 3, 2.0, 0.5);
+        double a = tempNoise.fbm2D(sx * 0.0012, sz * 0.0012, 3, 2.0, 0.5);
+        double b = humidNoise.fbm2D(sx * 0.0012, sz * 0.0012, 3, 2.0, 0.5);
 
         if (a > 0.05) {
             return b > 0.0 ? CustomBiome.CINDER_FORGE : CustomBiome.SANGUINE_CANOPY;
@@ -92,8 +97,8 @@ public final class BiomeSampler {
 
     public static CustomBiome sampleEnd(long seed, int x, int z) {
         ensureInit(seed);
-        double a = tempNoise.fbm2D(x * 0.0025, z * 0.0025, 3, 2.0, 0.5);
-        double b = humidNoise.fbm2D((x + 6700.0) * 0.0025, (z - 6700.0) * 0.0025, 3, 2.0, 0.5);
+        double a = tempNoise.fbm2D(x * 0.0016, z * 0.0016, 3, 2.0, 0.5);
+        double b = humidNoise.fbm2D((x + 6700.0) * 0.0016, (z - 6700.0) * 0.0016, 3, 2.0, 0.5);
 
         if (a > 0.10) {
             return CustomBiome.VOID_GLASS_SPIRES;

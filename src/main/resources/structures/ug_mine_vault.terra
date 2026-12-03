@@ -1,4 +1,4 @@
-# Abandoned Deep Mine Treasure Vault (9x9, 6 layers - High Wealth & Lethal Traps)
+# Abandoned Deep Mine Operations Hall (11x11, 7 layers - Stealth Traps & Balanced Loot)
 LEGEND:
 .=AIR
 D=DEEPSLATE_BRICKS
@@ -7,74 +7,98 @@ L=DARK_OAK_LOG
 P=DARK_OAK_PLANKS
 F=DARK_OAK_FENCE
 B=IRON_BARS
-G=RAW_GOLD_BLOCK
-I=RAW_IRON_BLOCK
-O=DEEPSLATE_DIAMOND_ORE
+I=IRON_ORE
+K=COAL_ORE
 U=BLAST_FURNACE
+A=ANVIL
 T=TNT
-E=STONE_PRESSURE_PLATE
+E=DARK_OAK_PRESSURE_PLATE
 W=COBWEB
 S=SOUL_LANTERN
+X=TRAPPED_CHEST
 H=CHEST
 R=BARREL
-M=MAGMA_BLOCK
 LAYER 0:
-D D D D D D D D D
-D C M P P P M C D
-D M P P T P P M D
-D P P P P P P P D
-D P T P T P T P D
-D P P P P P P P D
-D M P P T P P M D
-D C M P P P M C D
-D D D D D D D D D
+D D D D D D D D D D D
+D D D D D D D D D D D
+D D D D D T D D D D D
+D D D D D D D D D D D
+D D D D D D D D D D D
+D D T D D T D D T D D
+D D D D D D D D D D D
+D D D D D D D D D D D
+D D D D D T D D D D D
+D D D D D D D D D D D
+D D D D D D D D D D D
 LAYER 1:
-L D C B . B C D L
-D G R . . . R I D
-C U . . E . . U C
-B . . . . . . . B
-. . E . H . E . .
-B . . . . . . . B
-C I . . E . . G C
-D O H . . . H O D
-L D C B . B C D L
+D D D D D D D D D D D
+D C P P P P P P P C D
+D P P P P P P P P P D
+D P P P P P P P P P D
+D P P P P P P P P P D
+D P P P P P P P P P D
+D P P P P P P P P P D
+D P P P P P P P P P D
+D P P P P P P P P P D
+D C P P P P P P P C D
+D D D D D D D D D D D
 LAYER 2:
-L C D B . B D C L
-C G . . . . . I C
-D . . . . . . . D
-B . . . . . . . B
-. . . . . . . . .
-B . . . . . . . B
-D . . . . . . . D
-C W . . . . . W C
-L C D B . B D C L
+L D C B . . . B C D L
+D U R . . . . . R A D
+C . . . . E . . . . C
+B . . . . . . . . . B
+. . . . . . . . . . .
+. . E . . X . . E . .
+. . . . . . . . . . .
+B . . . . . . . . . B
+C . . . . E . . . . C
+D I H . . . . . H K D
+L D C B . . . B C D L
 LAYER 3:
-L D C D F D C D L
-D W . . . . . W D
-C . . . . . . . C
-D . . . . . . . D
-F . . . . . . . F
-D . . . . . . . D
-C . . . . . . . C
-D W . . . . . W D
-L D C D F D C D L
+L C D B . . . B D C L
+C . . . . . . . . . C
+D . . . . W . . . . D
+B . . . . . . . . . B
+. . . . . . . . . . .
+. . W . . . . . W . .
+. . . . . . . . . . .
+B . . . . . . . . . B
+D . . . . W . . . . D
+C W . . . . . . . W C
+L C D B . . . B D C L
 LAYER 4:
-L P P P P P P P L
-P . . . . . . . P
-P . S . . . S . P
-P . . . . . . . P
-P . . . S . . . P
-P . . . . . . . P
-P . S . . . S . P
-P . . . . . . . P
-L P P P P P P P L
+L D C D F . F D C D L
+D W . . . . . . . W D
+C . . . . . . . . . C
+D . . . . . . . . . D
+F . . . . . . . . . F
+. . . . . . . . . . .
+F . . . . . . . . . F
+D . . . . . . . . . D
+C . . . . . . . . . C
+D W . . . . . . . W D
+L D C D F . F D C D L
 LAYER 5:
-D D D D D D D D D
-D C D C D C D C D
-D D D O D O D D D
-D C O D D D O C D
-D D D D O D D D D
-D C O D D D O C D
-D D D O D O D D D
-D C D C D C D C D
-D D D D D D D D D
+L P P P P P P P P P L
+P . . . . . . . . . P
+P . S . . . . . S . P
+P . . . . . . . . . P
+P . . . . . . . . . P
+P . . . . S . . . . P
+P . . . . . . . . . P
+P . . . . . . . . . P
+P . S . . . . . S . P
+P . . . . . . . . . P
+L P P P P P P P P P L
+LAYER 6:
+D D D D D D D D D D D
+D C D C D C D C D C D
+D D D K D D D I D D D
+D C D D D D D D D C D
+D D D D D D D D D D D
+D C D D D I D D D C D
+D D D D D D D D D D D
+D C D D D D D D D C D
+D D D I D D D K D D D
+D C D C D C D C D C D
+D D D D D D D D D D D

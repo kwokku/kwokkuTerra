@@ -30,17 +30,20 @@ public class ChunkStructureListener implements Listener {
     private final MobAndBossManager bossManager;
     private final EndArenaUpgrader endArenaUpgrader;
     private final MineshaftOverhaulManager mineshaftOverhaulManager;
+    private final RuinedPortalOverhaulManager ruinedPortalOverhaulManager;
 
     public ChunkStructureListener(KwokkuTerraPlugin plugin, BlueprintLoader blueprintLoader,
                                   LootHelper lootHelper, MobAndBossManager bossManager,
                                   EndArenaUpgrader endArenaUpgrader,
-                                  MineshaftOverhaulManager mineshaftOverhaulManager) {
+                                  MineshaftOverhaulManager mineshaftOverhaulManager,
+                                  RuinedPortalOverhaulManager ruinedPortalOverhaulManager) {
         this.plugin = plugin;
         this.blueprintLoader = blueprintLoader;
         this.lootHelper = lootHelper;
         this.bossManager = bossManager;
         this.endArenaUpgrader = endArenaUpgrader;
         this.mineshaftOverhaulManager = mineshaftOverhaulManager;
+        this.ruinedPortalOverhaulManager = ruinedPortalOverhaulManager;
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -51,8 +54,13 @@ public class ChunkStructureListener implements Listener {
         Random random = new Random(world.getSeed() ^ ((long) chunk.getX() * 341873128712L) ^ ((long) chunk.getZ() * 132897987541L));
 
         if (env == World.Environment.NORMAL) {
+            // 1. Overhaul & beautify Ruined Nether Portals first (marks their vanilla chests as protected!)
+            ruinedPortalOverhaulManager.overhaulChunk(chunk, random);
+            // 2. Overhaul abandoned mineshafts (stealth traps + balanced scrap-heavy loot)
             mineshaftOverhaulManager.overhaulChunk(chunk, random);
         }
+
+        // Only populate non-vanilla/empty custom containers; vanilla LootTables stay untouched
         populateAllContainersInChunk(chunk, env, random);
 
         int cx = (chunk.getX() << 4) + 8;
@@ -60,25 +68,34 @@ public class ChunkStructureListener implements Listener {
         boolean allowBoss = plugin.getPluginConfig().isBossesEnabled() && plugin.getPluginConfig().isBossNaturalSpawn();
 
         if (env == World.Environment.NORMAL && plugin.getPluginConfig().isOverworldStructuresEnabled()) {
-            double chance = plugin.getPluginConfig().getRuinSpawnChance();
-            if (random.nextDouble() < chance) {
-                int y = findOverworldSurface(world, cx, cz);
-                if (y > plugin.getPluginConfig().getSeaLevel() + 1 && y < 160) {
-                    String bKey = CompatUtils.biomeKey(world.getBiome(cx, y, cz));
-                    BlueprintLoader.Blueprint chosen = pickStrictBiomeBlueprint(bKey, random);
+            int y = findOverworldSurface(world, cx, cz);
+            if (y > plugin.getPluginConfig().getSeaLevel() + 1 && y < 145) {
+                String bKey = CompatUtils.biomeKey(world.getBiome(cx, y, cz));
+                if (!bKey.contains("OCEAN") && !bKey.contains("RIVER")) {
+                    double roll = random.nextDouble();
+                    double villageCutoff = plugin.getPluginConfig().getVillageClusterChance();
+                    double outpostCutoff = villageCutoff + plugin.getPluginConfig().getOutpostComplexChance();
+                    double ruinCutoff = outpostCutoff + plugin.getPluginConfig().getRuinSpawnChance();
 
-                    if (chosen != null) {
-                        LootHelper.LootTier tier = chosen.name().equals("village_snowy_christmas_cabin")
-                                ? LootHelper.LootTier.FESTIVE_CABIN
-                                : LootHelper.LootTier.OVERWORLD_RUIN;
-                        boolean shiftBiome = plugin.getPluginConfig().isBiomeShiftingStructuresEnabled()
-                                && chosen.name().startsWith("biome_");
-                        BlueprintStructurePlacer.placeBlueprint(
-                                world, cx, y, cz, chosen, random,
-                                lootHelper, tier,
-                                bossManager, allowBoss,
-                                shiftBiome, plugin.getPluginConfig().getBiomeShiftRadius()
-                        );
+                    if (roll < villageCutoff && !bKey.contains("BEACH") && !bKey.contains("PEAKS")) {
+                        SettlementPlacer.placeBiomeVillageCluster(world, cx, y, cz, bKey, blueprintLoader, random, lootHelper, bossManager);
+                    } else if (roll < outpostCutoff && !bKey.contains("BEACH") && !bKey.contains("SWAMP")) {
+                        SettlementPlacer.placePillagerOutpostComplex(world, cx, y, cz, blueprintLoader, random, lootHelper, bossManager);
+                    } else if (roll < ruinCutoff) {
+                        BlueprintLoader.Blueprint chosen = pickStrictBiomeBlueprint(bKey, random);
+                        if (chosen != null) {
+                            LootHelper.LootTier tier = chosen.name().equals("village_snowy_christmas_cabin")
+                                    ? LootHelper.LootTier.FESTIVE_CABIN
+                                    : LootHelper.LootTier.OVERWORLD_RUIN;
+                            boolean shiftBiome = plugin.getPluginConfig().isBiomeShiftingStructuresEnabled()
+                                    && chosen.name().startsWith("biome_");
+                            BlueprintStructurePlacer.placeBlueprint(
+                                    world, cx, y, cz, chosen, random,
+                                    lootHelper, tier,
+                                    bossManager, allowBoss,
+                                    shiftBiome, plugin.getPluginConfig().getBiomeShiftRadius()
+                            );
+                        }
                     }
                 }
             }
@@ -120,10 +137,6 @@ public class ChunkStructureListener implements Listener {
         }
     }
 
-    /**
-     * Strictly matches structures to their native biome so swamp houses, stone towers,
-     * and moss circles never spawn randomly on beaches or wrong biomes.
-     */
     private BlueprintLoader.Blueprint pickStrictBiomeBlueprint(String bKey, Random random) {
         if (bKey.contains("OCEAN") || bKey.contains("RIVER")) {
             return null;
@@ -137,7 +150,7 @@ public class ChunkStructureListener implements Listener {
                     : blueprintLoader.get("ow_watchtower");
         }
         if (bKey.contains("DESERT") || bKey.contains("BADLANDS")) {
-            return blueprintLoader.get("village_desert_market");
+            return random.nextBoolean() ? blueprintLoader.get("village_desert_market") : blueprintLoader.get("detail_road_shrine");
         }
         if (bKey.contains("SWAMP")) {
             return blueprintLoader.get("village_swamp_stilt_house");
@@ -149,14 +162,13 @@ public class ChunkStructureListener implements Listener {
             return random.nextBoolean() ? blueprintLoader.get("biome_lush_sanctuary") : blueprintLoader.get("ow_sunken_chapel");
         }
         if (bKey.contains("TAIGA") || bKey.contains("PEAKS") || bKey.contains("MEADOW")) {
-            return blueprintLoader.get("ow_watchtower");
+            return random.nextBoolean() ? blueprintLoader.get("ow_watchtower") : blueprintLoader.get("detail_road_shrine");
         }
         if (bKey.contains("FOREST")) {
-            List<String> pool = List.of("ow_sunken_chapel", "ow_watchtower", "biome_lush_sanctuary");
+            List<String> pool = List.of("ow_sunken_chapel", "ow_watchtower", "detail_road_shrine");
             return blueprintLoader.get(pool.get(random.nextInt(pool.size())));
         }
-        // Plains / Savanna
-        List<String> plainsPool = new ArrayList<>(List.of("village_plains_library", "ow_ranger_camp", "ow_aqueduct_arch"));
+        List<String> plainsPool = new ArrayList<>(List.of("village_plains_library", "ow_ranger_camp", "ow_aqueduct_arch", "detail_road_shrine"));
         return blueprintLoader.get(plainsPool.get(random.nextInt(plainsPool.size())));
     }
 
@@ -164,6 +176,9 @@ public class ChunkStructureListener implements Listener {
     public void onInventoryOpen(InventoryOpenEvent event) {
         InventoryHolder holder = event.getInventory().getHolder();
         if (!(holder instanceof Chest) && !(holder instanceof Barrel)) return;
+
+        // Never overwrite vanilla LootTables (e.g., Ruined Nether Portals, Dungeons, Villages)
+        if (holder instanceof Chest chest && chest.getLootTable() != null) return;
 
         World world = event.getPlayer().getWorld();
         LootHelper.LootTier tier = switch (world.getEnvironment()) {
@@ -178,14 +193,15 @@ public class ChunkStructureListener implements Listener {
 
     private void populateAllContainersInChunk(Chunk chunk, World.Environment env, Random random) {
         for (BlockState tile : chunk.getTileEntities()) {
-            if (tile instanceof Chest || tile instanceof Barrel) {
+            if (tile instanceof Chest chest) {
+                // Keep ALL vanilla structure chests (Ruined Portal, Buried Treasure, Village, Dungeon) untouched!
+                if (chest.getLootTable() != null) continue;
                 Block b = tile.getBlock();
                 LootHelper.LootTier tier = switch (env) {
                     case NETHER -> LootHelper.LootTier.NETHER_RUIN;
                     case THE_END -> LootHelper.LootTier.END_RUIN;
                     default -> LootHelper.LootTier.OVERWORLD_RUIN;
                 };
-                // Keep vanilla loot tables intact & NEVER place surface lanterns above buried treasure chests
                 lootHelper.populateContainerBlock(b, random, tier, true);
             }
         }

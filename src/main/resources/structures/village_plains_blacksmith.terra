@@ -1,0 +1,54 @@
+# Village Blacksmith Forge (9x7, 5 layers)
+LEGEND:
+.=AIR
+C=COBBLESTONE
+S=SMOOTH_STONE_SLAB
+O=OAK_PLANKS
+L=OAK_LOG
+F=OAK_FENCE
+U=FURNACE
+A=ANVIL
+V=LAVA
+B=IRON_BARS
+H=CHEST
+T=LANTERN
+LAYER 0:
+C C C C C C C C C
+C C C C C O O O C
+C C V C C O O O C
+C C V C C O O O C
+C C C C C O O O C
+C C C C C O O O C
+C C C C C C C C C
+LAYER 1:
+F . . . L O O O L
+. . U C O . . . O
+. A U B O . . H O
+. . C C . . . . O
+. . . . O . . . O
+F . . . L O O O L
+C C C C C C C C C
+LAYER 2:
+F . . . L O O O L
+. . C C O . . . O
+. . C B O . . . O
+. . C C . . . . O
+. . . . O . . . O
+F . . . L O O O L
+. . . . . . . . .
+LAYER 3:
+S S S S S S S S S
+S C C C C C C C S
+S C . . C . T . S
+S C . . C . . . S
+S C . . C . . . S
+S C C C C C C C S
+S S S S S S S S S
+LAYER 4:
+. . C C . . . . .
+. . C C . . . . .
+. . . . . . . . .
+. . . . . . . . .
+. . . . . . . . .
+. . . . . . . . .
+. . . . . . . . .

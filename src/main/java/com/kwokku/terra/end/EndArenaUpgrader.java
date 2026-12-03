@@ -29,7 +29,7 @@ public class EndArenaUpgrader implements Listener {
     public EndArenaUpgrader(KwokkuTerraPlugin plugin, LootHelper lootHelper) {
         this.plugin = plugin;
         this.lootHelper = lootHelper;
-        this.upgradedKey = new NamespacedKey(plugin, "end_arena_v560_r2");
+        this.upgradedKey = new NamespacedKey(plugin, "end_arena_v570");
     }
 
     @EventHandler
@@ -73,6 +73,13 @@ public class EndArenaUpgrader implements Listener {
         Random random = new Random(endWorld.getSeed() ^ 0x4B574F4B4B55L);
         decorateCenterPortal(endWorld);
 
+        // If pillars are missing (e.g., world was generated before the THE_END biome fix), restore all 10 pillars + crystals
+        if (crystals.isEmpty() && force) {
+            restoreTenObsidianPillars(endWorld, random);
+            crystals = endWorld.getEntitiesByClass(EnderCrystal.class);
+        }
+
+
         int cagedCount = 0;
         for (EnderCrystal crystal : crystals) {
             Location loc = crystal.getLocation();
@@ -90,6 +97,28 @@ public class EndArenaUpgrader implements Listener {
 
         if (cagedCount > 0 || force) {
             endWorld.getPersistentDataContainer().set(upgradedKey, PersistentDataType.BYTE, (byte) 1);
+        }
+    }
+
+    private void restoreTenObsidianPillars(World world, Random random) {
+        for (int i = 0; i < 10; i++) {
+            double angle = (2.0 * Math.PI * i) / 10.0;
+            int px = (int) Math.round(43.0 * Math.cos(angle));
+            int pz = (int) Math.round(43.0 * Math.sin(angle));
+            int radius = 2 + (i % 3);
+            int topY = 76 + (i * 3);
+
+            for (int y = 45; y <= topY; y++) {
+                for (int dx = -radius; dx <= radius; dx++) {
+                    for (int dz = -radius; dz <= radius; dz++) {
+                        if (dx * dx + dz * dz <= radius * radius + 1) {
+                            world.getBlockAt(px + dx, y, pz + dz).setType(Material.OBSIDIAN, false);
+                        }
+                    }
+                }
+            }
+            world.getBlockAt(px, topY + 1, pz).setType(Material.BEDROCK, false);
+            world.spawnEntity(new Location(world, px + 0.5, topY + 2.0, pz + 0.5), EntityType.END_CRYSTAL);
         }
     }
 

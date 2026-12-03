@@ -1,0 +1,61 @@
+# Taiga Spruce Timber Lodge (9x7, 6 layers)
+LEGEND:
+.=AIR
+C=COBBLESTONE
+M=MOSSY_COBBLESTONE
+P=SPRUCE_PLANKS
+L=SPRUCE_LOG
+S=SPRUCE_SLAB
+G=GLASS_PANE
+F=CAMPFIRE
+H=CHEST
+R=BARREL
+T=LANTERN
+LAYER 0:
+M C C C C C C C M
+C P P P P P P P C
+C P P P P P P P C
+C P P P P P P P C
+C P P P P P P P C
+C P P P P P P P C
+M C C C C C C C M
+LAYER 1:
+L P G P P P G P L
+P R . . . . . C P
+G . . . . . . F G
+. . . . . . . C P
+G . . . . . . H G
+P . . . . . . R P
+L P G P P P G P L
+LAYER 2:
+L P G P P P G P L
+P . . . . . . C P
+G . . . . . . . G
+. . . . . . . C P
+G . . . . . . . G
+P . . . . . . . P
+L P G P P P G P L
+LAYER 3:
+L P P P P P P P L
+P . . T . . . C P
+P . . . . . . . P
+P . . . . . . C P
+P . . . . . . . P
+P . . . . . . . P
+L P P P P P P P L
+LAYER 4:
+S S S S S S S S S
+S P P P P P P C S
+S P P P P P P P S
+S P P P P P P C S
+S P P P P P P P S
+S P P P P P P P S
+S S S S S S S S S
+LAYER 5:
+. S S S S S S S .
+. S P P P P P C .
+. S P P P P P S .
+. S P P P P P C .
+. S P P P P P S .
+. S S S S S S S .
+. . . . . . . . .

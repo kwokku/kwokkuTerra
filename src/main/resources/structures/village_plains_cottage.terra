@@ -1,0 +1,60 @@
+# Village Cozy Timber Cottage (7x7, 6 layers)
+LEGEND:
+.=AIR
+C=COBBLESTONE
+O=OAK_PLANKS
+L=OAK_LOG
+G=GLASS_PANE
+S=SPRUCE_SLAB
+K=CRAFTING_TABLE
+R=BARREL
+T=LANTERN
+H=CHEST
+LAYER 0:
+C C C C C C C
+C O O O O O C
+C O O O O O C
+C O O O O O C
+C O O O O O C
+C O O O O O C
+C C C C C C C
+LAYER 1:
+L O G O G O L
+O K . . . R O
+G . . . . . G
+. . . . . H O
+G . . . . . G
+O . . . . . O
+L O G O G O L
+LAYER 2:
+L O G O G O L
+O . . . . . O
+G . . . . . G
+. . . . . . O
+G . . . . . G
+O . . . . . O
+L O G O G O L
+LAYER 3:
+L O O O O O L
+O . . T . . O
+O . . . . . O
+O . . . . . O
+O . . . . . O
+O . . . . . O
+L O O O O O L
+LAYER 4:
+S S S S S S S
+S O O O O O S
+S O O O O O S
+S O O O O O S
+S O O O O O S
+S O O O O O S
+S S S S S S S
+LAYER 5:
+. S S S S S .
+. S O O O S .
+. S O O O S .
+. S O O O S .
+. S O O O S .
+. S S S S S .
+. . . . . . .

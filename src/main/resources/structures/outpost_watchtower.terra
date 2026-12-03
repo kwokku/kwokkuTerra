@@ -1,0 +1,124 @@
+# Fortified Pillager Outpost Watchtower (9x9, 11 layers)
+LEGEND:
+.=AIR
+C=COBBLESTONE
+M=MOSSY_COBBLESTONE
+L=DARK_OAK_LOG
+P=DARK_OAK_PLANKS
+B=BIRCH_PLANKS
+F=DARK_OAK_FENCE
+S=DARK_OAK_SLAB
+T=LANTERN
+H=CHEST
+R=BARREL
+K=CRAFTING_TABLE
+LAYER 0:
+M C C C C C C C M
+C C P P P P P C C
+C P P P P P P P C
+C P P P P P P P C
+C P P P P P P P C
+C P P P P P P P C
+C P P P P P P P C
+C C P P P P P C C
+M C C C C C C C M
+LAYER 1:
+L . C C . C C . L
+. C B B . B B C .
+C B . . . . . B C
+C B . . . . . B C
+. . . . . . . . .
+C B . . . . . B C
+C B . . . . . B C
+. C B B . B B C .
+L . C C . C C . L
+LAYER 2:
+L . C C . C C . L
+. C B B B B B C .
+C B . . . . . B C
+C B . . . . . B C
+C B . . . . . B C
+C B . . . . . B C
+C B . . . . . B C
+. C B B B B B C .
+L . C C . C C . L
+LAYER 3:
+L C M C C C M C L
+C P P P P P P P C
+M P P P P P P P M
+C P P P P P P P C
+C P P P . P P P C
+C P P P P P P P C
+M P P P P P P P M
+C P P P P P P P C
+L C M C C C M C L
+LAYER 4:
+L . P B B B P . L
+. L . . . . . L .
+P . . . . . . . P
+B . . . . . . . B
+B . . . . . . . B
+B . . . . . . . B
+P . . . . . . . P
+. L . . . . . L .
+L . P B B B P . L
+LAYER 5:
+L . P F B F P . L
+. L . . . . . L .
+P . . . . . . . P
+F . . . . . . . F
+B . . . T . . . B
+F . . . . . . . F
+P . . . . . . . P
+. L . . . . . L .
+L . P F B F P . L
+LAYER 6:
+L P P P P P P P L
+P P P P P P P P P
+P P P P P P P P P
+P P P P P P P P P
+P P P P . P P P P
+P P P P P P P P P
+P P P P P P P P P
+P P P P P P P P P
+L P P P P P P P L
+LAYER 7:
+F . F . F . F . F
+. L . . . . . L .
+F . K . . . R . F
+. . . . . . . . .
+F . . . H . . . F
+. . . . . . . . .
+F . R . . . . . F
+. L . . . . . L .
+F . F . F . F . F
+LAYER 8:
+. . . . . . . . .
+. L . . . . . L .
+. . . . . . . . .
+. . . . . . . . .
+. . . . . . . . .
+. . . . . . . . .
+. . . . . . . . .
+. L . . . . . L .
+. . . . . . . . .
+LAYER 9:
+S S S S S S S S S
+S L P P P P P L S
+S P P P P P P P S
+S P P P P P P P S
+S P P P T P P P S
+S P P P P P P P S
+S P P P P P P P S
+S L P P P P P L S
+S S S S S S S S S
+LAYER 10:
+. . . . . . . . .
+. . S S S S S . .
+. . S P P P S . .
+. . S P L P S . .
+. . S P L P S . .
+. . S P P P S . .
+. . S S S S S . .
+. . . . . . . . .
+. . . . . . . . .

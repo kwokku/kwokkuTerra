@@ -19,19 +19,24 @@ import org.bukkit.entity.TNTPrimed;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 
 /**
- * Overhauls abandoned mineshafts into High-Risk, High-Reward zones:
- * - Rich exposed ore veins, raw gold/iron stockpiles, rich miner chests & deep treasure vaults
- * - Deadly TNT pressure-plate traps, lava floor breaches, spider/silverfish spawners,
- *   Cursed Miner guards, Mine Overseer boss, and unstable cave-in hazards when mining deep ores.
+ * Overhauls abandoned mineshafts with stealthy, professional traps & balanced risk-reward:
+ * - Zero exposed TNT and zero mismatched stone plates on wood floors
+ * - Camouflaged matching wood pressure plates tucked under cobwebs + TNT buried 2 blocks under solid flooring
+ * - Booby-trapped chests (TRAPPED_CHEST) that trigger cave-ins / spider ambushes / poison clouds
+ * - Realistic ore exposure (mostly Coal/Copper/Iron/Lapis, occasional Gold, rare deep Diamond)
  */
 public class MineshaftOverhaulManager implements Listener {
 
@@ -40,6 +45,7 @@ public class MineshaftOverhaulManager implements Listener {
     private final LootHelper lootHelper;
     private final MobAndBossManager bossManager;
     private final Random hazardRandom = new Random();
+    private final Set<Long> sprungTrappedChests = new HashSet<>();
 
     public MineshaftOverhaulManager(KwokkuTerraPlugin plugin, BlueprintLoader blueprintLoader,
                                     LootHelper lootHelper, MobAndBossManager bossManager) {
@@ -80,8 +86,7 @@ public class MineshaftOverhaulManager implements Listener {
                         Block below = world.getBlockAt(wx, y - 1, wz);
                         if (above.getType().isAir()) {
                             floorPlanks.add(b);
-                        } else if (below.getType().isAir() && random.nextInt(14) == 0) {
-                            // Atmospheric hanging lantern under overhead support beam
+                        } else if (below.getType().isAir() && random.nextInt(16) == 0) {
                             below.setType(deep ? Material.SOUL_LANTERN : Material.LANTERN, false);
                         }
                     } else if (m == Material.OAK_FENCE || m == Material.DARK_OAK_FENCE) {
@@ -97,39 +102,41 @@ public class MineshaftOverhaulManager implements Listener {
 
         if (mineshaftBlocks < 10) return;
 
-        // 1. RICHNESS: Exposed massive ore veins hugging the mineshaft elevation
+        // 1. REALISTIC BALANCED ORE EXPOSURE (mostly iron/coal/copper/lapis, occasional gold, rare deep diamond)
         int avgY = !railSpots.isEmpty() ? railSpots.get(0).getY()
                 : (!floorPlanks.isEmpty() ? floorPlanks.get(0).getY() : 10);
-        for (int v = 0; v < 8; v++) {
+        for (int v = 0; v < 5; v++) {
             int ox = baseX + 2 + random.nextInt(12);
-            int oy = Math.max(minY + 2, Math.min(maxY - 2, avgY + random.nextInt(13) - 6));
+            int oy = Math.max(minY + 2, Math.min(maxY - 2, avgY + random.nextInt(11) - 5));
             int oz = baseZ + 2 + random.nextInt(12);
             int roll = random.nextInt(100);
             Material sOre, dOre;
-            if (roll < 22) {
+            if (roll < 6 && oy < -8) {
                 sOre = Material.DIAMOND_ORE;
                 dOre = Material.DEEPSLATE_DIAMOND_ORE;
-            } else if (roll < 48) {
+            } else if (roll < 20) {
                 sOre = Material.GOLD_ORE;
                 dOre = Material.DEEPSLATE_GOLD_ORE;
-            } else if (roll < 72) {
+            } else if (roll < 52) {
                 sOre = Material.IRON_ORE;
                 dOre = Material.DEEPSLATE_IRON_ORE;
-            } else if (roll < 86) {
-                sOre = Material.EMERALD_ORE;
-                dOre = Material.DEEPSLATE_EMERALD_ORE;
+            } else if (roll < 74) {
+                sOre = Material.COAL_ORE;
+                dOre = Material.DEEPSLATE_COAL_ORE;
+            } else if (roll < 88) {
+                sOre = Material.COPPER_ORE;
+                dOre = Material.DEEPSLATE_COPPER_ORE;
             } else {
                 sOre = Material.LAPIS_ORE;
                 dOre = Material.DEEPSLATE_LAPIS_ORE;
             }
-            placeRichVein(world, ox, oy, oz, sOre, dOre, 6 + random.nextInt(4), random);
+            placeVein(world, ox, oy, oz, sOre, dOre, 4 + random.nextInt(3), random);
         }
 
-        // 2. ORE STOCKPILES + RICH SUPPLY CHESTS + TRAPS along corridors
+        // 2. STEALTHY CAMOUFLAGED TRAPS & SCRAP-HEAVY SUPPLY CHESTS
         int trapsPlaced = 0;
         int chestsPlaced = 0;
         int spawnersPlaced = 0;
-        int stockpilesPlaced = 0;
 
         for (Block floor : floorPlanks) {
             int fx = floor.getX();
@@ -138,38 +145,31 @@ public class MineshaftOverhaulManager implements Listener {
             Block above = world.getBlockAt(fx, fy + 1, fz);
             if (!above.getType().isAir()) continue;
 
+            boolean deep = fy < 0;
             int roll = random.nextInt(100);
-            if (roll < 4 && trapsPlaced < 3 && fy > minY + 3) {
-                // Lethal TNT pressure-plate trap hidden in the mineshaft walkway
-                Block under = world.getBlockAt(fx, fy - 1, fz);
-                if (under.getType().isSolid() || under.getType().isAir()) {
-                    under.setType(Material.TNT, false);
-                    floor.setType(fy < 0 ? Material.DEEPSLATE : Material.STONE, false);
-                    above.setType(Material.STONE_PRESSURE_PLATE, false);
+
+            if (roll < 2 && trapsPlaced < 2 && fy > minY + 4) {
+                // STEALTH TRAP: Matching wood pressure plate hidden underneath a cobweb, with TNT buried 2 blocks down under solid stone!
+                Block sub1 = world.getBlockAt(fx, fy - 1, fz);
+                Block sub2 = world.getBlockAt(fx, fy - 2, fz);
+                if (sub1.getType().isSolid() && sub2.getType().isSolid()) {
+                    sub2.setType(Material.TNT, false);
+                    sub1.setType(deep ? Material.DEEPSLATE : Material.STONE, false);
+                    above.setType(deep ? Material.DARK_OAK_PRESSURE_PLATE : Material.SPRUCE_PRESSURE_PLATE, false);
+                    Block headWeb = world.getBlockAt(fx, fy + 2, fz);
+                    if (headWeb.getType().isAir()) {
+                        headWeb.setType(Material.COBWEB, false);
+                    }
                     trapsPlaced++;
                 }
-            } else if (roll < 8 && chestsPlaced < 2) {
-                // Rich miner supply chest / barrel
-                above.setType(random.nextBoolean() ? Material.CHEST : Material.BARREL, false);
-                lootHelper.populateContainerBlock(above, random, LootHelper.LootTier.MINESHAFT_RICH, false);
+            } else if (roll < 5 && chestsPlaced < 1) {
+                // 45% chance the corridor chest is a booby-trapped TRAPPED_CHEST (looks identical at a glance!)
+                boolean trapped = random.nextInt(100) < 45;
+                above.setType(trapped ? Material.TRAPPED_CHEST : (random.nextBoolean() ? Material.CHEST : Material.BARREL), false);
+                lootHelper.populateContainerBlock(above, random, LootHelper.LootTier.MINESHAFT_STEALTH, false);
                 chestsPlaced++;
-            } else if (roll < 13 && stockpilesPlaced < 3) {
-                // Valuable raw ore block stockpile beside path (bait & reward)
-                Material pile = switch (random.nextInt(5)) {
-                    case 0 -> Material.RAW_GOLD_BLOCK;
-                    case 1 -> Material.RAW_IRON_BLOCK;
-                    case 2 -> Material.RAW_COPPER_BLOCK;
-                    case 3 -> Material.COAL_BLOCK;
-                    default -> (fy < 0 && random.nextInt(4) == 0) ? Material.DIAMOND_BLOCK : Material.GOLD_ORE;
-                };
-                above.setType(pile, false);
-                // Sometimes rig raw gold / diamond stockpile with TNT underneath!
-                if ((pile == Material.RAW_GOLD_BLOCK || pile == Material.DIAMOND_BLOCK) && random.nextInt(3) == 0) {
-                    world.getBlockAt(fx, fy - 1, fz).setType(Material.TNT, false);
-                }
-                stockpilesPlaced++;
-            } else if (roll < 15 && spawnersPlaced < 1) {
-                // Dangerous hostile spawner nest wrapped in cobwebs
+            } else if (roll == 6 && spawnersPlaced < 1) {
+                // Hidden spawner tucked in cobwebbed corner
                 above.setType(Material.SPAWNER, false);
                 BlockState st = above.getState();
                 if (st instanceof CreatureSpawner spawner) {
@@ -180,55 +180,49 @@ public class MineshaftOverhaulManager implements Listener {
                         default -> EntityType.ZOMBIE;
                     };
                     spawner.setSpawnedType(mob);
-                    spawner.setDelay(40);
+                    spawner.setDelay(50);
                     spawner.update(true, false);
                 }
                 Block web = world.getBlockAt(fx, fy + 2, fz);
                 if (web.getType().isAir()) web.setType(Material.COBWEB, false);
                 spawnersPlaced++;
-            } else if (roll == 16 && fy < 16) {
-                // Lava / magma floor hazard breach
-                floor.setType(random.nextBoolean() ? Material.MAGMA_BLOCK : Material.LAVA, false);
             }
         }
 
-        // 3. DEEP ABANDONED MINE TREASURE VAULT (rare fortified room with massive loot & traps)
-        if (plugin.getPluginConfig().isMineshaftVaultsEnabled() && avgY <= 24 && random.nextInt(7) == 0) {
+        // 3. DEEP ABANDONED MINE HALL (11x11 spacious chamber with stealth traps & balanced loot)
+        if (plugin.getPluginConfig().isMineshaftVaultsEnabled() && avgY <= 20 && random.nextInt(9) == 0) {
             BlueprintLoader.Blueprint vault = blueprintLoader.get("ug_mine_vault");
             if (vault != null) {
                 int vx = baseX + 8;
                 int vz = baseZ + 8;
-                int vy = Math.max(minY + 4, Math.min(20, avgY));
+                int vy = Math.max(minY + 4, Math.min(18, avgY - 1));
                 BlueprintStructurePlacer.placeBlueprint(
                         world, vx, vy, vz, vault, random,
-                        lootHelper, LootHelper.LootTier.MINESHAFT_RICH,
+                        lootHelper, LootHelper.LootTier.MINESHAFT_STEALTH,
                         bossManager, false, false, 0
                 );
-                if (plugin.getPluginConfig().isBossesEnabled() && plugin.getPluginConfig().isBossNaturalSpawn() && random.nextInt(3) == 0) {
-                    bossManager.spawnBoss(new Location(world, vx + 0.5, vy + 1.5, vz + 0.5), MobAndBossManager.BossType.MINE_OVERSEER);
+                if (plugin.getPluginConfig().isBossesEnabled() && plugin.getPluginConfig().isBossNaturalSpawn() && random.nextInt(4) == 0) {
+                    bossManager.spawnBoss(new Location(world, vx + 0.5, vy + 2.2, vz + 0.5), MobAndBossManager.BossType.MINE_OVERSEER);
                 }
             }
         }
 
-        // 4. CURSED MINER PATROL & OCCASIONAL BOSS IN DEEP MINESHAFTS
-        if (!floorPlanks.isEmpty()) {
+        // 4. CURSED MINER GUARD PATROL
+        if (!floorPlanks.isEmpty() && random.nextInt(2) == 0) {
             Block spawnFloor = floorPlanks.get(random.nextInt(floorPlanks.size()));
             Location spawnLoc = spawnFloor.getLocation().add(0.5, 1.1, 0.5);
             if (spawnFloor.getRelative(0, 1, 0).getType().isAir() && spawnFloor.getRelative(0, 2, 0).getType().isAir()) {
-                int guards = 1 + random.nextInt(2);
-                for (int g = 0; g < guards; g++) {
-                    bossManager.spawnCursedMiner(spawnLoc);
-                }
-                if (avgY < 10 && plugin.getPluginConfig().isBossesEnabled()
+                bossManager.spawnCursedMiner(spawnLoc);
+                if (avgY < 6 && plugin.getPluginConfig().isBossesEnabled()
                         && plugin.getPluginConfig().isBossNaturalSpawn()
-                        && random.nextInt(12) == 0) {
+                        && random.nextInt(14) == 0) {
                     bossManager.spawnBoss(spawnLoc, MobAndBossManager.BossType.MINE_OVERSEER);
                 }
             }
         }
     }
 
-    private void placeRichVein(World world, int sx, int sy, int sz, Material stoneOre, Material deepOre, int size, Random random) {
+    private void placeVein(World world, int sx, int sy, int sz, Material stoneOre, Material deepOre, int size, Random random) {
         int x = sx, y = sy, z = sz;
         int minY = world.getMinHeight() + 5;
         int maxY = world.getMaxHeight() - 10;
@@ -249,10 +243,55 @@ public class MineshaftOverhaulManager implements Listener {
     }
 
     /**
-     * Interactive Mineshaft Danger:
-     * Mining high-value ores/stockpiles inside deep abandoned mineshafts can trigger
-     * cave-ins, spider/silverfish ambushes, or unstable blasting charges!
+     * Stealth Trapped Chest Trigger: opening a TRAPPED_CHEST inside a mineshaft triggers
+     * a realistic ambush (poison gas / cave-in / spider ambush / hidden delayed blast).
      */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onOpenTrappedMineChest(PlayerInteractEvent event) {
+        if (!plugin.getPluginConfig().isMineshaftHazardsEnabled()) return;
+        if (event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
+        Block block = event.getClickedBlock();
+        if (block == null || block.getType() != Material.TRAPPED_CHEST) return;
+        if (block.getWorld().getEnvironment() != World.Environment.NORMAL || block.getY() > 48) return;
+
+        long key = (((long) block.getX() & 0x3FFFFFFL) << 38) | (((long) block.getZ() & 0x3FFFFFFL) << 12) | ((long) block.getY() & 0xFFFL);
+        if (!sprungTrappedChests.add(key)) return;
+        if (sprungTrappedChests.size() > 2000) sprungTrappedChests.clear();
+
+        Player player = event.getPlayer();
+        World world = block.getWorld();
+        Location loc = block.getLocation().add(0.5, 0.5, 0.5);
+
+        int trap = hazardRandom.nextInt(3);
+        if (trap == 0) {
+            player.spigot().sendMessage(ChatMessageType.ACTION_BAR,
+                    new TextComponent(ChatColor.DARK_RED + "" + ChatColor.BOLD + "BẪY RƯƠNG! Khí độc & sập trần đang kích hoạt!"));
+            world.playSound(loc, Sound.BLOCK_TRIPWIRE_CLICK_ON, 1.4f, 0.7f);
+            player.addPotionEffect(new PotionEffect(PotionEffectType.POISON, 100, 0));
+            player.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, 80, 0));
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    Block roof = world.getBlockAt(block.getX() + dx, block.getY() + 3, block.getZ() + dz);
+                    if (roof.getType().isAir() && hazardRandom.nextBoolean()) {
+                        roof.setType(Material.GRAVEL, true);
+                    }
+                }
+            }
+        } else if (trap == 1) {
+            player.spigot().sendMessage(ChatMessageType.ACTION_BAR,
+                    new TextComponent(ChatColor.GOLD + "" + ChatColor.BOLD + "PHỤC KÍCH! Rương bị cài bẫy gọi nhện hang!"));
+            world.playSound(loc, Sound.BLOCK_TRIPWIRE_CLICK_ON, 1.4f, 0.9f);
+            world.spawnEntity(loc.clone().add(1, 0.5, 0), EntityType.CAVE_SPIDER);
+            world.spawnEntity(loc.clone().add(-1, 0.5, 0), EntityType.CAVE_SPIDER);
+        } else {
+            player.spigot().sendMessage(ChatMessageType.ACTION_BAR,
+                    new TextComponent(ChatColor.RED + "" + ChatColor.BOLD + "CẠCH! Kíp nổ ẩn dưới rương vừa được châm!"));
+            world.playSound(loc, Sound.ENTITY_TNT_PRIMED, 1.4f, 0.9f);
+            TNTPrimed tnt = world.spawn(loc.clone().add(0, -1.0, 0), TNTPrimed.class);
+            tnt.setFuseTicks(55);
+        }
+    }
+
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onMineRichOre(BlockBreakEvent event) {
         if (!plugin.getPluginConfig().isMineshaftHazardsEnabled()) return;
@@ -265,17 +304,15 @@ public class MineshaftOverhaulManager implements Listener {
         if (!isHighValueMineBlock(m)) return;
         if (!isInsideMineshaft(block)) return;
 
-        // 22% chance to trigger a dangerous mineshaft hazard
-        if (hazardRandom.nextDouble() >= 0.22) return;
+        if (hazardRandom.nextDouble() >= 0.20) return;
 
         Player player = event.getPlayer();
         Location loc = block.getLocation().add(0.5, 0.5, 0.5);
         int hazardType = hazardRandom.nextInt(3);
 
         if (hazardType == 0) {
-            // Cave-in rumble: falling gravel + darkness + mining fatigue
             player.spigot().sendMessage(ChatMessageType.ACTION_BAR,
-                    new TextComponent(ChatColor.RED + "" + ChatColor.BOLD + "CẢNH BÁO! Hầm mỏ đang rung chuyển sập trần!"));
+                    new TextComponent(ChatColor.RED + "" + ChatColor.BOLD + "CẢNH BÁO! Hầm mỏ rung chuyển sập trần!"));
             world.playSound(loc, Sound.BLOCK_STONE_BREAK, 1.5f, 0.5f);
             player.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, 70, 0));
             player.addPotionEffect(new PotionEffect(PotionEffectType.MINING_FATIGUE, 80, 0));
@@ -288,9 +325,8 @@ public class MineshaftOverhaulManager implements Listener {
                 }
             }
         } else if (hazardType == 1) {
-            // Ambush from inside the ore vein
             player.spigot().sendMessage(ChatMessageType.ACTION_BAR,
-                    new TextComponent(ChatColor.GOLD + "" + ChatColor.BOLD + "NGUY HIỂM! Quái vật chui ra từ mạch quặng!"));
+                    new TextComponent(ChatColor.GOLD + "" + ChatColor.BOLD + "NGUY HIỂM! Quái vật chui ra từ kẽ đá!"));
             world.playSound(loc, Sound.AMBIENT_CAVE, 1.2f, 0.8f);
             if (hazardRandom.nextBoolean()) {
                 world.spawnEntity(loc, EntityType.CAVE_SPIDER);
@@ -298,15 +334,13 @@ public class MineshaftOverhaulManager implements Listener {
             } else {
                 world.spawnEntity(loc, EntityType.SILVERFISH);
                 world.spawnEntity(loc, EntityType.SILVERFISH);
-                world.spawnEntity(loc, EntityType.SILVERFISH);
             }
         } else {
-            // Unstable old mining dynamite (2.5s fuse so attentive players can dodge!)
             player.spigot().sendMessage(ChatMessageType.ACTION_BAR,
-                    new TextComponent(ChatColor.DARK_RED + "" + ChatColor.BOLD + "CHẠY NGAY! Chạm phải thuốc nổ bỏ quên trong mỏ!"));
+                    new TextComponent(ChatColor.DARK_RED + "" + ChatColor.BOLD + "CHẠY NGAY! Chạm phải thuốc nổ cũ trong mỏ!"));
             world.playSound(loc, Sound.ENTITY_TNT_PRIMED, 1.4f, 1.0f);
             TNTPrimed tnt = world.spawn(loc, TNTPrimed.class);
-            tnt.setFuseTicks(50);
+            tnt.setFuseTicks(55);
         }
     }
 
@@ -314,8 +348,7 @@ public class MineshaftOverhaulManager implements Listener {
         return m == Material.DIAMOND_ORE || m == Material.DEEPSLATE_DIAMOND_ORE
                 || m == Material.GOLD_ORE || m == Material.DEEPSLATE_GOLD_ORE
                 || m == Material.EMERALD_ORE || m == Material.DEEPSLATE_EMERALD_ORE
-                || m == Material.RAW_GOLD_BLOCK || m == Material.RAW_IRON_BLOCK
-                || m == Material.DIAMOND_BLOCK;
+                || m == Material.IRON_ORE || m == Material.DEEPSLATE_IRON_ORE;
     }
 
     private boolean isInsideMineshaft(Block center) {

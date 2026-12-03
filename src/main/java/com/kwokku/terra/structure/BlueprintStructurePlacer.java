@@ -98,7 +98,7 @@ public final class BlueprintStructurePlacer {
                     int wz = centerZ + off[1];
                     Block target = world.getBlockAt(wx, baseY + ly, wz);
 
-                    if (mat == Material.CHEST || mat == Material.BARREL) {
+                    if (mat == Material.CHEST || mat == Material.TRAPPED_CHEST || mat == Material.BARREL) {
                         target.setType(mat, false);
                         lootHelper.populateContainerBlock(target, random, lootTier, false);
                     } else if (mat == Material.AIR) {

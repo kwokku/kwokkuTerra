@@ -1,0 +1,26 @@
+# Pillager Archery Targets & Log Pile (5x5, 3 layers)
+LEGEND:
+.=AIR
+L=DARK_OAK_LOG
+F=DARK_OAK_FENCE
+Y=HAY_BLOCK
+T=TARGET
+C=CAMPFIRE
+LAYER 0:
+L L L . .
+. . . . F
+. . C . .
+. . . . F
+. . . . .
+LAYER 1:
+L L . . .
+. . . . T
+. . . . .
+. . . . Y
+. . . . .
+LAYER 2:
+. . . . .
+. . . . .
+. . . . .
+. . . . T
+. . . . .

@@ -1,0 +1,33 @@
+# Pillager War Tent (5x5, 4 layers)
+LEGEND:
+.=AIR
+F=DARK_OAK_FENCE
+W=WHITE_WOOL
+G=GRAY_WOOL
+C=CAMPFIRE
+R=BARREL
+H=CHEST
+LAYER 0:
+F . . . F
+W . . . W
+W . . . W
+W . R H W
+F . . . F
+LAYER 1:
+. . . . .
+W . . . W
+G . . . G
+W . . . W
+. . . . .
+LAYER 2:
+. . . . .
+. W W W .
+. G G G .
+. W W W .
+. . . . .
+LAYER 3:
+. . . . .
+. . W . .
+. . G . .
+. . W . .
+. . . . .

@@ -4,12 +4,16 @@ import com.kwokku.terra.KwokkuTerraPlugin;
 import com.kwokku.terra.biome.BiomeSampler;
 import com.kwokku.terra.biome.CustomBiome;
 import com.kwokku.terra.boss.MobAndBossManager;
-import org.bukkit.ChatColor;
 import com.kwokku.terra.generator.EndGenerator;
 import com.kwokku.terra.generator.NetherGenerator;
 import com.kwokku.terra.generator.OverworldGenerator;
 import com.kwokku.terra.util.CompatUtils;
+import net.md_5.bungee.api.chat.ClickEvent;
+import net.md_5.bungee.api.chat.HoverEvent;
+import net.md_5.bungee.api.chat.TextComponent;
+import net.md_5.bungee.api.chat.hover.content.Text;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -21,6 +25,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
@@ -88,12 +93,7 @@ public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
                     int tx = 0, tz = 0;
                     int ty = w.getHighestBlockYAt(tx, tz) + 1;
                     int dist = (int) Math.round(Math.hypot(loc.getX() - tx, loc.getZ() - tz));
-                    sender.sendMessage(plugin.getPluginConfig().msg("locate-found")
-                            .replace("%target%", "Sanctum (0, ~, 0)")
-                            .replace("%x%", String.valueOf(tx))
-                            .replace("%y%", String.valueOf(ty))
-                            .replace("%z%", String.valueOf(tz))
-                            .replace("%dist%", String.valueOf(dist)));
+                    sendClickableLocateMessage(player, "Sanctum", tx, ty, tz, dist);
                     return true;
                 }
                 if (target.equals("biome")) {
@@ -105,12 +105,7 @@ public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
                                 int tx = found.getBlockX(), ty = found.getBlockY(), tz = found.getBlockZ();
                                 int dist = (int) Math.round(Math.hypot(loc.getX() - tx, loc.getZ() - tz));
                                 boolean vi = plugin.getPluginConfig().isVietnamese();
-                                sender.sendMessage(plugin.getPluginConfig().msg("locate-found")
-                                        .replace("%target%", wanted.getDisplayName(vi))
-                                        .replace("%x%", String.valueOf(tx))
-                                        .replace("%y%", String.valueOf(ty))
-                                        .replace("%z%", String.valueOf(tz))
-                                        .replace("%dist%", String.valueOf(dist)));
+                                sendClickableLocateMessage(player, wanted.getDisplayName(vi), tx, ty, tz, dist);
                                 return true;
                             }
                         }
@@ -118,12 +113,7 @@ public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
                     Location found = findDifferentBiome(player, biome);
                     int tx = found.getBlockX(), ty = found.getBlockY(), tz = found.getBlockZ();
                     int dist = (int) Math.round(loc.distance(found));
-                    sender.sendMessage(plugin.getPluginConfig().msg("locate-found")
-                            .replace("%target%", CompatUtils.biomeKey(w.getBiome(tx, ty, tz)))
-                            .replace("%x%", String.valueOf(tx))
-                            .replace("%y%", String.valueOf(ty))
-                            .replace("%z%", String.valueOf(tz))
-                            .replace("%dist%", String.valueOf(dist)));
+                    sendClickableLocateMessage(player, CompatUtils.biomeKey(w.getBiome(tx, ty, tz)), tx, ty, tz, dist);
                     return true;
                 }
                 sender.sendMessage(plugin.getPluginConfig().msg("locate-usage"));
@@ -133,6 +123,31 @@ public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
 
         if (!sender.hasPermission("kwokkuterra.admin")) {
             sender.sendMessage(plugin.getPluginConfig().msg("no-permission"));
+            return true;
+        }
+
+        if (sub.equals("tppos")) {
+            if (!(sender instanceof Player player)) {
+                sender.sendMessage(plugin.getPluginConfig().msg("player-only"));
+                return true;
+            }
+            if (args.length < 3) {
+                sender.sendMessage(ChatColor.YELLOW + "Usage: /kt tppos <x> <z>");
+                return true;
+            }
+            try {
+                int tx = Integer.parseInt(args[1]);
+                int tz = Integer.parseInt(args[2]);
+                World targetWorld = player.getWorld();
+                Location safe = findSafeLocation(targetWorld, tx, tz);
+                player.teleport(safe);
+                sender.sendMessage(plugin.getPluginConfig().msg("tppos-done")
+                        .replace("%x%", String.valueOf(safe.getBlockX()))
+                        .replace("%y%", String.valueOf(safe.getBlockY()))
+                        .replace("%z%", String.valueOf(safe.getBlockZ())));
+            } catch (NumberFormatException e) {
+                sender.sendMessage(ChatColor.RED + "Invalid coordinates.");
+            }
             return true;
         }
 
@@ -288,6 +303,33 @@ public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
         return true;
     }
 
+    /**
+     * Sends a clickable chat message where clicking the green [X, ~, Z] coordinates
+     * automatically teleports the player safely to that location!
+     */
+    private void sendClickableLocateMessage(Player player, String targetName, int tx, int ty, int tz, int dist) {
+        boolean vi = plugin.getPluginConfig().isVietnamese();
+        String head = plugin.getPluginConfig().msg("locate-found").replace("%target%", targetName);
+
+        TextComponent root = new TextComponent(TextComponent.fromLegacyText(head));
+
+        TextComponent coordBtn = new TextComponent(ChatColor.GREEN + "" + ChatColor.BOLD + "[" + tx + ", ~, " + tz + "]");
+        coordBtn.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/kt tppos " + tx + " " + tz));
+        String hoverMsg = vi
+                ? (ChatColor.AQUA + "Bấm để tự dịch chuyển tới " + ChatColor.YELLOW + tx + ", ~, " + tz)
+                : (ChatColor.AQUA + "Click to teleport to " + ChatColor.YELLOW + tx + ", ~, " + tz);
+        coordBtn.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new Text(hoverMsg)));
+
+        String distSuffix = vi
+                ? (ChatColor.GRAY + " (cách " + dist + "m - bấm tọa độ để TP)")
+                : (ChatColor.GRAY + " (" + dist + "m away - click coords to TP)");
+        TextComponent tail = new TextComponent(TextComponent.fromLegacyText(distSuffix));
+
+        root.addExtra(coordBtn);
+        root.addExtra(tail);
+        player.spigot().sendMessage(root);
+    }
+
     private Location findCustomBiome(Player player, CustomBiome target) {
         World w = player.getWorld();
         int ox = player.getLocation().getBlockX();
@@ -295,7 +337,7 @@ public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
         double rarity = plugin.getPluginConfig().getExoticBiomeRarity();
         long seed = w.getSeed();
 
-        for (int radius = 48; radius <= 4800; radius += 48) {
+        for (int radius = 48; radius <= 6400; radius += 48) {
             for (int angle = 0; angle < 16; angle++) {
                 double rad = (Math.PI * 2.0 * angle) / 16.0;
                 int px = ox + (int) Math.round(Math.cos(rad) * radius);
@@ -317,7 +359,7 @@ public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
         World w = player.getWorld();
         int ox = player.getLocation().getBlockX();
         int oz = player.getLocation().getBlockZ();
-        for (int radius = 32; radius <= 1200; radius += 32) {
+        for (int radius = 48; radius <= 1800; radius += 48) {
             int[][] probes = {
                     {ox + radius, oz}, {ox - radius, oz}, {ox, oz + radius}, {ox, oz - radius},
                     {ox + radius, oz + radius}, {ox - radius, oz - radius}, {ox + radius, oz - radius}, {ox - radius, oz + radius}
@@ -333,29 +375,43 @@ public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
     }
 
     private Location findSafeLocation(World world, int x, int z) {
-        int y = world.getHighestBlockYAt(x, z);
-        if (y <= world.getMinHeight() + 2) {
-            y = 65;
-        }
-        for (int dy = -1; dy <= 1; dy++) {
-            if (world.getBlockAt(x, y + dy, z).getType() == Material.WATER || world.getBlockAt(x, y + dy, z).getType() == Material.LAVA) {
-                world.getBlockAt(x, y + dy, z).setType(Material.COBBLESTONE, false);
-                break;
+        // Ensure chunk is loaded before sampling exact surface Y
+        world.getChunkAt(x >> 4, z >> 4);
+        int y;
+        if (world.getEnvironment() == World.Environment.NETHER) {
+            y = 70;
+            for (int cy = 40; cy < 110; cy++) {
+                if (world.getBlockAt(x, cy, z).getType().isSolid()
+                        && world.getBlockAt(x, cy + 1, z).getType().isAir()
+                        && world.getBlockAt(x, cy + 2, z).getType().isAir()) {
+                    y = cy;
+                    break;
+                }
+            }
+        } else {
+            y = world.getHighestBlockYAt(x, z);
+            if (y <= world.getMinHeight() + 2) {
+                y = 70;
             }
         }
-        return new Location(world, x + 0.5, y + 1.0, z + 0.5);
+
+        Material feet = world.getBlockAt(x, y, z).getType();
+        if (feet == Material.WATER || feet == Material.LAVA || feet.isAir()) {
+            world.getBlockAt(x, y, z).setType(Material.COBBLESTONE, false);
+        }
+        return new Location(world, x + 0.5, y + 1.1, z + 0.5);
     }
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length == 1) {
-            return List.of("info", "biome", "locate", "hud", "create", "tp", "lang", "reload", "rebuildend", "spawnboss");
+            return List.of("info", "biome", "locate", "hud", "create", "tp", "tppos", "lang", "reload", "rebuildend", "spawnboss");
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("locate")) {
             return List.of("sanctum", "biome");
         }
         if (args.length == 3 && args[0].equalsIgnoreCase("locate") && args[1].equalsIgnoreCase("biome")) {
-            return java.util.Arrays.stream(CustomBiome.values()).map(Enum::name).toList();
+            return Arrays.stream(CustomBiome.values()).map(Enum::name).toList();
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("lang")) {
             return List.of("en", "vi");
@@ -364,7 +420,7 @@ public class KwokkuTerraCommand implements CommandExecutor, TabCompleter {
             return Bukkit.getWorlds().stream().map(World::getName).toList();
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("create")) {
-            return List.of("earth_v569");
+            return List.of("earth_v570");
         }
         if (args.length == 3 && args[0].equalsIgnoreCase("create")) {
             return List.of("overworld", "nether", "end");

@@ -17,6 +17,10 @@ public class KwokkuBiomeProvider extends BiomeProvider {
     public KwokkuBiomeProvider(CustomBiome.DimensionType dimension) {
         this.dimension = dimension;
         Set<Biome> set = new LinkedHashSet<>();
+        if (dimension == CustomBiome.DimensionType.END) {
+            // CRITICAL: Keep vanilla THE_END biome on the main island so all 10 Obsidian Pillars & Ender Crystals generate!
+            set.add(Biome.THE_END);
+        }
         for (CustomBiome cb : CustomBiome.values()) {
             if (cb.getDimension() == dimension) {
                 set.add(cb.getVanillaBiome());
@@ -27,6 +31,12 @@ public class KwokkuBiomeProvider extends BiomeProvider {
 
     @Override
     public Biome getBiome(WorldInfo worldInfo, int x, int y, int z) {
+        if (dimension == CustomBiome.DimensionType.END) {
+            // Main Dragon Arena radius (~220 blocks) MUST stay THE_END so End Spikes generate naturally
+            if ((long) x * x + (long) z * z <= 220L * 220L) {
+                return Biome.THE_END;
+            }
+        }
         return BiomeSampler.sample(dimension, worldInfo.getSeed(), x, z).getVanillaBiome();
     }
 

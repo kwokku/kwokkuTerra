@@ -1,0 +1,34 @@
+# Roadside Lantern Shrine & Campfire (5x5, 4 layers)
+LEGEND:
+.=AIR
+C=COBBLESTONE
+M=MOSSY_COBBLESTONE
+W=MOSSY_STONE_BRICK_WALL
+F=CAMPFIRE
+S=STONE_BRICK_SLAB
+T=LANTERN
+L=OAK_LOG
+LAYER 0:
+M . . . M
+. C C C .
+. C M C .
+. C C C .
+L . F . .
+LAYER 1:
+W . . . W
+. . . . .
+. . W . .
+. . . . .
+. . . . .
+LAYER 2:
+. . . . .
+. . . . .
+. . W . .
+. . . . .
+. . . . .
+LAYER 3:
+. . . . .
+. . S . .
+. S T S .
+. . S . .
+. . . . .

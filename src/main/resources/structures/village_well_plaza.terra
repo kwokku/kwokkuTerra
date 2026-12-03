@@ -1,0 +1,51 @@
+# Village Central Well & Cobble Plaza (7x7, 5 layers)
+LEGEND:
+.=AIR
+C=COBBLESTONE
+M=MOSSY_COBBLESTONE
+G=GRAVEL
+W=WATER
+F=OAK_FENCE
+S=OAK_SLAB
+T=LANTERN
+B=BELL
+LAYER 0:
+G M G G G M G
+M C C C C C M
+G C W W W C G
+G C W W W C G
+G C W W W C G
+M C C C C C M
+G M G G G M G
+LAYER 1:
+. . . . . . .
+. C C C C C .
+. C . . . C .
+. C . . . C .
+. C . . . C .
+. C C C C C .
+. . . . . . .
+LAYER 2:
+. . . . . . .
+. F . . . F .
+. . . . . . .
+. . . . . . .
+. . . . . . .
+. F . B . F .
+. . . . . . .
+LAYER 3:
+. . . . . . .
+. F . . . F .
+. . . . . . .
+. . . T . . .
+. . . . . . .
+. F . . . F .
+. . . . . . .
+LAYER 4:
+. . . . . . .
+. S S S S S .
+. S S S S S .
+. S S S S S .
+. S S S S S .
+. S S S S S .
+. . . . . . .

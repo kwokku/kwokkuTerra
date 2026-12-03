@@ -1,19 +1,19 @@
 name: kwokkuTerra
-version: 5.6.9
+version: 5.7.0
 main: com.kwokku.terra.KwokkuTerraPlugin
 api-version: '1.20'
 load: STARTUP
 author: kwokku
-description: kwokkuTerra v5.6.9 - Majestic Terralith-style 3D mountains, high-risk high-reward abandoned mineshaft overhaul (rich ores, vaults, traps, cursed miners & Mine Overseer boss), compact beaches with palms, Terra caves & custom sapling growth.
+description: kwokkuTerra v5.7.0 - Vast 3D mountains & smooth exotic biomes, fixed End obsidian pillars, stealthy mineshaft traps & balanced junk-heavy loot, biome villages & pillager outposts, beautified ruined nether portals (original loot preserved), and clickable locate TP.
 commands:
   kwokkuterra:
-    description: kwokkuTerra v5.6.9 world generation, biomes, teleport, End arena & boss commands
+    description: kwokkuTerra v5.7.0 world generation, biomes, clickable locate TP, End arena & boss commands
     aliases: [kt, terra]
-    usage: /<command> <info|biome|locate|hud|create|tp|lang|reload|rebuildend|spawnboss>
+    usage: /<command> <info|biome|locate|hud|create|tp|tppos|lang|reload|rebuildend|spawnboss>
 permissions:
   kwokkuterra.use:
     description: Basic player commands for kwokkuTerra (/kt info, biome, locate, hud)
     default: true
   kwokkuterra.admin:
-    description: Admin commands for kwokkuTerra (create, tp, lang, reload, rebuildend, spawnboss)
+    description: Admin commands for kwokkuTerra (create, tp, tppos, lang, reload, rebuildend, spawnboss)
     default: op

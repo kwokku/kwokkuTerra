@@ -13,6 +13,7 @@ import com.kwokku.terra.structure.BlueprintLoader;
 import com.kwokku.terra.structure.ChunkStructureListener;
 import com.kwokku.terra.structure.LootHelper;
 import com.kwokku.terra.structure.MineshaftOverhaulManager;
+import com.kwokku.terra.structure.RuinedPortalOverhaulManager;
 import com.kwokku.terra.tree.SaplingGrowthListener;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
@@ -35,6 +36,7 @@ public class KwokkuTerraPlugin extends JavaPlugin {
     private ChunkStructureListener structureListener;
     private SaplingGrowthListener saplingGrowthListener;
     private MineshaftOverhaulManager mineshaftOverhaulManager;
+    private RuinedPortalOverhaulManager ruinedPortalOverhaulManager;
 
     @Override
     public void onEnable() {
@@ -54,7 +56,8 @@ public class KwokkuTerraPlugin extends JavaPlugin {
         this.endArenaUpgrader = new EndArenaUpgrader(this, lootHelper);
         this.biomeHudManager = new BiomeHudManager(this);
         this.mineshaftOverhaulManager = new MineshaftOverhaulManager(this, blueprintLoader, lootHelper, mobAndBossManager);
-        this.structureListener = new ChunkStructureListener(this, blueprintLoader, lootHelper, mobAndBossManager, endArenaUpgrader, mineshaftOverhaulManager);
+        this.ruinedPortalOverhaulManager = new RuinedPortalOverhaulManager(this, lootHelper);
+        this.structureListener = new ChunkStructureListener(this, blueprintLoader, lootHelper, mobAndBossManager, endArenaUpgrader, mineshaftOverhaulManager, ruinedPortalOverhaulManager);
         this.saplingGrowthListener = new SaplingGrowthListener(this);
 
         Bukkit.getPluginManager().registerEvents(structureListener, this);
@@ -80,7 +83,7 @@ public class KwokkuTerraPlugin extends JavaPlugin {
             cmd.setTabCompleter(executor);
         }
 
-        getLogger().info("kwokkuTerra v5.6.9 enabled - Majestic Terralith-style 3D mountains & high-risk rich abandoned mineshaft overhaul.");
+        getLogger().info("kwokkuTerra v5.7.0 enabled - Majestic Terralith-style 3D mountains & high-risk rich abandoned mineshaft overhaul.");
     }
 
     @Override

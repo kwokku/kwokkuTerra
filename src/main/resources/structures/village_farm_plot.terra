@@ -1,0 +1,29 @@
+# Village Irrigated Crop Farm & Composter (7x5, 3 layers)
+LEGEND:
+.=AIR
+L=OAK_LOG
+F=FARMLAND
+W=WATER
+C=WHEAT
+K=COMPOSTER
+P=OAK_FENCE
+Y=CARVED_PUMPKIN
+H=HAY_BLOCK
+LAYER 0:
+L L L L L L L
+L F F W F F L
+L F F W F F L
+L F F W F F L
+L L L L L L L
+LAYER 1:
+K . . . . . H
+. C C . C C .
+. C C . C C P
+. C C . C C .
+. . . . . . H
+LAYER 2:
+. . . . . . .
+. . . . . . .
+. . . . . . Y
+. . . . . . .
+. . . . . . .
